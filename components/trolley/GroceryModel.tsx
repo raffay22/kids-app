@@ -7,12 +7,14 @@ import type { GroceryShape } from "@/utils/trolleyCatalog";
 function Mat({
   color,
   roughness = 0.42,
+  metalness = 0.04,
 }: {
   color: string;
   roughness?: number;
+  metalness?: number;
 }) {
   return (
-    <meshStandardMaterial color={color} roughness={roughness} metalness={0.04} />
+    <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />
   );
 }
 
@@ -165,24 +167,44 @@ export function GroceryModel({
   );
 }
 
-export function ShelfLabel({ word }: { word: string }) {
+export function ShelfLabel({
+  word,
+  side = -1,
+  onTrigger,
+}: {
+  word: string;
+  /** -1 = left shelf, +1 = right shelf */
+  side?: -1 | 1;
+  onTrigger?: () => void;
+}) {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
-    canvas.height = 128;
+    canvas.height = 136;
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
-    ctx.clearRect(0, 0, 512, 128);
-    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.clearRect(0, 0, 512, 136);
+
+    // Crisp supermarket shelf tag with bold amber border (never overlaps the 3D item!)
+    ctx.fillStyle = "#fffef7";
     ctx.beginPath();
-    ctx.roundRect(8, 16, 496, 96, 28);
+    ctx.roundRect(8, 10, 496, 116, 26);
     ctx.fill();
-    ctx.fillStyle = "#1e293b";
-    ctx.font = "800 92px sans-serif";
+
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.roundRect(8, 10, 496, 116, 26);
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "900 84px sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(word, 256, 66, 480);
+    ctx.fillText(word, 256, 72, 468);
+
     const next = new THREE.CanvasTexture(canvas);
+    next.colorSpace = THREE.SRGBColorSpace;
     next.needsUpdate = true;
     return next;
   }, [word]);
@@ -193,9 +215,27 @@ export function ShelfLabel({ word }: { word: string }) {
 
   if (!texture) return null;
 
+  // Mounted cleanly on the front edge of the item's OWN shelf plank (below the 3D item, never inside it, and far above the shelf below!)
   return (
-    <mesh position={[0, -0.58, 0.16]}>
-      <planeGeometry args={[1.15, 0.34]} />
+    <mesh
+      position={[-side * 0.34, -0.07, 0.14]}
+      rotation={[-0.08, -side * 0.28, 0]}
+      onClick={
+        onTrigger
+          ? (e) => {
+              e.stopPropagation();
+              onTrigger();
+            }
+          : undefined
+      }
+      onPointerOver={() => {
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        document.body.style.cursor = "auto";
+      }}
+    >
+      <planeGeometry args={[1.06, 0.27]} />
       <meshBasicMaterial map={texture} transparent />
     </mesh>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { GroceryModel, ShelfLabel } from "@/components/trolley/GroceryModel";
@@ -69,27 +69,26 @@ function Floor({ length }: { length: number }) {
 
 function ShelfBank({ x, z }: { x: number; z: number }) {
   const side = x < 0 ? -1 : 1;
-  const plankX = x - side * 0.28;
+  const plankX = x - side * 0.36;
+  const railX = plankX - side * 0.39;
   return (
     <group>
-      <mesh position={[x, 1.35, z]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 2.55, 5.1]} />
+      {/* Solid Wooden Backboard */}
+      <mesh position={[x, 1.48, z]} castShadow receiveShadow>
+        <boxGeometry args={[0.12, 2.92, 5.15]} />
         <meshStandardMaterial color="#8a4b1f" roughness={0.82} />
       </mesh>
-      {[0.42, 1.18, 1.94].map((y) => (
+      {/* 3 Well-Spaced Wooden Planks (0.40, 1.32, 2.24) — 0.92m apart so items & labels NEVER overlap! */}
+      {[0.4, 1.32, 2.24].map((y) => (
         <group key={y}>
           <mesh position={[plankX, y, z]} castShadow receiveShadow>
-            <boxGeometry args={[0.78, 0.08, 4.9]} />
-            <meshStandardMaterial color="#e0a15a" roughness={0.55} />
+            <boxGeometry args={[0.8, 0.07, 4.95]} />
+            <meshStandardMaterial color="#e0a15a" roughness={0.5} />
           </mesh>
-          <mesh position={[plankX, y + 0.18, z]}>
-            <boxGeometry args={[0.72, 0.28, 4.8]} />
-            <meshStandardMaterial
-              color="#ffffff"
-              transparent
-              opacity={0.16}
-              roughness={0.05}
-            />
+          {/* Clean Front Shelf Lip Rail */}
+          <mesh position={[railX, y - 0.01, z]}>
+            <boxGeometry args={[0.04, 0.09, 4.95]} />
+            <meshStandardMaterial color="#fef3c7" roughness={0.4} />
           </mesh>
         </group>
       ))}
@@ -143,6 +142,7 @@ function GroceryPickup({
   reduceMotion,
   onPick,
   onLanded,
+  onLookSide,
 }: {
   item: TrolleyShelfItem;
   position: [number, number, number];
@@ -151,23 +151,28 @@ function GroceryPickup({
   reduceMotion: boolean;
   onPick: (item: TrolleyShelfItem) => void;
   onLanded: (item: TrolleyShelfItem) => void;
+  onLookSide: (side: -1 | 1) => void;
 }) {
   const group = useRef<THREE.Group>(null);
+  const itemMeshGroup = useRef<THREE.Group>(null);
   const phase = useRef<"idle" | "shake" | "fly" | "done">("idle");
   const shakeLeft = useRef(0);
   const flyT = useRef(0);
-  const origin = useRef(new THREE.Vector3(...position));
+  const origin = useRef(new THREE.Vector3(position[0], position[1] + 0.31, position[2]));
   const scratch = useRef(new THREE.Vector3());
+  const side: -1 | 1 = position[0] < 0 ? -1 : 1;
 
   useFrame((_, dt) => {
     const node = group.current;
     if (!node || phase.current === "done") return;
     if (phase.current === "shake") {
       shakeLeft.current -= dt;
-      node.rotation.z = Math.sin(shakeLeft.current * 46) * 0.45;
+      if (itemMeshGroup.current) {
+        itemMeshGroup.current.rotation.z = Math.sin(shakeLeft.current * 46) * 0.42;
+      }
       if (shakeLeft.current <= 0) {
         phase.current = "idle";
-        node.rotation.z = 0;
+        if (itemMeshGroup.current) itemMeshGroup.current.rotation.z = 0;
       }
     }
     if (phase.current === "fly") {
@@ -175,7 +180,7 @@ function GroceryPickup({
       flyT.current += dt;
       const u = Math.min(flyT.current / duration, 1);
       const ease = 1 - (1 - u) ** 3;
-      scratch.current.set(0, 0.72, trolleyZRef.current - 0.95);
+      scratch.current.set(0, 0.72, trolleyZRef.current - 0.85);
       node.position.lerpVectors(origin.current, scratch.current, ease);
       node.position.y += Math.sin(u * Math.PI) * (reduceMotion ? 0.25 : 0.85);
       const s = 1 - ease * 0.45;
@@ -188,29 +193,54 @@ function GroceryPickup({
     }
   });
 
+  const triggerTap = useCallback(() => {
+    if (phase.current === "fly" || phase.current === "done") return;
+    onLookSide(side);
+    if (!item.isTarget) {
+      phase.current = "shake";
+      shakeLeft.current = 0.42;
+      onPick(item);
+      return;
+    }
+    phase.current = "fly";
+    flyT.current = 0;
+    origin.current.set(position[0], position[1] + 0.31, position[2]);
+    onPick(item);
+  }, [item, onLookSide, onPick, position, side]);
+
   if (collected && phase.current === "idle") return null;
 
   return (
     <group ref={group} position={position}>
-      <group scale={1.55}>
+      {/* 3D Grocery Item sitting cleanly ON TOP of its shelf plank — clickable directly! */}
+      <group
+        ref={itemMeshGroup}
+        position={[0, 0.31, 0]}
+        scale={1.34}
+        onClick={(e) => {
+          e.stopPropagation();
+          triggerTap();
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "auto";
+        }}
+      >
         <GroceryModel shape={item.shape} color={item.color} />
       </group>
-      <ShelfLabel word={item.word} />
+
+      {/* Big Clear Nameplate mounted on the front plank lip right below its OWN item — clickable directly! */}
+      <ShelfLabel word={item.word} side={side} onTrigger={triggerTap} />
+
+      {/* Tight Non-Overlapping Touch Box wrapping ONLY this item (y = +0.05..+0.57) so rows NEVER bleed into each other! */}
       <mesh
-        position={[0, 0, 0]}
+        position={[0, 0.31, 0]}
         onClick={(event) => {
           event.stopPropagation();
-          if (phase.current === "fly" || phase.current === "done") return;
-          if (!item.isTarget) {
-            phase.current = "shake";
-            shakeLeft.current = 0.42;
-            onPick(item);
-            return;
-          }
-          phase.current = "fly";
-          flyT.current = 0;
-          if (group.current) origin.current.copy(group.current.position);
-          onPick(item);
+          triggerTap();
         }}
         onPointerOver={(event) => {
           event.stopPropagation();
@@ -220,7 +250,7 @@ function GroceryPickup({
           document.body.style.cursor = "auto";
         }}
       >
-        <boxGeometry args={[0.95, 1.2, 0.8]} />
+        <boxGeometry args={[0.72, 0.52, 0.72]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
     </group>
@@ -239,9 +269,9 @@ function Rig({
   useFrame(({ camera }, dt) => {
     const z = trolleyZRef.current;
     const bob = travelRef.current !== 0 ? Math.sin(performance.now() / 160) * 0.03 : 0;
-    desired.current.set(0.42, 1.62 + bob, z + 2.45);
+    desired.current.set(0.38, 1.7 + bob, z + 2.65);
     camera.position.lerp(desired.current, 1 - Math.exp(-dt * 6));
-    look.current.set(0, 1.05, z - 2.2);
+    look.current.set(0, 1.24, z - 2.2);
     camera.lookAt(look.current);
   });
   return null;
@@ -318,8 +348,16 @@ function Walker({
 
 function AisleScene(props: AisleWorldProps) {
   const trolleyZRef = useRef(1.7);
+  const [lookSide, setLookSide] = useState<-1 | 0 | 1>(0);
+  const lookTimerRef = useRef<number | null>(null);
   const length = props.letters.length * AISLE_SPAN + 10;
   const midZ = 1 - length / 2;
+
+  const handleLookSide = useCallback((side: -1 | 1) => {
+    setLookSide(side);
+    if (lookTimerRef.current) window.clearTimeout(lookTimerRef.current);
+    lookTimerRef.current = window.setTimeout(() => setLookSide(0), 1400);
+  }, []);
 
   useEffect(() => {
     const stop = () => {
@@ -328,6 +366,7 @@ function AisleScene(props: AisleWorldProps) {
     window.addEventListener("pointerup", stop);
     window.addEventListener("pointercancel", stop);
     return () => {
+      if (lookTimerRef.current) window.clearTimeout(lookTimerRef.current);
       window.removeEventListener("pointerup", stop);
       window.removeEventListener("pointercancel", stop);
     };
@@ -338,26 +377,26 @@ function AisleScene(props: AisleWorldProps) {
       <color attach="background" args={["#c5d4ea"]} />
       <fog attach="fog" args={["#c5d4ea", 9, 26]} />
       <hemisphereLight args={["#f8fafc", "#94a3b8", 0.85]} />
-      <ambientLight intensity={0.35} />
+      <ambientLight intensity={0.42} />
       <directionalLight
         position={[4, 8, 6]}
-        intensity={1.15}
+        intensity={1.2}
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
 
       <Floor length={length} />
-      <mesh position={[-2.85, 1.45, midZ]} receiveShadow>
-        <boxGeometry args={[0.08, 2.9, length]} />
+      <mesh position={[-2.85, 1.68, midZ]} receiveShadow>
+        <boxGeometry args={[0.08, 3.36, length]} />
         <meshStandardMaterial color="#dbeafe" />
       </mesh>
-      <mesh position={[2.85, 1.45, midZ]} receiveShadow>
-        <boxGeometry args={[0.08, 2.9, length]} />
+      <mesh position={[2.85, 1.68, midZ]} receiveShadow>
+        <boxGeometry args={[0.08, 3.36, length]} />
         <meshStandardMaterial color="#ffe4e6" />
       </mesh>
-      <mesh position={[0, 3.05, midZ]}>
-        <boxGeometry args={[5.6, 0.08, length]} />
+      <mesh position={[0, 3.38, midZ]}>
+        <boxGeometry args={[5.7, 0.08, length]} />
         <meshStandardMaterial color="#f8fafc" />
       </mesh>
 
@@ -374,13 +413,13 @@ function AisleScene(props: AisleWorldProps) {
       </mesh>
 
       {props.letters.map((letter, section) => {
-            const zMid = -2.7 - section * AISLE_SPAN;
+        const zMid = -2.7 - section * AISLE_SPAN;
         return (
           <group key={`${letter}-${section}`}>
-            <ShelfBank x={-2.05} z={zMid} />
-            <ShelfBank x={2.05} z={zMid} />
-            <LetterBeacon letter={letter} position={[0, 2.45, zMid + 1.6]} />
-            <mesh position={[0, 2.92, zMid]}>
+            <ShelfBank x={-2.08} z={zMid} />
+            <ShelfBank x={2.08} z={zMid} />
+            <LetterBeacon letter={letter} position={[0, 2.76, zMid + 1.6]} />
+            <mesh position={[0, 3.24, zMid]}>
               <boxGeometry args={[1.7, 0.07, 0.28]} />
               <meshStandardMaterial
                 color="#fffbeb"
@@ -389,7 +428,7 @@ function AisleScene(props: AisleWorldProps) {
               />
             </mesh>
             <pointLight
-              position={[0, 2.7, zMid]}
+              position={[0, 2.95, zMid]}
               intensity={8}
               distance={11}
               decay={2}
@@ -405,6 +444,7 @@ function AisleScene(props: AisleWorldProps) {
                 reduceMotion={props.reduceMotion}
                 onPick={props.onPick}
                 onLanded={props.onLanded}
+                onLookSide={handleLookSide}
               />
             ))}
           </group>
@@ -417,6 +457,7 @@ function AisleScene(props: AisleWorldProps) {
         travelRef={props.travelRef}
         cartBounceKey={props.cartBounceKey}
         landedItems={props.landedItems}
+        lookSide={lookSide}
       />
       <Rig trolleyZRef={trolleyZRef} travelRef={props.travelRef} />
       <Walker

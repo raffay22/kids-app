@@ -11,6 +11,7 @@ import { createClient } from "@/utils/supabase/client";
 import {
   AISLE_SPAN,
   buildShelfRow,
+  PRO_DAILY_TROLLEY_LIMIT,
   TARGETS_PER_ROW,
   type ShopperChoice,
   type TrolleyShelfItem,
@@ -35,12 +36,20 @@ const TROLLEY_TROPHY = "supermarket-trolley-star";
 type SupermarketRideProps = {
   letters: string[];
   shopper: ShopperChoice;
+  isPro?: boolean;
+  proLockedCount?: number;
+  proCompletedCount?: number;
+  onLetterCompleted?: (letter: string) => void;
   onChangeLetters: () => void;
 };
 
 export default function SupermarketRide({
   letters,
   shopper,
+  isPro = false,
+  proLockedCount = 0,
+  proCompletedCount = 0,
+  onLetterCompleted,
   onChangeLetters,
 }: SupermarketRideProps) {
   const router = useRouter();
@@ -146,8 +155,11 @@ export default function SupermarketRide({
       const letter = letters[rowIndexRef.current] ?? currentLetter;
       if (!item.isTarget) {
         playBoop();
-        setStatusBanner(`Try again! Find ${letter}!`);
-        speak(`Try again! Find ${letter}!`, 0.92);
+        setStatusBanner(
+          `${item.word} starts with ${item.letter} — find letter ${letter}!`,
+        );
+        // Always speak BOTH the item's starting alphabet and item name whether tapped on the 3D item OR nameplate!
+        speak(`${item.letter} is for ${item.word}! Find letter ${letter}!`, 0.93);
         if (user && activeChild) {
           void logProgress({
             user_id: user.id,
@@ -162,7 +174,10 @@ export default function SupermarketRide({
       }
 
       const already = collectedRef.current[letter] ?? [];
-      if (already.some((picked) => picked.id === item.id)) return;
+      if (already.some((picked) => picked.id === item.id)) {
+        speak(`${item.letter} is for ${item.word}!`, 0.94);
+        return;
+      }
       playDing();
       const nextList = [...already, item];
       const nextBag = { ...collectedRef.current, [letter]: nextList };
@@ -183,20 +198,29 @@ export default function SupermarketRide({
 
       if (nextList.length >= TARGETS_PER_ROW) {
         const isLast = rowIndexRef.current >= letters.length - 1;
+        onLetterCompleted?.(letter);
         setStatusBanner(
-          `5 of 5 groceries! +${STARS_PER_TROLLEY_ROW} stars. Walk to the next aisle!`,
+          `${item.letter} is for ${item.word}! 5 of 5 groceries! +${STARS_PER_TROLLEY_ROW} stars!`,
         );
         speak(
-          `Awesome! ${letter} is for ${item.word}! You collected 5 groceries and earned 5 stars!`,
+          `${item.letter} is for ${item.word}! Awesome! You collected 5 groceries and earned 5 stars!`,
           0.93,
         );
         void awardRowStars(letter, isLast);
       } else {
-        setStatusBanner(`Awesome! ${letter} is for ${item.word}!`);
-        speak(`Awesome! ${letter} is for ${item.word}!`, 0.94);
+        setStatusBanner(`Awesome! ${item.letter} is for ${item.word}!`);
+        speak(`${item.letter} is for ${item.word}!`, 0.94);
       }
     },
-    [activeChild, awardRowStars, currentLetter, letters, speak, user],
+    [
+      activeChild,
+      awardRowStars,
+      currentLetter,
+      letters,
+      onLetterCompleted,
+      speak,
+      user,
+    ],
   );
 
   const handleLanded = useCallback((item: TrolleyShelfItem) => {
@@ -246,12 +270,22 @@ export default function SupermarketRide({
       (sum, list) => sum + list.length,
       0,
     );
+    const proRemainingSlots = Math.max(
+      0,
+      PRO_DAILY_TROLLEY_LIMIT - proLockedCount,
+    );
+    const proAllDoneToday =
+      isPro &&
+      (proCompletedCount >= PRO_DAILY_TROLLEY_LIMIT || proRemainingSlots === 0);
+
     return (
       <section className="mx-auto max-w-2xl space-y-5 rounded-3xl border-4 border-white bg-white/95 p-6 text-center shadow-xl">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-100 text-amber-600">
           <Trophy className="h-11 w-11" aria-hidden />
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-800">Trolley is full!</h1>
+        <h1 className="text-3xl font-extrabold text-slate-800">
+          {proAllDoneToday ? "Today's 10 Alphabets Complete!" : "Trolley is full!"}
+        </h1>
         <p className="text-base font-semibold text-slate-600">
           You shopped {letters.length} {letters.length === 1 ? "aisle" : "aisles"} (
           {total} groceries) and earned{" "}
@@ -260,21 +294,41 @@ export default function SupermarketRide({
           </span>
           .
         </p>
+        {proAllDoneToday && (
+          <p className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-900">
+            Amazing shopping! You finished your {PRO_DAILY_TROLLEY_LIMIT} alphabets
+            for today. Come back tomorrow to pick {PRO_DAILY_TROLLEY_LIMIT} brand-new
+            alphabets!
+          </p>
+        )}
         <div className="flex flex-wrap justify-center gap-3">
+          {!isPro && (
+            <button
+              type="button"
+              onClick={restartRide}
+              className="inline-flex items-center gap-2 rounded-3xl bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-white"
+            >
+              <RotateCcw className="h-5 w-5" aria-hidden />
+              Shop Again
+            </button>
+          )}
+          {(!isPro || proRemainingSlots > 0) && (
+            <button
+              type="button"
+              onClick={onChangeLetters}
+              className="rounded-3xl bg-sky-500 px-6 py-3.5 text-base font-extrabold text-white"
+            >
+              {isPro
+                ? `Pick Remaining Letters (${proRemainingSlots} Left Today)`
+                : "Change Letters"}
+            </button>
+          )}
           <button
             type="button"
-            onClick={restartRide}
-            className="inline-flex items-center gap-2 rounded-3xl bg-emerald-500 px-6 py-3.5 text-base font-extrabold text-white"
+            onClick={() => router.push("/games")}
+            className="rounded-3xl bg-indigo-500 px-5 py-3.5 text-base font-extrabold text-white shadow"
           >
-            <RotateCcw className="h-5 w-5" aria-hidden />
-            Shop Again
-          </button>
-          <button
-            type="button"
-            onClick={onChangeLetters}
-            className="rounded-3xl bg-sky-500 px-6 py-3.5 text-base font-extrabold text-white"
-          >
-            Change Letters
+            Back to Games
           </button>
           <button
             type="button"

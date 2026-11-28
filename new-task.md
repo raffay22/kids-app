@@ -2,7 +2,7 @@ ROLE
 You are a senior front-end game developer on a kids learning app (Next.js 15, TypeScript, Tailwind). Fast loading and zero lag are the number one rule of this project. Every choice must protect that.
 
 GOAL
-Build the Room Engine for a new /home route: a cozy 2D living room where a child places furniture. Use PLACEHOLDER boxes for items and background. Real images will be swapped in later (prompt R5), so make images easy to swap.
+Build the Room Engine for a new /home route: a cozy 2D living room where a child places furniture. Use PLACEHOLDER boxes for items and background. Real images will be swapped in later (prompt R5), so meake images easy to swap.
 
 DESIGN
 - The room is a 16:9 scene that scales to the screen width. Layers from back to front: wall, floor, rug, items.

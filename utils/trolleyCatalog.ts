@@ -303,8 +303,130 @@ export function shelfSlot(
   const col = local % 3;
   const row = Math.floor(local / 3);
   const side = onLeft ? -1 : 1;
-  const x = side * 1.42;
-  const y = [0.78, 1.55, 2.3][row] ?? 0.78;
-  const z = -1.15 - section * AISLE_SPAN - col * 1.55;
+  // Centered squarely on the wooden shelf plank; Y matches each row's exact plank height (0.40, 1.32, 2.24)
+  const x = side * 1.64;
+  const y = [0.4, 1.32, 2.24][row] ?? 0.4;
+  const z = -1.15 - section * AISLE_SPAN - col * 1.58;
   return [x, y, z];
+}
+
+// ============================================================================
+// PRO DAILY 10-ALPHABET LIMIT (Free tier remains untouched at 3 letters)
+// ============================================================================
+
+export const PRO_DAILY_TROLLEY_LIMIT = 10;
+const PRO_DAILY_TROLLEY_KEY_PREFIX = "kids_pro_trolley_daily_v1_";
+
+export interface ProDailyTrolleyState {
+  date: string;
+  lockedLetters: string[];
+  completedLetters: string[];
+}
+
+export function getLocalDayKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function readProDailyTrolleyState(
+  childId?: string | null,
+): ProDailyTrolleyState {
+  const today = getLocalDayKey();
+  if (typeof window === "undefined") {
+    return { date: today, lockedLetters: [], completedLetters: [] };
+  }
+  const key = `${PRO_DAILY_TROLLEY_KEY_PREFIX}${childId || "guest-local"}`;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return { date: today, lockedLetters: [], completedLetters: [] };
+    const parsed = JSON.parse(raw) as Partial<ProDailyTrolleyState>;
+    if (parsed.date !== today) {
+      return { date: today, lockedLetters: [], completedLetters: [] };
+    }
+    const locked = Array.isArray(parsed.lockedLetters)
+      ? parsed.lockedLetters
+          .filter((l): l is string => typeof l === "string" && TROLLEY_LETTERS.includes(l))
+          .slice(0, PRO_DAILY_TROLLEY_LIMIT)
+      : [];
+    const completed = Array.isArray(parsed.completedLetters)
+      ? parsed.completedLetters
+          .filter((l): l is string => typeof l === "string" && TROLLEY_LETTERS.includes(l))
+          .slice(0, PRO_DAILY_TROLLEY_LIMIT)
+      : [];
+    return {
+      date: today,
+      lockedLetters: Array.from(new Set([...locked, ...completed])).slice(
+        0,
+        PRO_DAILY_TROLLEY_LIMIT,
+      ),
+      completedLetters: Array.from(new Set(completed)).slice(
+        0,
+        PRO_DAILY_TROLLEY_LIMIT,
+      ),
+    };
+  } catch {
+    return { date: today, lockedLetters: [], completedLetters: [] };
+  }
+}
+
+function writeProDailyTrolleyState(
+  state: ProDailyTrolleyState,
+  childId?: string | null,
+): ProDailyTrolleyState {
+  if (typeof window !== "undefined") {
+    const key = `${PRO_DAILY_TROLLEY_KEY_PREFIX}${childId || "guest-local"}`;
+    try {
+      window.localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+  return state;
+}
+
+export function lockProDailyTrolleyLetters(
+  letters: string[],
+  childId?: string | null,
+): ProDailyTrolleyState {
+  const cur = readProDailyTrolleyState(childId);
+  const mergedLocked = Array.from(
+    new Set([
+      ...cur.lockedLetters,
+      ...letters.map((l) => l.trim().toUpperCase()).filter((l) => TROLLEY_LETTERS.includes(l)),
+    ]),
+  ).slice(0, PRO_DAILY_TROLLEY_LIMIT);
+  return writeProDailyTrolleyState(
+    {
+      date: cur.date,
+      lockedLetters: mergedLocked,
+      completedLetters: cur.completedLetters,
+    },
+    childId,
+  );
+}
+
+export function markProDailyTrolleyLetterCompleted(
+  letter: string,
+  childId?: string | null,
+): ProDailyTrolleyState {
+  const upper = letter.trim().toUpperCase();
+  const cur = readProDailyTrolleyState(childId);
+  if (!TROLLEY_LETTERS.includes(upper)) return cur;
+  const mergedCompleted = Array.from(
+    new Set([...cur.completedLetters, upper]),
+  ).slice(0, PRO_DAILY_TROLLEY_LIMIT);
+  const mergedLocked = Array.from(
+    new Set([...cur.lockedLetters, upper]),
+  ).slice(0, PRO_DAILY_TROLLEY_LIMIT);
+  return writeProDailyTrolleyState(
+    {
+      date: cur.date,
+      lockedLetters: mergedLocked,
+      completedLetters: mergedCompleted,
+    },
+    childId,
+  );
 }

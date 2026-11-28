@@ -33,7 +33,7 @@ export {
 export type { MembershipTier, MembershipProfile } from "@/lib/membership";
 
 export const FREE_MAX_TROLLEY_LETTERS = 3;
-export const PRO_MAX_TROLLEY_LETTERS = 8;
+export const PRO_MAX_TROLLEY_LETTERS = 10;
 export const FREE_MAX_COIN_PURCHASES = 3;
 /** Free memory boards: 2x2 or 2x3 only (2–3 pairs). */
 export const FREE_MAX_MEMORY_PAIRS = 3;

@@ -60,8 +60,8 @@ export function writeCoinWallet(childId: string | null | undefined, coins: numbe
   return safe;
 }
 
-/** 30 continuous rows (bays), 4 featured items per row (Left/Right × Lower/Upper shelf) = 120 shelf items. */
-export const SHOP_ROWS = 30;
+/** 60 continuous rows (bays), 4 featured items per row (Left/Right × Lower/Upper shelf) = 240 shelf items! */
+export const SHOP_ROWS = 60;
 export const TOYS_PER_ROW = 4;
 export const ROW_SPAN = 3.4;
 /** Every 4 rows, the shopper reaches a Cross-Aisle Junction with optional Left Path or Right Path. */
@@ -140,7 +140,19 @@ export type PremiumToyKind =
   | "ferriswheel"
   | "carousel"
   | "treasurechest"
-  | "crown";
+  | "crown"
+  | "milk-carton"
+  | "chocolate-bar"
+  | "biscuit-pack"
+  | "candy-jar"
+  | "pizza-box"
+  | "burger-meal"
+  | "juice-box"
+  | "cereal-box"
+  | "bread-loaf"
+  | "donut-box"
+  | "egg-carton"
+  | "honey-jar";
 
 export type ShopToy = {
   id: string;
@@ -163,11 +175,15 @@ export const MART_DEPARTMENTS: { title: string; subtitle: string; color: string;
   { title: "PLUSH & CUDDLE PETS", subtitle: "Rows 1–4 · Soft Stuffed Friends", color: "#ec4899", accent: "#fce7f3" },
   { title: "SPEED & WHEELS GARAGE", subtitle: "Rows 5–8 · Cars, Trains & Jets", color: "#ef4444", accent: "#fee2e2" },
   { title: "SPACE & ROBOT TECH", subtitle: "Rows 9–12 · Rockets & Gadgets", color: "#2563eb", accent: "#dbeafe" },
-  { title: "LITTLE CHEF KITCHEN MART", subtitle: "Rows 13–16 · Tea Sets & Treats", color: "#0891b2", accent: "#cffafe" },
+  { title: "LITTLE CHEF APPLIANCES", subtitle: "Rows 13–16 · Tea Sets & Mixers", color: "#0891b2", accent: "#cffafe" },
   { title: "SPORTS & OUTDOOR ARENA", subtitle: "Rows 17–20 · Balls, Bikes & Boats", color: "#16a34a", accent: "#dcfce7" },
   { title: "BUILDERS & BRAIN PUZZLES", subtitle: "Rows 21–24 · Blocks, Books & Globes", color: "#7c3aed", accent: "#ede9fe" },
   { title: "MUSIC & ART STUDIO", subtitle: "Rows 25–28 · Instruments & Paint", color: "#d97706", accent: "#fef3c7" },
-  { title: "GRAND TREASURE SHOWCASE", subtitle: "Rows 29–30 · Royal Prizes", color: "#b45309", accent: "#fef08a" },
+  { title: "FRESH DAIRY & MILK MART", subtitle: "Rows 29–36 · Milk, Eggs, Honey & Juice", color: "#dc2626", accent: "#fee2e2" },
+  { title: "FRESH BAKERY & GROCERY", subtitle: "Rows 37–40 · Bread, Cereal & Fruit", color: "#ea580c", accent: "#ffedd5" },
+  { title: "BISCUITS & COOKIE WORLD", subtitle: "Rows 41–48 · Cream Biscuits, Wafers & Donuts", color: "#ca8a04", accent: "#fef9c3" },
+  { title: "CHOCOLATES & CANDY LAND", subtitle: "Rows 49–54 · Milk Chocolates & Sweet Jars", color: "#6d28d9", accent: "#ede9fe" },
+  { title: "HOT PIZZA & CANTEEN PICKS", subtitle: "Rows 55–60 · Pizza, Burgers & Royal Prizes", color: "#b45309", accent: "#fef08a" },
 ];
 
 const UNIQUE_TOYS: Omit<ShopToy, "section" | "slot" | "department">[] = [
@@ -241,11 +257,29 @@ const UNIQUE_TOYS: Omit<ShopToy, "section" | "slot" | "department">[] = [
   { id: "toy-popcorn-maker", name: "Popcorn Maker", word: "popcorn", kind: "popcorn-maker", shape: "can", color: "#dc2626", accent: "#fef08a", price: 3 },
   { id: "toy-juice-blender", name: "Juice Blender", word: "blender", kind: "juice-blender", shape: "bottle", color: "#10b981", accent: "#fb923c", price: 2 },
 
-  // Block 7 (Rows 29–30): Grand Treasure Showcase
+  // Block 7: Grand Treasure Showcase + Sponsor-Ready Dairy, Groceries, Biscuits, Chocolates & Pizza!
   { id: "toy-ferriswheel", name: "Ferris Wheel", word: "wheel", kind: "ferriswheel", shape: "donut", color: "#ec4899", accent: "#facc15", price: 4 },
   { id: "toy-carousel", name: "Royal Carousel", word: "carousel", kind: "carousel", shape: "cone", color: "#8b5cf6", accent: "#fde047", price: 4 },
   { id: "toy-treasurechest", name: "Treasure Chest", word: "treasure", kind: "treasurechest", shape: "box", color: "#92400e", accent: "#facc15", price: 3 },
   { id: "toy-crown", name: "Golden Crown", word: "crown", kind: "crown", shape: "donut", color: "#facc15", accent: "#ef4444", price: 4 },
+
+  // Dairy, Grocery, Biscuits, Chocolates & Canteen Favorites (Sponsor-Ready!)
+  { id: "toy-milk-pack", name: "Full Cream Milk", word: "milk", kind: "milk-carton", shape: "box", color: "#dc2626", accent: "#fef08a", price: 1 },
+  { id: "toy-strawberry-milk", name: "Strawberry Milk", word: "milk", kind: "milk-carton", shape: "box", color: "#f472b6", accent: "#ffffff", price: 1 },
+  { id: "toy-egg-carton", name: "Farm Fresh Eggs", word: "eggs", kind: "egg-carton", shape: "egg", color: "#fde68a", accent: "#ffffff", price: 2 },
+  { id: "toy-honey-jar", name: "Golden Honey Jar", word: "honey", kind: "honey-jar", shape: "can", color: "#f59e0b", accent: "#78350f", price: 2 },
+  { id: "toy-mango-juice", name: "Mango Juice Box", word: "juice", kind: "juice-box", shape: "box", color: "#f97316", accent: "#22c55e", price: 1 },
+  { id: "toy-cereal-box", name: "Honey Stars Cereal", word: "cereal", kind: "cereal-box", shape: "box", color: "#0284c7", accent: "#facc15", price: 2 },
+  { id: "toy-bread-loaf", name: "Fresh Bakery Bread", word: "bread", kind: "bread-loaf", shape: "loaf", color: "#d97706", accent: "#fef3c7", price: 1 },
+  { id: "toy-biscuit-pack", name: "Cream Biscuits", word: "biscuits", kind: "biscuit-pack", shape: "cylinder", color: "#eab308", accent: "#dc2626", price: 1 },
+  { id: "toy-choco-biscuits", name: "Choco Chip Cookies", word: "cookies", kind: "biscuit-pack", shape: "cylinder", color: "#78350f", accent: "#fde047", price: 2 },
+  { id: "toy-donut-box", name: "Sprinkle Donut Box", word: "donuts", kind: "donut-box", shape: "donut", color: "#ec4899", accent: "#fde047", price: 2 },
+  { id: "toy-choco-bar", name: "Milk Chocolate Bar", word: "chocolate", kind: "chocolate-bar", shape: "box", color: "#4c1d95", accent: "#facc15", price: 2 },
+  { id: "toy-caramel-choco", name: "Caramel Choco Bar", word: "chocolate", kind: "chocolate-bar", shape: "box", color: "#b45309", accent: "#fef08a", price: 2 },
+  { id: "toy-candy-pouch", name: "Rainbow Candy Jar", word: "candy", kind: "candy-jar", shape: "can", color: "#ec4899", accent: "#38bdf8", price: 2 },
+  { id: "toy-jelly-jar", name: "Fruit Jelly Sweets", word: "jelly", kind: "candy-jar", shape: "can", color: "#10b981", accent: "#facc15", price: 1 },
+  { id: "toy-pizza-box", name: "Cheesy Hot Pizza", word: "pizza", kind: "pizza-box", shape: "box", color: "#ea580c", accent: "#fde047", price: 3 },
+  { id: "toy-burger-meal", name: "Mini Burger & Fries", word: "burger", kind: "burger-meal", shape: "box", color: "#f59e0b", accent: "#ef4444", price: 3 },
 ];
 
 const EDITION_SUFFIXES = [

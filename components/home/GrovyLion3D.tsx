@@ -91,13 +91,13 @@ const GrovyLion3D = memo(function GrovyLion3D({
   const brLegRef = useRef<THREE.Group>(null);
 
   // Live kinematic state (pure refs -> 60fps, zero React re-renders!)
-  const posRef = useRef(new THREE.Vector3(2.6, 0, 1.35));
-  const startJumpPos = useRef(new THREE.Vector3(2.6, 0, 1.35));
-  const targetPos = useRef(new THREE.Vector3(2.6, 0, 1.35));
-  const yawRef = useRef(-0.4);
-  const roamTimerRef = useRef(2.2);
+  const posRef = useRef(new THREE.Vector3(2.4, 0, 1.25));
+  const startJumpPos = useRef(new THREE.Vector3(2.4, 0, 1.25));
+  const targetPos = useRef(new THREE.Vector3(-1.4, 0, 0.85));
+  const yawRef = useRef(-1.2);
+  const roamTimerRef = useRef(0.25);
   const jumpProgressRef = useRef<number | null>(null);
-  const isMovingRef = useRef(false);
+  const isMovingRef = useRef(true);
 
   // 1) When the child explicitly places/calls Grovy anywhere (including onto a Sofa or Bed!), jump/trot there!
   useEffect(() => {
@@ -195,7 +195,7 @@ const GrovyLion3D = memo(function GrovyLion3D({
       if (Math.abs(ny - posRef.current.y) > 0.15) {
         jumpProgressRef.current = 0;
       }
-      roamTimerRef.current = 5.5 + Math.random() * 4.5;
+      roamTimerRef.current = 3.2 + Math.random() * 2.8;
     }
 
     // Parabolic 3D Jump Arc (onto Sofa / Bed / Dodging!)
@@ -237,7 +237,7 @@ const GrovyLion3D = memo(function GrovyLion3D({
 
       if (dist > 0.06) {
         isMovingRef.current = true;
-        const walkSpeed = 1.35;
+        const walkSpeed = 1.85;
         const step = Math.min(dist, walkSpeed * safeDt);
         posRef.current.x += (dx / dist) * step;
         posRef.current.z += (dz / dist) * step;

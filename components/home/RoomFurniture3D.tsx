@@ -414,6 +414,100 @@ const RoomFurniture3D = memo(function RoomFurniture3D({
         </group>
       );
 
+    case "demo-kitchen-stove":
+      return (
+        <group>
+          {/* Retro Red/Cream Oven Body */}
+          <RoundedBox args={[1.08, 0.88, 0.78]} radius={0.06} position={[0, 0.44, 0]} castShadow receiveShadow>
+            <Gloss color="#f87171" />
+          </RoundedBox>
+          {/* White Stovetop */}
+          <RoundedBox args={[1.12, 0.06, 0.82]} radius={0.03} position={[0, 0.9, 0]} castShadow receiveShadow>
+            <Gloss color="#f8fafc" />
+          </RoundedBox>
+          {/* Oven Window & Handle */}
+          <RoundedBox args={[0.76, 0.44, 0.04]} radius={0.04} position={[0, 0.38, 0.39]}>
+            <Gloss color="#1e293b" />
+          </RoundedBox>
+          <RoundedBox args={[0.8, 0.05, 0.06]} radius={0.02} position={[0, 0.68, 0.41]} castShadow>
+            <Gloss color="#e2e8f0" />
+          </RoundedBox>
+          {/* 4 Burner Rings + Cute Cooking Pot */}
+          {[
+            [-0.28, -0.18],
+            [0.28, -0.18],
+            [-0.28, 0.18],
+            [0.28, 0.18],
+          ].map(([bx, bz], idx) => (
+            <mesh key={idx} position={[bx, 0.94, bz]} castShadow>
+              <cylinderGeometry args={[0.14, 0.14, 0.02, 20]} />
+              <Gloss color="#334155" />
+            </mesh>
+          ))}
+          <mesh position={[-0.28, 1.04, 0.18]} castShadow>
+            <cylinderGeometry args={[0.15, 0.14, 0.18, 20]} />
+            <Gloss color="#fbbf24" />
+          </mesh>
+        </group>
+      );
+
+    case "demo-kitchen-cabinet":
+      return (
+        <group>
+          <RoundedBox args={[1.28, 1.82, 0.62]} radius={0.06} position={[0, 0.91, 0]} castShadow receiveShadow>
+            <Wood color="#d97706" />
+          </RoundedBox>
+          {/* Upper Glass Pantry Doors */}
+          <RoundedBox args={[0.52, 0.78, 0.05]} radius={0.03} position={[-0.29, 1.34, 0.31]}>
+            <Gloss color="#e0f2fe" />
+          </RoundedBox>
+          <RoundedBox args={[0.52, 0.78, 0.05]} radius={0.03} position={[0.29, 1.34, 0.31]}>
+            <Gloss color="#e0f2fe" />
+          </RoundedBox>
+          {/* Lower Wooden Cupboard Doors */}
+          <RoundedBox args={[0.52, 0.74, 0.05]} radius={0.03} position={[-0.29, 0.48, 0.31]} castShadow>
+            <Wood color="#fef3c7" />
+          </RoundedBox>
+          <RoundedBox args={[0.52, 0.74, 0.05]} radius={0.03} position={[0.29, 0.48, 0.31]} castShadow>
+            <Wood color="#fef3c7" />
+          </RoundedBox>
+        </group>
+      );
+
+    case "demo-play-table":
+      return (
+        <group>
+          {[
+            [-0.56, 0.24, -0.36],
+            [0.56, 0.24, -0.36],
+            [-0.56, 0.24, 0.36],
+            [0.56, 0.24, 0.36],
+          ].map(([lx, ly, lz], idx) => (
+            <mesh key={idx} position={[lx, ly, lz]} castShadow>
+              <cylinderGeometry args={[0.045, 0.04, 0.48, 14]} />
+              <Gloss color={idx % 2 === 0 ? "#38bdf8" : "#f43f5e"} />
+            </mesh>
+          ))}
+          <RoundedBox args={[1.42, 0.09, 0.96]} radius={0.06} position={[0, 0.5, 0]} castShadow receiveShadow>
+            <Gloss color="#fde047" />
+          </RoundedBox>
+        </group>
+      );
+
+    case "demo-bean-bag":
+      return (
+        <group>
+          <mesh position={[0, 0.28, 0]} scale={[1.15, 0.72, 1.15]} castShadow receiveShadow>
+            <sphereGeometry args={[0.48, 22, 18]} />
+            <Fabric color="#facc15" />
+          </mesh>
+          <mesh position={[0, 0.46, -0.18]} scale={[0.85, 0.75, 0.65]} castShadow>
+            <sphereGeometry args={[0.36, 18, 16]} />
+            <Fabric color="#f59e0b" />
+          </mesh>
+        </group>
+      );
+
     case "demo-play-tent":
       return (
         <group>

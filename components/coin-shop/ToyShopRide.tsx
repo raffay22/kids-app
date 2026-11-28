@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,12 +16,27 @@ import {
   Shuffle,
   Sparkles,
   Star,
+  UtensilsCrossed,
   Volume2,
   Wallet,
   X,
 } from "lucide-react";
 import ToyShopWorld from "@/components/coin-shop/ToyShopWorld";
 import CheckoutScannerModal from "@/components/coin-shop/CheckoutScannerModal";
+import {
+  addOwnedMartItems,
+  canonicalizeMartItemId,
+  readOwnedMartItems,
+} from "@/utils/martOwnedStorage";
+import {
+  CANTEEN_MENU_ITEMS,
+  type SponsorProductConfig,
+} from "@/utils/martSponsors";
+
+const MartCanteen3D = dynamic(
+  () => import("@/components/coin-shop/MartCanteen3D"),
+  { ssr: false },
+);
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { useTTS } from "@/hooks/useTTS";
@@ -284,6 +300,11 @@ export default function ToyShopRide() {
   const [tripBoughtToys, setTripBoughtToys] = useState<ShopToy[]>([]);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [listCollapsed, setListCollapsed] = useState(false);
+  const [martZone, setMartZone] = useState<"aisles" | "canteen">("aisles");
+  const [canteenServed, setCanteenServed] = useState<SponsorProductConfig[]>([]);
+  const [canteenSpeech, setCanteenSpeech] = useState(
+    "Welcome to the Growva Canteen! What would you like today? Give me your order!",
+  );
 
   const activeToys = useMemo(
     () => buildShuffledCoinAisle(shuffleSeed),
@@ -306,7 +327,14 @@ export default function ToyShopRide() {
   const buyingRef = useRef(false);
 
   const selected = activeToys.find((toy) => toy.id === selectedId) ?? null;
-  const collectedIds = useMemo(() => new Set(owned), [owned]);
+  const collectedIds = useMemo(() => {
+    const s = new Set<string>();
+    for (const id of owned) {
+      s.add(id);
+      s.add(canonicalizeMartItemId(id));
+    }
+    return s;
+  }, [owned]);
   const currentDept =
     MART_DEPARTMENTS[
       Math.min(MART_DEPARTMENTS.length - 1, Math.floor(currentRow / CROSSROADS_INTERVAL))
@@ -377,12 +405,17 @@ export default function ToyShopRide() {
     setTripBoughtToys([]);
   }, [activeChildId]);
 
-  // Keep permanently owned toys synced from activeChild / guest storage so buying twice is impossible
-  // and items bought here appear immediately in My Home (/home)!
+  // Keep permanently owned toys synced WITHOUT ever shrinking/resetting bought items!
   useEffect(() => {
     const guestOwned = readGuestProgress().unlockedToys;
+    const martOwned = readOwnedMartItems(activeChildId);
     const mergedOwned = Array.from(
-      new Set([...(activeChild?.unlocked_toys ?? []), ...guestOwned]),
+      new Set([
+        ...ownedRef.current,
+        ...(activeChild?.unlocked_toys ?? []),
+        ...guestOwned,
+        ...martOwned,
+      ]),
     );
     ownedRef.current = mergedOwned;
     setOwned(mergedOwned);
@@ -633,9 +666,13 @@ export default function ToyShopRide() {
       lastSelectTapRef.current = { id: toy.id, time: now };
 
       const coinsWord = toy.price === 1 ? "coin" : "coins";
-      if (ownedRef.current.includes(toy.id)) {
+      const canonicalToyId = canonicalizeMartItemId(toy.id);
+      if (
+        ownedRef.current.includes(toy.id) ||
+        ownedRef.current.includes(canonicalToyId)
+      ) {
         playBoop();
-        const ownedLine = `${toy.name} is ${toy.price} ${coinsWord}, and it is already in your trolley!`;
+        const ownedLine = `${toy.name} is ${toy.price} ${coinsWord}, and it is already in your trolley & My Home bag!`;
         setBanner(ownedLine);
         speak(ownedLine, 0.92);
         return;
@@ -682,24 +719,28 @@ export default function ToyShopRide() {
     async (toy: ShopToy, remainingCoins: number) => {
       if (buyingRef.current) return;
       buyingRef.current = true;
+
+      // SYNCHRONOUSLY persist to martOwnedStorage + ownedRef BEFORE any async state/DB call!
+      const canonicalId = canonicalizeMartItemId(toy.id);
+      const nextOwned = addOwnedMartItems([toy.id, canonicalId], activeChildId);
+      ownedRef.current = nextOwned;
+      setOwned(nextOwned);
+
       setPurchases((count) => count + 1);
       setTripBoughtToys((prev) =>
-        prev.some((t) => t.id === toy.id) ? prev : [...prev, toy],
+        prev.some((t) => canonicalizeMartItemId(t.id) === canonicalId)
+          ? prev
+          : [...prev, toy],
       );
-      setOwned((prev) => {
-        const next = prev.includes(toy.id) ? prev : [...prev, toy.id];
-        ownedRef.current = next;
-        return next;
-      });
       droppedRef.current = 0;
-      const isListHit = todaysShoppingList.some((i) => i.id === toy.id);
-      const nextBoughtListCount = todaysShoppingList.filter(
-        (i) => i.id === toy.id || ownedRef.current.includes(i.id),
+      const isListHit = todaysShoppingList.some((i) => i.id === canonicalId);
+      const nextBoughtListCount = todaysShoppingList.filter((i) =>
+        nextOwned.includes(i.id),
       ).length;
       const listNote = isListHit
         ? ` · Shopping List ${nextBoughtListCount}/${todaysShoppingList.length} cut off!`
         : "";
-      const purchaseLine = `Purchased! The ${toy.name} is in your trolley!${listNote} You have ${remainingCoins} ${
+      const purchaseLine = `Purchased! The ${toy.name} is in your trolley & My Home bag!${listNote} You have ${remainingCoins} ${
         remainingCoins === 1 ? "coin" : "coins"
       } left in your Coin Wallet.`;
       setBanner(purchaseLine);
@@ -716,8 +757,7 @@ export default function ToyShopRide() {
         buyingRef.current = false;
       }, 750);
 
-      const unlocked = ownedRef.current;
-      await syncChildStarsAndToys(starsRef.current, unlocked);
+      await syncChildStarsAndToys(starsRef.current, nextOwned);
 
       if (user && activeChild && !isGuestChild(activeChild.id)) {
         void logProgress({
@@ -725,12 +765,82 @@ export default function ToyShopRide() {
           child_id: activeChild.id,
           feature_route: "/games/coin-shop",
           attempt_type: "tap",
-          target_word: `${toy.id}|wallet_coins:${remainingCoins}|unlocked:${unlocked.join(",")}`,
+          target_word: `${canonicalId}|wallet_coins:${remainingCoins}`,
           is_correct: true,
         });
       }
     },
-    [activeChild, speak, syncChildStarsAndToys, todaysShoppingList, user],
+    [
+      activeChild,
+      activeChildId,
+      speak,
+      syncChildStarsAndToys,
+      todaysShoppingList,
+      user,
+    ],
+  );
+
+  // Order fresh food, biscuits, milk, chocolate or pizza from the 3D Canteen Server!
+  const handleOrderCanteenItem = useCallback(
+    async (item: SponsorProductConfig) => {
+      const available = walletCoinsRef.current;
+      if (available < item.priceCoins) {
+        triggerLowBalancePrompt({
+          id: item.id,
+          name: item.productName,
+          word: item.productName,
+          kind: item.packageStyle,
+          shape: "box",
+          color: item.primaryColor,
+          accent: item.accentColor,
+          price: item.priceCoins,
+          section: 0,
+          slot: 0,
+          department: "MART CANTEEN",
+        });
+        return;
+      }
+
+      const nextCoins = writeCoinWallet(
+        activeChildId,
+        available - item.priceCoins,
+      );
+      walletCoinsRef.current = nextCoins;
+      setWalletCoins(nextCoins);
+
+      // Serve onto the 3D Cafe Table AND add takeaway pack to My Home Kitchen Bag!
+      setCanteenServed((prev) => [...prev, item]);
+      const nextOwned = addOwnedMartItems([item.id], activeChildId);
+      ownedRef.current = nextOwned;
+      setOwned(nextOwned);
+
+      const asShopToy: ShopToy = {
+        id: item.id,
+        name: item.productName,
+        word: item.productName,
+        kind: item.packageStyle,
+        shape: "box",
+        color: item.primaryColor,
+        accent: item.accentColor,
+        price: item.priceCoins,
+        section: 54,
+        slot: 0,
+        department: "MART CANTEEN",
+      };
+      setTripBoughtToys((prev) =>
+        prev.some((t) => t.id === item.id) ? prev : [...prev, asShopToy],
+      );
+
+      const reply = `Order ready! Enjoy your ${item.productName} at the table — and I packed one for your My Home Kitchen too!`;
+      setCanteenSpeech(reply);
+      setBanner(reply);
+      playDing();
+      starShower();
+      speak(reply, 0.94);
+
+      await syncChildStarsAndToys(starsRef.current, nextOwned);
+    },
+    [activeChildId, speak, syncChildStarsAndToys, triggerLowBalancePrompt],
   );
 
   const dropSingleCoin = useCallback(() => {
@@ -776,7 +886,7 @@ export default function ToyShopRide() {
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-800">
             <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            3D Mega Mart · 30 Rows · 60 Unique Toys · 10 Starter Coins
+            60 Rows · Groceries, Biscuits, Chocolates, Toys &amp; 3D Canteen!
           </span>
           <h2 className="mt-2 text-center text-2xl font-black text-slate-800 sm:text-3xl">
             Coin Toy Mega Mart
@@ -826,13 +936,32 @@ export default function ToyShopRide() {
             Choose Which Store World to Enter First:
           </p>
           <div className="flex flex-wrap justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMartZone("canteen");
+                setShopper("boy");
+                playDing();
+                const greet =
+                  "Welcome to the Growva Canteen! What would you like today? Give me your order!";
+                setCanteenSpeech(greet);
+                setBanner(greet);
+                speak(greet, 0.94);
+              }}
+              className="rounded-xl border-2 border-rose-700 bg-gradient-to-r from-rose-500 to-orange-500 px-3.5 py-1.5 text-xs font-black text-white shadow-md transition hover:scale-105"
+            >
+              🍕 3D MART CANTEEN &amp; TABLES (ORDER FOOD!)
+            </button>
             {MART_DEPARTMENTS.map((dept, idx) => {
-              const active = startBlockIndex === idx;
+              const active = startBlockIndex === idx && martZone === "aisles";
               return (
                 <button
                   key={dept.title}
                   type="button"
-                  onClick={() => setStartBlockIndex(idx)}
+                  onClick={() => {
+                    setMartZone("aisles");
+                    setStartBlockIndex(idx);
+                  }}
                   style={active ? { backgroundColor: dept.color, color: "#fff" } : undefined}
                   className={`rounded-xl border-2 px-2.5 py-1.5 text-[11px] font-black transition ${
                     active
@@ -989,6 +1118,30 @@ export default function ToyShopRide() {
 
           <button
             type="button"
+            onClick={() => {
+              const nextZone = martZone === "aisles" ? "canteen" : "aisles";
+              setMartZone(nextZone);
+              playDing();
+              if (nextZone === "canteen") {
+                const greet =
+                  "Welcome to the Growva Canteen! What would you like today? Give me your order!";
+                setCanteenSpeech(greet);
+                setBanner(greet);
+                speak(greet, 0.94);
+              }
+            }}
+            className={`inline-flex items-center gap-1 rounded-2xl border-b-2 px-3 py-2 text-xs font-black text-white shadow ${
+              martZone === "canteen"
+                ? "border-sky-800 bg-sky-600"
+                : "border-rose-800 bg-rose-500"
+            }`}
+          >
+            <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden />
+            {martZone === "canteen" ? "Back to 60 Aisles 🛒" : "3D Canteen & Tables 🍕"}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setCheckoutOpen(true)}
             className="inline-flex items-center gap-1 rounded-2xl border-b-2 border-emerald-700 bg-emerald-500 px-3 py-2 text-xs font-black text-white shadow"
           >
@@ -1028,31 +1181,92 @@ export default function ToyShopRide() {
         </div>
       </div>
 
-      {/* 3D Supermarket Viewport (Clean, uncluttered screen!) */}
+      {/* 3D Supermarket Aisles (60 Rows) OR 3D Canteen Food Court with Tables & Server! */}
       <div className="relative h-[62svh] min-h-[380px] w-full md:h-[68vh] md:min-h-[500px] xl:h-[72vh] xl:min-h-[560px]">
-        <ToyShopWorld
-          toys={activeToys}
-          collectedIds={collectedIds}
-          selectedId={selectedId}
-          landedItems={landed}
-          bankPulse={bankPulse}
-          reduceMotion={reduceMotion}
-          travelRef={travelRef}
-          targetZRef={targetZRef}
-          pathChoices={pathChoices}
-          activeJunction={activeJunction}
-          shopper={shopper}
-          onSelect={selectToy}
-          onLanded={(toy) => setLanded((prev) => [...prev, toyAsShelfItem(toy)])}
-          onCurrentRowChange={(rowIdx) => setCurrentRow(rowIdx)}
-          onActiveJunctionChange={(jIdx) => {
-            setActiveJunction(jIdx);
-          }}
-          onChoosePath={choosePathAtJunction}
-          onReachEndOfRows={handleReachEndOfRows}
-        />
+        {martZone === "canteen" ? (
+          <>
+            <MartCanteen3D
+              servedItems={canteenServed}
+              serverSpeech={canteenSpeech}
+              onTapServer={() => {
+                const greet =
+                  "What would you like today? Tap Pizza, Burger, Milk, Biscuits, or Chocolate below to give me your order!";
+                setCanteenSpeech(greet);
+                speak(greet, 0.94);
+              }}
+              onTapServedFood={(item) => {
+                playDing();
+                const yum = `Yum yum! Fresh ${item.productName} at the canteen table!`;
+                setCanteenSpeech(yum);
+                speak(yum, 0.94);
+              }}
+            />
 
-        {/* SINGLE SHOPPING LIST CARD WITH ROW DIRECTIONS INSIDE IT! */}
+            {/* Bottom Canteen Order Menu Bar */}
+            <div className="pointer-events-none absolute inset-x-2 bottom-2 z-20 flex justify-center md:inset-x-6">
+              <div className="pointer-events-auto w-full max-w-4xl rounded-3xl border-4 border-amber-300 bg-white/95 p-3 shadow-2xl">
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider text-rose-700">
+                    🍽️ Canteen Order Menu — Tap What You Would Like ({walletCoins}🪙 in Wallet):
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setLeftWalletOpen((v) => !v)}
+                    className="rounded-xl bg-amber-200 px-2.5 py-1 text-[11px] font-black text-amber-950"
+                  >
+                    + Buy More Coins
+                  </button>
+                </div>
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  {CANTEEN_MENU_ITEMS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => void handleOrderCanteenItem(item)}
+                      className="flex min-w-[7.2rem] shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-50/80 px-3 py-2 text-center shadow-sm transition hover:bg-amber-100 active:scale-95"
+                    >
+                      <span className="text-2xl leading-none" aria-hidden>
+                        {item.emoji}
+                      </span>
+                      <span className="mt-1 line-clamp-1 text-xs font-extrabold text-slate-800">
+                        {item.productName}
+                      </span>
+                      <span className="mt-0.5 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-amber-950">
+                        Order · {item.priceCoins}🪙
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <ToyShopWorld
+            toys={activeToys}
+            collectedIds={collectedIds}
+            selectedId={selectedId}
+            landedItems={landed}
+            bankPulse={bankPulse}
+            reduceMotion={reduceMotion}
+            travelRef={travelRef}
+            targetZRef={targetZRef}
+            pathChoices={pathChoices}
+            activeJunction={activeJunction}
+            shopper={shopper}
+            currentRow={currentRow}
+            onSelect={selectToy}
+            onLanded={(toy) => setLanded((prev) => [...prev, toyAsShelfItem(toy)])}
+            onCurrentRowChange={(rowIdx) => setCurrentRow(rowIdx)}
+            onActiveJunctionChange={(jIdx) => {
+              setActiveJunction(jIdx);
+            }}
+            onChoosePath={choosePathAtJunction}
+            onReachEndOfRows={handleReachEndOfRows}
+          />
+        )}
+
+        {/* SINGLE SHOPPING LIST CARD WITH ROW DIRECTIONS INSIDE IT! (Shown in Aisles mode) */}
+        {martZone === "aisles" && (
         <div className="pointer-events-none absolute left-2 top-2 z-20 max-w-[250px] sm:left-4 sm:top-3 sm:max-w-[295px]">
           <div className="pointer-events-auto rounded-2xl border-2 border-sky-300 bg-white/95 p-2.5 shadow-2xl backdrop-blur-md">
             <div className="flex items-center justify-between gap-2">
@@ -1126,9 +1340,34 @@ export default function ToyShopRide() {
             )}
           </div>
         </div>
+        )}
 
-        {/* PINNED INSIDE 3D VIEWPORT (TOP-RIGHT): Big Glowing Checkout Counter & Go Home Button! */}
+        {/* PINNED INSIDE 3D VIEWPORT (TOP-RIGHT): Clickable Canteen, Checkout Counter & Go Home Buttons! */}
         <div className="pointer-events-none absolute right-2 top-2 z-20 flex flex-col items-end gap-1.5 sm:right-4 sm:top-3">
+          <button
+            type="button"
+            onClick={() => {
+              const nextZone = martZone === "aisles" ? "canteen" : "aisles";
+              setMartZone(nextZone);
+              playDing();
+              if (nextZone === "canteen") {
+                const greet =
+                  "Welcome to the Growva Canteen! What would you like today? Give me your order!";
+                setCanteenSpeech(greet);
+                setBanner(greet);
+                speak(greet, 0.94);
+              }
+            }}
+            className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-2xl border-b-4 px-3.5 py-2.5 text-xs font-black text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 sm:px-4 sm:text-sm ${
+              martZone === "canteen"
+                ? "border-sky-800 bg-sky-600"
+                : "border-rose-800 bg-gradient-to-r from-rose-500 to-orange-500"
+            }`}
+          >
+            <UtensilsCrossed className="h-4 w-4" aria-hidden />
+            {martZone === "canteen" ? "Back to 60 Aisles 🛒" : "3D Canteen & Tables 🍕"}
+          </button>
+
           <button
             type="button"
             onClick={() => setCheckoutOpen(true)}
@@ -1198,7 +1437,8 @@ export default function ToyShopRide() {
           </div>
         )}
 
-        {/* Bottom HUD: Left Side = Coin Wallet & Saving Bank | Right Side = Live Gold Coins Tray */}
+        {/* Bottom HUD: Left Side = Coin Wallet & Saving Bank | Right Side = Live Gold Coins Tray (Hidden when Canteen Menu is open) */}
+        {martZone === "aisles" && (
         <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end justify-between gap-2 md:inset-x-6">
           {/* LEFT SIDE: Coin Wallet & Saving Bank with Direct Coin Pack Buying */}
           <div
@@ -1325,6 +1565,7 @@ export default function ToyShopRide() {
             )}
           </div>
         </div>
+        )}
 
         {showPaywall && (
           <div className="pointer-events-none absolute inset-x-3 top-20 flex justify-center">

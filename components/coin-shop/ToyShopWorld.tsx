@@ -731,6 +731,7 @@ export type ToyShopWorldProps = {
   pathChoices: Record<number, MartPathChoice>;
   activeJunction: number | null;
   shopper: ShopperChoice;
+  currentRow?: number;
   onSelect: (toy: ShopToy) => void;
   onLanded: (toy: ShopToy) => void;
   onCurrentRowChange: (rowIndex: number) => void;
@@ -751,6 +752,7 @@ function ShopScene({
   pathChoices,
   activeJunction,
   shopper,
+  currentRow = 0,
   onSelect,
   onLanded,
   onCurrentRowChange,
@@ -827,8 +829,9 @@ function ShopScene({
         );
       })}
 
-      {/* 30 Continuous Rows of Left & Right Wooden 2-Tier Supermarket Shelves */}
+      {/* 60 Continuous Rows of Left & Right Wooden 2-Tier Shelves (Window-culled around currentRow for 60fps zero-lag!) */}
       {Array.from({ length: SHOP_ROWS }, (_, rowIdx) => {
+        if (Math.abs(rowIdx - currentRow) > 15) return null;
         const z = rowZ(rowIdx);
         const block = Math.floor(rowIdx / CROSSROADS_INTERVAL);
         const centerX = blockAisleX(block, pathChoices);
@@ -853,8 +856,10 @@ function ShopScene({
         );
       })}
 
-      {/* Cross-Aisle Junctions every 4 rows (Rows 4, 8, 12, 16, 20, 24, 28) */}
+      {/* Cross-Aisle Junctions every 4 rows (Window-culled for 60fps!) */}
       {Array.from({ length: JUNCTION_COUNT }, (_, jIdx) => {
+        const jRow = (jIdx + 1) * CROSSROADS_INTERVAL;
+        if (Math.abs(jRow - currentRow) > 16) return null;
         const centerX = blockAisleX(jIdx, pathChoices);
         return (
           <CrossroadsJunction
@@ -868,8 +873,11 @@ function ShopScene({
         );
       })}
 
-      {/* 60 Unique Interactive 3D Shelf Items (2 per row across all 30 rows) */}
+      {/* 240 Interactive 3D Shelf Items across all 60 rows (Window-culled to nearest 15 rows for instant zero-lag!) */}
       {toys.map((toy) => {
+        if (Math.abs(toy.section - currentRow) > 14 && selectedId !== toy.id) {
+          return null;
+        }
         const pos = toyPosition(toy, pathChoices);
         return (
           <ToyPickup

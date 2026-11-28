@@ -386,6 +386,9 @@ const FURNITURE_SURFACE_TOPS: Record<
   "demo-coffee-table": { halfW: 0.76, halfD: 0.46, topY: 0.48 },
   "demo-kitchen-table": { halfW: 0.94, halfD: 0.54, topY: 0.75 },
   "demo-kitchen-counter": { halfW: 1.08, halfD: 0.44, topY: 0.95 },
+  "demo-kitchen-stove": { halfW: 0.56, halfD: 0.42, topY: 0.95 },
+  "demo-play-table": { halfW: 0.72, halfD: 0.48, topY: 0.55 },
+  "demo-bean-bag": { halfW: 0.48, halfD: 0.48, topY: 0.42 },
   "demo-blue-sofa": { halfW: 0.92, halfD: 0.38, topY: 0.53 },
   "demo-sunny-sofa": { halfW: 0.92, halfD: 0.38, topY: 0.53 },
   "demo-cozy-armchair": { halfW: 0.44, halfD: 0.38, topY: 0.53 },
@@ -405,7 +408,8 @@ function computeGrovySeatHeightAt(
       other.itemId !== "demo-blue-sofa" &&
       other.itemId !== "demo-sunny-sofa" &&
       other.itemId !== "demo-cozy-armchair" &&
-      other.itemId !== "demo-cozy-bed"
+      other.itemId !== "demo-cozy-bed" &&
+      other.itemId !== "demo-bean-bag"
     ) {
       continue;
     }

@@ -10,6 +10,11 @@ import {
   type GuestProgressState,
 } from "@/utils/guestProgress";
 import {
+  addOwnedMartItems,
+  canonicalizeMartItemId,
+  readOwnedMartItems,
+} from "@/utils/martOwnedStorage";
+import {
   LIVING_ROOM_SPOT_MAP,
   LIVING_ROOM_SPOTS,
   type RoomSlotType,
@@ -77,7 +82,7 @@ const roomStore =
   typeof window !== "undefined"
     ? localforage.createInstance({
         name: "growva-junior",
-        storeName: "my_home_rooms_v2",
+        storeName: "my_home_rooms_v3",
       })
     : null;
 
@@ -278,54 +283,7 @@ export async function loadRoomLayout(
     }
   }
 
-  if (roomId === "living") {
-    return {
-      version: 2,
-      mode: fallbackMode,
-      placed: [
-        { itemId: "demo-rainbow-rug", x: 0.5, y: 0.74, rotation: 0, spotId: "rug-left" },
-        { itemId: "demo-blue-sofa", x: 0.5, y: 0.56, rotation: 0, spotId: "floor-center" },
-        { itemId: "demo-coffee-table", x: 0.5, y: 0.73, rotation: 0 },
-        { itemId: "demo-warm-lamp", x: 0.2, y: 0.56, rotation: 0, spotId: "floor-left" },
-        { itemId: "demo-wall-clock", x: 0.5, y: 0.22, rotation: 0, spotId: "wall-center" },
-      ],
-    };
-  }
-  if (roomId === "kitchen") {
-    return {
-      version: 2,
-      mode: fallbackMode,
-      placed: [
-        { itemId: "demo-kitchen-counter", x: 0.34, y: 0.55, rotation: 0, spotId: "floor-left" },
-        { itemId: "demo-kitchen-table", x: 0.54, y: 0.74, rotation: 0, spotId: "floor-center" },
-        { itemId: "demo-star-rug", x: 0.54, y: 0.75, rotation: 0, spotId: "rug-left" },
-      ],
-    };
-  }
-  if (roomId === "playroom") {
-    return {
-      version: 2,
-      mode: fallbackMode,
-      placed: [
-        { itemId: "demo-cloud-rug", x: 0.5, y: 0.75, rotation: 0, spotId: "rug-left" },
-        { itemId: "demo-play-tent", x: 0.26, y: 0.58, rotation: 0, spotId: "floor-left" },
-        { itemId: "demo-toy-box", x: 0.62, y: 0.58, rotation: 0, spotId: "floor-center" },
-      ],
-    };
-  }
-  if (roomId === "bedroom") {
-    return {
-      version: 2,
-      mode: fallbackMode,
-      placed: [
-        { itemId: "demo-cloud-rug", x: 0.5, y: 0.75, rotation: 0, spotId: "rug-left" },
-        { itemId: "demo-cozy-bed", x: 0.5, y: 0.58, rotation: 0, spotId: "floor-center" },
-        { itemId: "demo-dressing-vanity", x: 0.22, y: 0.58, rotation: 0, spotId: "floor-left" },
-        { itemId: "demo-wardrobe", x: 0.8, y: 0.57, rotation: 0, spotId: "floor-right" },
-      ],
-    };
-  }
-
+  // Start every room clean & empty so kids design and arrange every room according to their own wish!
   return { version: 2, mode: fallbackMode, placed: [] };
 }
 
@@ -367,15 +325,22 @@ export async function saveRoomLayout(
  */
 export function resolveOwnedRoomItemIds(
   unlockedToys?: string[] | null,
+  childId?: string | null,
 ): string[] {
   const guestToys =
     typeof window !== "undefined" ? readGuestProgress().unlockedToys : [];
-  const merged = new Set<string>([
+  const martOwned =
+    typeof window !== "undefined" ? readOwnedMartItems(childId) : [];
+  const rawMerged = [
     ...STARTER_DEMO_ITEM_IDS,
     ...(unlockedToys ?? []),
     ...guestToys,
-  ]);
-  return Array.from(merged).filter((id) => Boolean(getRoomItemById(id)));
+    ...martOwned,
+  ];
+  const canonicalSet = new Set<string>(
+    rawMerged.map((id) => canonicalizeMartItemId(id)),
+  );
+  return Array.from(canonicalSet).filter((id) => Boolean(getRoomItemById(id)));
 }
 
 // ============================================================================
@@ -546,11 +511,13 @@ export async function persistPurchasedHomeItem(params: {
     Math.max(0, currentCoins - params.price),
   );
 
+  const martSaved = addOwnedMartItems([params.itemId], resolvedId);
   const prevGuest = readGuestProgress();
   const mergedToys = Array.from(
     new Set([
       ...(params.existingUnlockedToys ?? []),
       ...prevGuest.unlockedToys,
+      ...martSaved,
       params.itemId,
     ]),
   );

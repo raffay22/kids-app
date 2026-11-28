@@ -1583,6 +1583,258 @@ export default function PremiumToyModel({
           </mesh>
         </group>
       )}
+
+      {/* ==================== 3D GROCERIES, DAIRY, BISCUITS, CHOCOLATES & PIZZA ==================== */}
+      {kind === "milk-carton" && (
+        <group>
+          <RoundedBox args={[0.2, 0.3, 0.18]} radius={0.025} position={[0, 0.06, 0]} castShadow>
+            <Plastic color={color} clearcoat={0.9} />
+          </RoundedBox>
+          {/* White Cream Wave Band */}
+          <RoundedBox args={[0.206, 0.11, 0.186]} radius={0.015} position={[0, 0.04, 0]}>
+            <Plastic color="#ffffff" />
+          </RoundedBox>
+          {/* Gable Roof Top + Twist Cap */}
+          <mesh position={[0, 0.25, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+            <coneGeometry args={[0.135, 0.1, 4]} />
+            <Plastic color={accent} />
+          </mesh>
+          <mesh position={[0.04, 0.27, 0.04]} castShadow>
+            <cylinderGeometry args={[0.025, 0.025, 0.04, 14]} />
+            <Plastic color="#ffffff" />
+          </mesh>
+        </group>
+      )}
+
+      {kind === "chocolate-bar" && (
+        <group rotation={[0.25, 0.15, -0.18]}>
+          {/* Royal Foil Wrapper */}
+          <RoundedBox args={[0.32, 0.18, 0.055]} radius={0.018} position={[-0.03, 0.08, 0]} castShadow>
+            <Plastic color={color} clearcoat={1} />
+          </RoundedBox>
+          {/* Gold Brand Ribbon */}
+          <RoundedBox args={[0.08, 0.186, 0.06]} radius={0.01} position={[-0.02, 0.08, 0]}>
+            <Metal color={accent} metalness={0.85} roughness={0.2} />
+          </RoundedBox>
+          {/* Exposed 3D Milk Chocolate Squares on Right End */}
+          <RoundedBox args={[0.13, 0.165, 0.046]} radius={0.012} position={[0.14, 0.08, 0]} castShadow>
+            <Plastic color="#451a03" roughness={0.35} />
+          </RoundedBox>
+        </group>
+      )}
+
+      {kind === "biscuit-pack" && (
+        <group>
+          {/* Cylindrical Biscuit Roll Package */}
+          <mesh position={[-0.03, 0.07, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
+            <cylinderGeometry args={[0.095, 0.095, 0.3, 24]} />
+            <Plastic color={color} clearcoat={0.9} />
+          </mesh>
+          <mesh position={[-0.03, 0.07, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.098, 0.098, 0.09, 24]} />
+            <Plastic color={accent} />
+          </mesh>
+          {/* Featured 3D Cream Sandwich Biscuit Standing in Front */}
+          <group position={[0.14, 0.08, 0.06]} rotation={[0.3, -0.3, 0]}>
+            <mesh castShadow>
+              <cylinderGeometry args={[0.075, 0.075, 0.024, 20]} />
+              <Plastic color="#d97706" roughness={0.65} />
+            </mesh>
+            <mesh position={[0, 0.02, 0]}>
+              <cylinderGeometry args={[0.068, 0.068, 0.018, 20]} />
+              <Plastic color="#fffbeb" roughness={0.5} />
+            </mesh>
+            <mesh position={[0, 0.038, 0]} castShadow>
+              <cylinderGeometry args={[0.075, 0.075, 0.024, 20]} />
+              <Plastic color="#d97706" roughness={0.65} />
+            </mesh>
+          </group>
+        </group>
+      )}
+
+      {kind === "candy-jar" && (
+        <group>
+          <mesh position={[0, 0.1, 0]} castShadow>
+            <cylinderGeometry args={[0.12, 0.13, 0.24, 22]} />
+            <Glass color="#fdf2f8" />
+          </mesh>
+          {/* Colorful Candies Inside */}
+          {[
+            [-0.04, 0.05, 0.04, "#ec4899"],
+            [0.05, 0.06, -0.03, "#38bdf8"],
+            [0, 0.12, 0.05, "#facc15"],
+            [-0.04, 0.14, -0.04, "#4ade80"],
+            [0.04, 0.15, 0.02, "#a855f7"],
+          ].map(([cx, cy, cz, cc], i) => (
+            <mesh key={i} position={[cx as number, cy as number, cz as number]}>
+              <sphereGeometry args={[0.042, 12, 12]} />
+              <Plastic color={cc as string} clearcoat={1} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.24, 0]} castShadow>
+            <cylinderGeometry args={[0.13, 0.13, 0.05, 22]} />
+            <Plastic color={color} />
+          </mesh>
+        </group>
+      )}
+
+      {kind === "pizza-box" && (
+        <group>
+          {/* Hot Pizzeria Box Base */}
+          <RoundedBox args={[0.36, 0.05, 0.36]} radius={0.015} position={[0, 0.03, 0]} castShadow>
+            <Plastic color={color} roughness={0.55} />
+          </RoundedBox>
+          {/* Golden Crust & Melted Cheese Pizza */}
+          <mesh position={[0, 0.065, 0]} castShadow>
+            <cylinderGeometry args={[0.15, 0.15, 0.025, 24]} />
+            <Plastic color="#d97706" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.076, 0]}>
+            <cylinderGeometry args={[0.13, 0.13, 0.015, 24]} />
+            <Plastic color={accent} roughness={0.4} />
+          </mesh>
+          {/* Toppings */}
+          {[
+            [-0.05, 0.04],
+            [0.05, 0.03],
+            [0, -0.06],
+            [-0.04, -0.04],
+            [0.04, -0.04],
+          ].map(([px, pz], idx) => (
+            <mesh key={idx} position={[px, 0.086, pz]}>
+              <cylinderGeometry args={[0.022, 0.022, 0.01, 12]} />
+              <Plastic color="#dc2626" />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {kind === "burger-meal" && (
+        <group>
+          {/* Canteen Tray */}
+          <RoundedBox args={[0.38, 0.025, 0.28]} radius={0.02} position={[0, 0.015, 0]} castShadow>
+            <Plastic color="#fef3c7" />
+          </RoundedBox>
+          {/* Burger */}
+          <group position={[-0.07, 0.03, 0.02]}>
+            <mesh position={[0, 0.02, 0]} castShadow>
+              <cylinderGeometry args={[0.085, 0.08, 0.035, 20]} />
+              <Plastic color="#d97706" roughness={0.6} />
+            </mesh>
+            <mesh position={[0, 0.048, 0]}>
+              <cylinderGeometry args={[0.088, 0.088, 0.025, 20]} />
+              <Plastic color="#78350f" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.065, 0]}>
+              <boxGeometry args={[0.15, 0.012, 0.15]} />
+              <Plastic color="#facc15" />
+            </mesh>
+            <mesh position={[0, 0.09, 0]} scale={[1, 0.65, 1]} castShadow>
+              <sphereGeometry args={[0.088, 20, 16]} />
+              <Plastic color="#f59e0b" roughness={0.55} />
+            </mesh>
+          </group>
+          {/* Red Fries Cup + Golden Fries */}
+          <group position={[0.1, 0.03, -0.02]}>
+            <RoundedBox args={[0.1, 0.12, 0.07]} radius={0.015} position={[0, 0.06, 0]} castShadow>
+              <Plastic color={accent} />
+            </RoundedBox>
+            {[-0.025, 0, 0.025].map((fx, idx) => (
+              <RoundedBox key={idx} args={[0.018, 0.09, 0.018]} radius={0.005} position={[fx, 0.14, 0]}>
+                <Plastic color="#fde047" />
+              </RoundedBox>
+            ))}
+          </group>
+        </group>
+      )}
+
+      {kind === "juice-box" && (
+        <group>
+          <RoundedBox args={[0.16, 0.24, 0.11]} radius={0.02} position={[0, 0.06, 0]} castShadow>
+            <Plastic color={color} clearcoat={0.9} />
+          </RoundedBox>
+          <mesh position={[0, 0.06, 0.058]}>
+            <circleGeometry args={[0.045, 18]} />
+            <Plastic color={accent} />
+          </mesh>
+          {/* Bendy Straw */}
+          <mesh position={[0.035, 0.21, 0]} rotation={[0, 0, -0.25]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.1, 10]} />
+            <Plastic color="#ffffff" />
+          </mesh>
+        </group>
+      )}
+
+      {kind === "cereal-box" && (
+        <group>
+          <RoundedBox args={[0.24, 0.34, 0.1]} radius={0.02} position={[0, 0.08, 0]} castShadow>
+            <Plastic color={color} clearcoat={0.85} />
+          </RoundedBox>
+          <mesh position={[0, 0.05, 0.052]}>
+            <circleGeometry args={[0.07, 20]} />
+            <Plastic color={accent} />
+          </mesh>
+        </group>
+      )}
+
+      {kind === "bread-loaf" && (
+        <group>
+          <RoundedBox args={[0.28, 0.15, 0.16]} radius={0.05} position={[0, 0.04, 0]} castShadow>
+            <Plastic color={color} roughness={0.7} />
+          </RoundedBox>
+          <RoundedBox args={[0.29, 0.16, 0.08]} radius={0.03} position={[0, 0.04, 0]}>
+            <Plastic color={accent} />
+          </RoundedBox>
+        </group>
+      )}
+
+      {kind === "donut-box" && (
+        <group>
+          <RoundedBox args={[0.32, 0.06, 0.24]} radius={0.02} position={[0, 0.02, 0]} castShadow>
+            <Plastic color="#fff1f2" />
+          </RoundedBox>
+          {[-0.07, 0.07].map((dx, i) => (
+            <mesh key={i} position={[dx, 0.065, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <torusGeometry args={[0.052, 0.024, 14, 24]} />
+              <Plastic color={i === 0 ? color : accent} clearcoat={0.9} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {kind === "egg-carton" && (
+        <group>
+          <RoundedBox args={[0.3, 0.06, 0.2]} radius={0.02} position={[0, 0.02, 0]} castShadow>
+            <Plastic color={color} roughness={0.75} />
+          </RoundedBox>
+          {[
+            [-0.08, -0.04],
+            [0, -0.04],
+            [0.08, -0.04],
+            [-0.08, 0.04],
+            [0, 0.04],
+            [0.08, 0.04],
+          ].map(([ex, ez], idx) => (
+            <mesh key={idx} position={[ex, 0.065, ez]} scale={[1, 1.25, 1]} castShadow>
+              <sphereGeometry args={[0.032, 14, 14]} />
+              <Plastic color={accent} roughness={0.35} />
+            </mesh>
+          ))}
+        </group>
+      )}
+
+      {kind === "honey-jar" && (
+        <group>
+          <mesh position={[0, 0.08, 0]} castShadow>
+            <cylinderGeometry args={[0.1, 0.11, 0.2, 20]} />
+            <Plastic color={color} clearcoat={1} />
+          </mesh>
+          <mesh position={[0, 0.2, 0]} castShadow>
+            <cylinderGeometry args={[0.105, 0.105, 0.045, 20]} />
+            <Plastic color={accent} roughness={0.65} />
+          </mesh>
+        </group>
+      )}
     </group>
   );
 }

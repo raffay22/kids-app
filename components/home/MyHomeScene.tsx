@@ -9,12 +9,15 @@ import {
   Coins,
   Crown,
   Heart,
+  Moon,
+  RotateCcw,
   RotateCw,
   Scissors,
   ShoppingBag,
   ShoppingCart,
   Sparkles,
   Store,
+  Sun,
   Trash2,
   Volume2,
   VolumeX,
@@ -25,6 +28,7 @@ import { useTTS } from "@/hooks/useTTS";
 import type { CameraAnglePreset } from "@/components/home/HouseWorld3D";
 import { readCoinWallet, writeCoinWallet } from "@/utils/coinShop";
 import { GUEST_PROGRESS_UPDATED_EVENT } from "@/utils/guestProgress";
+import { MART_OWNED_UPDATED_EVENT } from "@/utils/martOwnedStorage";
 import { playBoop, playDing, starShower } from "@/utils/celebrate";
 import { readCachedStreak } from "@/utils/streaks";
 import type { RoomSlotType, RoomSpot } from "@/utils/rooms/livingRoom";
@@ -124,9 +128,9 @@ export default function MyHomeScene() {
     playroom: [],
     bedroom: [],
   });
-  const [trayCategory, setTrayCategory] = useState<"furniture" | "mart">(
-    "furniture",
-  );
+  const [trayCategory, setTrayCategory] = useState<
+    "all" | "furniture" | "mart"
+  >("all");
   const [showAllMartRooms, setShowAllMartRooms] = useState(false);
   const [placingGrovy, setPlacingGrovy] = useState(false);
   const [grovyTarget, setGrovyTarget] = useState<
@@ -180,7 +184,7 @@ export default function MyHomeScene() {
       }, 3200);
 
       moodTimerRef.current = window.setTimeout(() => {
-        setGrovyMood(isGrovyNightTime() ? "sleep" : "stand");
+        setGrovyMood("stand");
       }, 2800);
     },
     [quietGrovy, speak],
@@ -203,9 +207,9 @@ export default function MyHomeScene() {
   useEffect(() => {
     let cancelled = false;
 
-    const nightNow = isGrovyNightTime();
+    // Always start in sunny daytime so Grovy walks, jumps & plays right away!
     const quietNow = readQuietGrovy();
-    setIsNight(nightNow);
+    setIsNight(false);
     setQuietGrovy(quietNow);
     setWishDoneToday(isGrovyWishCompletedToday(childId));
 
@@ -213,7 +217,11 @@ export default function MyHomeScene() {
       setWalletCoins(readCoinWallet(childId));
       setEarnedToday(readDailyEarnedCoins(childId).earnedToday);
       setFurnitureUsedToday(readDailyFurnitureUsed(childId));
-      setOwnedIdsList(resolveOwnedRoomItemIds(activeChild?.unlocked_toys));
+      const nextOwned = resolveOwnedRoomItemIds(
+        activeChild?.unlocked_toys,
+        childId,
+      );
+      setOwnedIdsList(nextOwned);
       setGoalItemId(readGoalItemId(childId));
     };
 
@@ -235,46 +243,47 @@ export default function MyHomeScene() {
     });
 
     // Grovy's entrance greeting or streak milestone cheer
-    if (nightNow) {
-      setGrovyMood("sleep");
-      setGrovySpeech(null);
+    const streak = readCachedStreak(childId).current;
+    const streakCtx = consumeGrovyStreakCheer(streak, childId);
+    if (streakCtx) {
+      const line = pickLine(streakCtx);
+      setGrovyMood("cheer");
+      setGrovySpeech(line);
+      if (!quietNow) speak(line, 0.94);
     } else {
-      const streak = readCachedStreak(childId).current;
-      const streakCtx = consumeGrovyStreakCheer(streak, childId);
-      if (streakCtx) {
-        const line = pickLine(streakCtx);
-        setGrovyMood("cheer");
-        setGrovySpeech(line);
-        if (!quietNow) speak(line, 0.94);
-      } else {
-        const greetCtx = getTimeOfDayGreetingContext();
-        const line = pickLine(greetCtx);
-        setGrovyMood("wave");
-        setGrovySpeech(line);
-        if (!quietNow) speak(line, 0.94);
-      }
-      speechTimerRef.current = window.setTimeout(
-        () => setGrovySpeech(null),
-        3200,
-      );
-      moodTimerRef.current = window.setTimeout(
-        () => setGrovyMood("stand"),
-        2600,
-      );
+      const greetCtx = getTimeOfDayGreetingContext();
+      const line = pickLine(greetCtx);
+      setGrovyMood("wave");
+      setGrovySpeech(line);
+      if (!quietNow) speak(line, 0.94);
     }
+    speechTimerRef.current = window.setTimeout(
+      () => setGrovySpeech(null),
+      3200,
+    );
+    moodTimerRef.current = window.setTimeout(
+      () => setGrovyMood("stand"),
+      2600,
+    );
 
     const onCoinsOrGuestUpdated = () => refreshBalances();
     window.addEventListener(HOME_COINS_UPDATED_EVENT, onCoinsOrGuestUpdated);
+    window.addEventListener(MART_OWNED_UPDATED_EVENT, onCoinsOrGuestUpdated);
     window.addEventListener(
       GUEST_PROGRESS_UPDATED_EVENT,
       onCoinsOrGuestUpdated,
     );
+
     return () => {
       cancelled = true;
       if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
       if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current);
       window.removeEventListener(
         HOME_COINS_UPDATED_EVENT,
+        onCoinsOrGuestUpdated,
+      );
+      window.removeEventListener(
+        MART_OWNED_UPDATED_EVENT,
         onCoinsOrGuestUpdated,
       );
       window.removeEventListener(
@@ -287,13 +296,21 @@ export default function MyHomeScene() {
 
   // Keep owned items synced if activeChild.unlocked_toys updates
   useEffect(() => {
-    setOwnedIdsList(resolveOwnedRoomItemIds(activeChild?.unlocked_toys));
-  }, [activeChild?.unlocked_toys]);
+    setOwnedIdsList(
+      resolveOwnedRoomItemIds(activeChild?.unlocked_toys, childId),
+    );
+  }, [activeChild?.unlocked_toys, childId]);
 
   const currentPlaced = placedByRoom[roomId] ?? [];
   const ownedSet = useMemo(() => new Set(ownedIdsList), [ownedIdsList]);
 
-  // Items placed across ANY of the 3 rooms in the house
+  // Items placed in the CURRENT active room (so free 3D furniture stays available in every room!)
+  const currentRoomPlacedSet = useMemo(
+    () => new Set(currentPlaced.map((p) => p.itemId)),
+    [currentPlaced],
+  );
+
+  // Items placed across ANY of the 4 rooms in the house (for bought Mart items)
   const allPlacedIdsSet = useMemo(() => {
     const ids = new Set<string>();
     Object.values(placedByRoom).forEach((list) =>
@@ -302,26 +319,27 @@ export default function MyHomeScene() {
     return ids;
   }, [placedByRoom]);
 
-  const allAvailableUnplaced = useMemo(() => {
-    return ownedIdsList
-      .filter((id) => !allPlacedIdsSet.has(id))
-      .map((id) => getRoomItemById(id))
-      .filter((item): item is RoomItemDef => Boolean(item));
-  }, [allPlacedIdsSet, ownedIdsList]);
-
-  // Free furniture filtered strictly for the active room (Living / Kitchen / Play Area / Bedroom)!
+  // Free 3D furniture for the active room (Living / Kitchen / Play Area / Bedroom) — NEVER hidden!
   const freeFurnitureTray = useMemo(
     () =>
-      allAvailableUnplaced.filter(
-        (i) => i.starterOwned && i.rooms.includes(roomId),
-      ),
-    [allAvailableUnplaced, roomId],
+      ownedIdsList
+        .filter((id) => !currentRoomPlacedSet.has(id))
+        .map((id) => getRoomItemById(id))
+        .filter(
+          (i): i is RoomItemDef =>
+            Boolean(i && i.starterOwned && i.rooms.includes(roomId)),
+        ),
+    [currentRoomPlacedSet, ownedIdsList, roomId],
   );
 
-  // Bought Coin Mart items (defaults to items matching this room, or all bought Mart items!)
+  // Bought Coin Mart items (unplaced across the house)
   const allBoughtMartUnplaced = useMemo(
-    () => allAvailableUnplaced.filter((i) => !i.starterOwned),
-    [allAvailableUnplaced],
+    () =>
+      ownedIdsList
+        .filter((id) => !allPlacedIdsSet.has(id))
+        .map((id) => getRoomItemById(id))
+        .filter((i): i is RoomItemDef => Boolean(i && !i.starterOwned)),
+    [allPlacedIdsSet, ownedIdsList],
   );
 
   const boughtMartTray = useMemo(() => {
@@ -332,8 +350,12 @@ export default function MyHomeScene() {
     return roomMatched.length > 0 ? roomMatched : allBoughtMartUnplaced;
   }, [allBoughtMartUnplaced, roomId, showAllMartRooms]);
 
-  const trayItems =
-    trayCategory === "furniture" ? freeFurnitureTray : boughtMartTray;
+  const trayItems = useMemo(() => {
+    if (trayCategory === "furniture") return freeFurnitureTray;
+    if (trayCategory === "mart") return boughtMartTray;
+    // Default "all": show ALL 3D Room & Kitchen Furniture FIRST + Bought Mart items right beside them!
+    return [...freeFurnitureTray, ...boughtMartTray];
+  }, [boughtMartTray, freeFurnitureTray, trayCategory]);
 
   const selectedTrayItem = useMemo(
     () => (selectedTrayItemId ? getRoomItemById(selectedTrayItemId) : null),
@@ -598,7 +620,7 @@ export default function MyHomeScene() {
         return;
       }
       setWalletCoins(res.newCoins);
-      setOwnedIdsList(resolveOwnedRoomItemIds(res.updatedToys));
+      setOwnedIdsList(resolveOwnedRoomItemIds(res.updatedToys, childId));
       if (goalItemId === item.id) {
         setGoalItemId(null);
         writeGoalItemId(childId, null);
@@ -639,6 +661,16 @@ export default function MyHomeScene() {
   };
 
   const allShoppingListBought = todaysList.every((i) => ownedSet.has(i.id));
+
+  const handleResetCurrentRoom = () => {
+    playBoop();
+    setSelectedPlacedId(null);
+    setSelectedTrayItemId(null);
+    persistRoomList(roomId, []);
+    setHintBanner(
+      `${ROOM_TABS.find((r) => r.id === roomId)?.label ?? "Room"} cleared! All items returned to your tray so you can decorate fresh!`,
+    );
+  };
 
   return (
     <div className="space-y-3.5">
@@ -704,6 +736,33 @@ export default function MyHomeScene() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleResetCurrentRoom}
+            title="Clear all items in this room back to the tray"
+            className="inline-flex items-center gap-1 rounded-2xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-extrabold text-rose-700 hover:bg-rose-100"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+            Reset Room
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              const nextNight = !isNight;
+              setIsNight(nextNight);
+              setGrovyMood(nextNight ? "sleep" : "wave");
+            }}
+            className="inline-flex items-center gap-1 rounded-2xl bg-indigo-50 px-3 py-2 text-xs font-extrabold text-indigo-800 hover:bg-indigo-100"
+          >
+            {isNight ? (
+              <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden />
+            ) : (
+              <Moon className="h-3.5 w-3.5 text-indigo-600" aria-hidden />
+            )}
+            {isNight ? "Wake Grovy" : "Nap Mode"}
+          </button>
+
           <button
             type="button"
             onClick={handleToggleQuietGrovy}
@@ -988,10 +1047,22 @@ export default function MyHomeScene() {
         )}
       </div>
 
-      {/* ==================== TWO-TAB BOTTOM TRAY: FREE ROOM FURNITURE vs BOUGHT MART BAG ==================== */}
+      {/* ==================== BOTTOM DECOR TRAY: 3D ROOM FURNITURE + BOUGHT MART BAG ==================== */}
       <div className="rounded-3xl border-4 border-white/95 bg-white/95 p-3.5 shadow-xl sm:p-4">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTrayCategory("all")}
+              className={`rounded-2xl px-3.5 py-2 text-xs font-black transition ${
+                trayCategory === "all"
+                  ? "bg-emerald-600 text-white shadow"
+                  : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+              }`}
+            >
+              ✨ All Decor ({freeFurnitureTray.length + boughtMartTray.length})
+            </button>
+
             <button
               type="button"
               onClick={() => setTrayCategory("furniture")}
@@ -1001,9 +1072,10 @@ export default function MyHomeScene() {
                   : "bg-orange-50 text-orange-900 hover:bg-orange-100"
               }`}
             >
-              🛋️ {ROOM_TABS.find((r) => r.id === roomId)?.label} Furniture (
+              🛋️ {ROOM_TABS.find((r) => r.id === roomId)?.label} 3D Furniture (
+              {freeFurnitureTray.length} ·{" "}
               {Math.min(furnitureUsedToday, DAILY_FREE_FURNITURE_LIMIT)}/
-              {DAILY_FREE_FURNITURE_LIMIT} Free Today)
+              {DAILY_FREE_FURNITURE_LIMIT} Today)
             </button>
 
             <button
@@ -1018,15 +1090,16 @@ export default function MyHomeScene() {
               🛍️ Bought in Mart ({allBoughtMartUnplaced.length})
             </button>
 
-            {trayCategory === "mart" && allBoughtMartUnplaced.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setShowAllMartRooms((v) => !v)}
-                className="rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
-              >
-                {showAllMartRooms ? "Filter for This Room" : "Show All Bought"}
-              </button>
-            )}
+            {(trayCategory === "mart" || trayCategory === "all") &&
+              allBoughtMartUnplaced.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllMartRooms((v) => !v)}
+                  className="rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
+                >
+                  {showAllMartRooms ? "Room Mart Items" : "Show All Bought"}
+                </button>
+              )}
           </div>
 
           {selectedTrayItem && (
@@ -1077,7 +1150,7 @@ export default function MyHomeScene() {
                     borderColor: isSelected ? "#10B981" : item.accent,
                     transform: isSelected ? "scale(1.06)" : "scale(1)",
                   }}
-                  className={`flex min-w-[6.8rem] shrink-0 flex-col items-center justify-center rounded-2xl border-[3px] px-3 py-2.5 text-center transition-transform duration-150 ${
+                  className={`flex min-w-[7.2rem] shrink-0 flex-col items-center justify-center rounded-2xl border-[3px] px-3 py-2.5 text-center transition-transform duration-150 ${
                     isSelected
                       ? "shadow-lg ring-4 ring-emerald-400/70"
                       : "shadow-sm"
@@ -1089,8 +1162,16 @@ export default function MyHomeScene() {
                   <span className="mt-1 line-clamp-1 text-xs font-extrabold text-slate-800">
                     {item.name}
                   </span>
-                  <span className="mt-0.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-black uppercase text-slate-600">
-                    {item.starterOwned ? `Free ${item.slot}` : `Mart · ${item.slot}`}
+                  <span
+                    className={`mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${
+                      item.starterOwned
+                        ? "bg-orange-600 text-white"
+                        : "bg-indigo-600 text-white"
+                    }`}
+                  >
+                    {item.starterOwned
+                      ? `3D Furniture · ${item.slot}`
+                      : `Bought · ${item.slot}`}
                   </span>
                 </button>
               );

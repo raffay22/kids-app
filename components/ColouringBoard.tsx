@@ -274,6 +274,9 @@ export default function ColouringBoard() {
       starShower();
       burstConfetti();
       playDing();
+      void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
+        awardStickerForActivity("coloring", activeChild?.id),
+      );
       setMsg(`Beautiful art! +${COLORING_STARS_AWARD} stars`);
 
       if (!isPro) {

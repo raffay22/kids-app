@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Home, Settings, ShieldCheck, Sparkles, User } from "lucide-react";
+import { Home, Settings, ShieldCheck, Sparkles, Sticker, User } from "lucide-react";
 import ParentalGate from "@/components/ParentalGate";
 import ProfilePeekModal from "@/components/ProfilePeekModal";
 import { useAuth } from "@/components/AuthProvider";
@@ -28,6 +28,12 @@ export default function Header() {
   const avatar = getAvatarById(activeChild?.avatar_id);
   const AvatarIcon = avatar.icon;
   const isHome = pathname === "/";
+  const isStickers = pathname === "/stickers";
+  const isCalmOrPecs =
+    pathname === "/calm" ||
+    pathname.startsWith("/calm/") ||
+    pathname === "/pecs" ||
+    pathname.startsWith("/pecs/");
   const isSettings = pathname === "/settings";
   const isUpgrade = pathname === "/upgrade";
 
@@ -113,6 +119,26 @@ export default function Header() {
             <Home className="h-4 w-4" aria-hidden />
             <span className="hidden sm:inline">Home</span>
           </Link>
+
+          {!isCalmOrPecs && (
+            <Link
+              href="/stickers"
+              data-sticker-book-target="true"
+              onClick={() => {
+                if (!isStickers) triggerHaptic(20);
+              }}
+              aria-label="Open Sticker Book"
+              title="Sticker Book"
+              className={`inline-flex h-8 w-8 items-center justify-center gap-1 rounded-xl border-b-2 p-0 text-xs font-extrabold shadow-sm transition active:translate-y-0.5 sm:h-auto sm:w-auto sm:gap-1.5 sm:rounded-2xl sm:border-b-4 sm:px-3 sm:py-2 sm:text-sm sm:shadow-md ${
+                isStickers
+                  ? "border-fuchsia-400 bg-fuchsia-500 text-white"
+                  : "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700 hover:bg-fuchsia-100"
+              }`}
+            >
+              <Sticker className="h-4 w-4" aria-hidden />
+              <span className="hidden md:inline">Stickers</span>
+            </Link>
+          )}
 
           <button
             type="button"

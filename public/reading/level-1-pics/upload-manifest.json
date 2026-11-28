@@ -1,0 +1,29 @@
+{
+  "bucket": "reading-hub",
+  "public": true,
+  "uploaded_at": "2026-11-26T16:43:52Z",
+  "ok": 20,
+  "fail": 0,
+  "files": {
+    "level-1-pics/01-horse.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/01-horse.jpg",
+    "level-1-pics/02-cow.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/02-cow.jpg",
+    "level-1-pics/03-apple.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/03-apple.jpg",
+    "level-1-pics/04-mango.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/04-mango.jpg",
+    "level-1-pics/05-sun.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/05-sun.jpg",
+    "level-1-pics/06-moon.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/06-moon.jpg",
+    "level-1-pics/07-car.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/07-car.jpg",
+    "level-1-pics/08-fish.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/08-fish.jpg",
+    "level-1-pics/09-bus.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/09-bus.jpg",
+    "level-1-pics/10-duck.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/10-duck.jpg",
+    "level-1-pics/11-lion.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/11-lion.jpg",
+    "level-1-pics/12-elephant.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/12-elephant.jpg",
+    "level-1-pics/13-tree.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/13-tree.jpg",
+    "level-1-pics/14-flower.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/14-flower.jpg",
+    "level-1-pics/15-ball.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/15-ball.jpg",
+    "level-1-pics/16-book.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/16-book.jpg",
+    "level-1-pics/17-house.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/17-house.jpg",
+    "level-1-pics/18-dog.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/18-dog.jpg",
+    "level-1-pics/19-cat.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/19-cat.jpg",
+    "level-1-pics/20-school.jpg": "https://rgacgfnsxkiolebdnqfj.supabase.co/storage/v1/object/public/reading-hub/level-1-pics/20-school.jpg"
+  }
+}

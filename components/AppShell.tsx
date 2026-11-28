@@ -5,6 +5,8 @@ import AppFooter from "@/components/AppFooter";
 import BannerAd from "@/components/BannerAd";
 import Header from "@/components/Header";
 import TrophyCelebrationListener from "@/components/TrophyCelebrationListener";
+import DailyStickerRewardOverlay from "@/components/stickers/DailyStickerRewardOverlay";
+import MilestoneCertificateModal from "@/components/certificates/MilestoneCertificateModal";
 import {
   bottomPlacementForPath,
   placementForPath,
@@ -76,6 +78,8 @@ export default function AppShell({ children }: AppShellProps) {
       </main>
       {!immersive && <AppFooter />}
       <TrophyCelebrationListener />
+      <DailyStickerRewardOverlay />
+      <MilestoneCertificateModal />
     </div>
   );
 }

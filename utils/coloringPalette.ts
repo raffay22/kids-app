@@ -25,5 +25,5 @@ export const COLORING_PALETTE = [
 
 export type ColorSwatchId = (typeof COLORING_PALETTE)[number]["id"];
 
-export const COLORING_STARS_AWARD = 10;
+export const COLORING_STARS_AWARD = 5;
 export const COLORING_COMPLETE_RATIO = 0.7;

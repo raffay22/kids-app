@@ -13,6 +13,7 @@ export const PUZZLE_STILLS_BUCKET = "puzzle-stills";
 export const FLASHCARDS_BUCKET = "flashcards";
 export const VERBS_BUCKET = "verbs";
 export const PRONOUNS_BUCKET = "pronouns";
+export const READING_HUB_BUCKET = "reading-hub";
 
 export const PRONOUNS_CDN_BASE_URL = `${
   SUPABASE_URL || "https://rgacgfnsxkiolebdnqfj.supabase.co"
@@ -29,6 +30,7 @@ export function supabasePublicUrl(bucket: string, objectPath: string): string {
     if (bucket === VERBS_BUCKET) return `/flashcards/verbs/${clean}`;
     if (bucket === FLASHCARDS_BUCKET) return `/flashcards/${clean}`;
     if (bucket === PRONOUNS_BUCKET) return `/flashcards/pronoune/${clean}`;
+    if (bucket === READING_HUB_BUCKET) return `/reading/${clean}`;
     return `/${bucket}/${clean}`;
   }
   return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${clean}`;
@@ -97,6 +99,16 @@ export function pronounsPublicUrl(path: string): string {
     .replace(/^\/?pronouns\//, "")
     .replace(/^\/+/, "");
   return supabasePublicUrl(PRONOUNS_BUCKET, relative);
+}
+
+/**
+ * Map `/reading/level-1/01-horse.jpg` (or `level-1/01-horse.jpg`) → reading-hub bucket CDN URL.
+ */
+export function readingHubPublicUrl(path: string): string {
+  const relative = path
+    .replace(/^\/?reading\//, "")
+    .replace(/^\/+/, "");
+  return supabasePublicUrl(READING_HUB_BUCKET, relative);
 }
 
 /** Rewrite known local media prefixes to Supabase public URLs. */

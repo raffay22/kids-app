@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   BookOpen,
+  BookOpenText,
   Brain,
   Coins,
   FileText,
@@ -13,6 +14,7 @@ import {
   MessageCircleCode,
   Moon,
   Paintbrush,
+  PenTool,
   ShoppingBag,
   Sparkles,
   Volume2,
@@ -30,6 +32,7 @@ import PWAInstallBanner from "@/components/PWAInstallBanner";
 type FeatureCard = {
   id: string;
   name: string;
+  tagline?: string;
   href: string;
   icon: LucideIcon;
   accentClass: string;
@@ -55,6 +58,26 @@ const FEATURES: FeatureCard[] = [
     accentClass: "from-sky-50/80 to-blue-100/60",
     iconWrapClass: "bg-sky-500 text-white shadow-sky-300/50",
     ringClass: "ring-sky-300/70",
+  },
+  {
+    id: "reading",
+    name: "Picture Reading 📖",
+    tagline: "Explore topics & read fun picture stories!",
+    href: "/reading",
+    icon: BookOpenText,
+    accentClass: "from-emerald-50/90 to-teal-100/70",
+    iconWrapClass: "bg-emerald-500 text-white shadow-emerald-300/50",
+    ringClass: "ring-emerald-300/70",
+  },
+  {
+    id: "practice-sheets",
+    name: "Digital Practice Sheets ✏️",
+    tagline: "Solve fun sheets online — No printer needed!",
+    href: "/practice-sheets",
+    icon: PenTool,
+    accentClass: "from-indigo-50/90 to-purple-100/70",
+    iconWrapClass: "bg-indigo-600 text-white shadow-indigo-300/50",
+    ringClass: "ring-indigo-300/70",
   },
   {
     id: "sentences",
@@ -239,6 +262,11 @@ export default function HomeDashboard() {
               <span className="text-sm font-bold leading-tight text-slate-800 sm:text-base">
                 {feature.name}
               </span>
+              {feature.tagline && (
+                <span className="text-xs font-medium leading-snug text-slate-600">
+                  {feature.tagline}
+                </span>
+              )}
             </motion.button>
           );
         })}

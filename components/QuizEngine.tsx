@@ -44,7 +44,7 @@ import { triggerHaptic } from "@/utils/haptics";
 import { stopKidsSpeech } from "@/utils/speech";
 
 const GOLDEN_SPEECH_TROPHY = "golden-speech";
-const STARS_PER_CORRECT = 5;
+const STARS_PER_CORRECT = 2;
 const SESSION_SIZE = 5;
 const springTransition = { type: "spring" as const, stiffness: 480, damping: 18, mass: 0.7 };
 const bouncySpring = { type: "spring" as const, stiffness: 520, damping: 14, mass: 0.55 };
@@ -199,6 +199,9 @@ export default function QuizEngine({ category }: QuizEngineProps) {
   }, [category, activeLevel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const awardStars = async () => {
+    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
+      awardStickerForActivity("flashcards", activeChild?.id),
+    );
     if (
       handleGuestAward({
         userId: user?.id,

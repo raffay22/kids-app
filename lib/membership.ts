@@ -131,10 +131,12 @@ export function canAccessPronouns(profile: MembershipProfile): boolean {
   return isProUser(profile);
 }
 
-/** Phonics, nouns/verbs, math, trolley, ASD/Emergency PECS — always free. */
+/** Phonics, picture reading, nouns/verbs, math, trolley, ASD/Emergency PECS — always free. */
 export function isAlwaysFreeFeature(
   feature:
     | "phonics"
+    | "reading"
+    | "practice_sheets"
     | "nouns_verbs"
     | "math"
     | "trolley"

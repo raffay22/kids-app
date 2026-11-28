@@ -14,8 +14,18 @@ type MobileDrawerProps = {
   onClose: () => void;
 };
 
+const ME_ROUTE_HREFS = new Set([
+  "/profile",
+  "/stickers",
+  "/analytics",
+  "/upgrade",
+  "/settings",
+]);
+
 export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
   const pathname = usePathname();
+  const mainRoutes = NAV_ROUTES.filter((r) => !ME_ROUTE_HREFS.has(r.href));
+  const meRoutes = NAV_ROUTES.filter((r) => ME_ROUTE_HREFS.has(r.href));
 
   return (
     <AnimatePresence>
@@ -66,7 +76,19 @@ export default function MobileDrawer({ open, onClose }: MobileDrawerProps) {
             </div>
 
             <nav className="flex flex-1 flex-col gap-1 overflow-y-auto">
-              {NAV_ROUTES.map((route) => (
+              {mainRoutes.map((route) => (
+                <NavLink
+                  key={route.href}
+                  route={route}
+                  pathname={pathname}
+                  onNavigate={onClose}
+                />
+              ))}
+
+              <div className="mt-4 mb-1 px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                Me
+              </div>
+              {meRoutes.map((route) => (
                 <NavLink
                   key={route.href}
                   route={route}

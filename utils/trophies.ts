@@ -267,6 +267,13 @@ export async function checkStreakMilestones(
   if (!Number.isFinite(streakDays) || streakDays < 3) return;
   if (streakDays >= 3) {
     await awardMilestoneTrophy("streak-3", ctx);
+    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
+      awardStickerForActivity("streak", ctx.childId),
+    );
+    void import("@/utils/certificateMilestones").then(
+      ({ checkAndTriggerStreakCertificate }) =>
+        checkAndTriggerStreakCertificate(streakDays, { childId: ctx.childId }),
+    );
   }
   if (streakDays >= 7) {
     await awardMilestoneTrophy("streak-7", ctx);

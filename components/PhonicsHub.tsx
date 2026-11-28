@@ -14,7 +14,7 @@ import { playDing, starShower } from "@/utils/celebrate";
 import { recordPhonicsLetterCompleted } from "@/utils/trophies";
 import type { PhonicsBlend } from "@/utils/phonics";
 
-const STARS_AWARD = 10;
+const STARS_AWARD = 2;
 
 export default function PhonicsHub() {
   const { user, profile, refreshProfile } = useAuth();
@@ -27,6 +27,9 @@ export default function PhonicsHub() {
 
     starShower();
     playDing();
+    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
+      awardStickerForActivity("phonics", activeChild?.id),
+    );
     const completedLetters = await recordPhonicsLetterCompleted(activeBlend.letter, {
       userId: user?.id,
       childId: activeChild?.id,

@@ -23,7 +23,7 @@ export default function FlashcardHub() {
           Nouns, objects, action verbs, leveled pronouns, leveled adjectives, vowels &amp; consonants, and ABC — tap a category to practice. Earn{" "}
           <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold text-amber-600">
             <Star className="h-4 w-4 fill-amber-400 text-amber-500" aria-hidden />
-            5 stars
+            2 stars
           </span>{" "}
           per correct card.
         </p>

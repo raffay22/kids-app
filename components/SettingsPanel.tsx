@@ -23,6 +23,7 @@ import {
   unlockSensoryGate,
 } from "@/utils/sensoryPrefs";
 import { speakEnglish } from "@/utils/speech";
+import { readQuietGrovy, writeQuietGrovy } from "@/utils/grovy";
 
 type PendingSensoryAction =
   | { kind: "unlock" }
@@ -35,6 +36,9 @@ export default function SettingsPanel() {
   const [pending, setPending] = useState<PendingSensoryAction | null>(null);
   const [unlocked, setUnlocked] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [quietGrovy, setQuietGrovy] = useState<boolean>(() =>
+    typeof window !== "undefined" ? readQuietGrovy() : false,
+  );
 
   const gateOk = unlocked || isSensoryGateUnlocked();
   const loopCap = getAnimationLoopCap(prefs);
@@ -317,6 +321,44 @@ export default function SettingsPanel() {
               />
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Quiet Grovy Mascot Toggle (R4) */}
+      <section className="rounded-3xl border-4 border-white/90 bg-white/85 p-5 shadow-xl backdrop-blur-xl sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center text-lg font-extrabold text-slate-800">
+              🦁 Quiet Grovy (My Home Mascot)
+            </h2>
+            <p className="mt-1 text-sm font-medium text-slate-600">
+              {quietGrovy
+                ? "Quiet Grovy is ON — text bubbles only, no voice or surprise hops."
+                : "Grovy speaks cheerful greetings and reacts when decorating My Home."}
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={quietGrovy}
+            onClick={() => {
+              const next = !quietGrovy;
+              setQuietGrovy(next);
+              writeQuietGrovy(next);
+              setMsg(next ? "Quiet Grovy enabled." : "Grovy voice enabled.");
+            }}
+            className={`relative h-9 w-16 shrink-0 rounded-full border-2 transition ${
+              quietGrovy
+                ? "border-amber-500 bg-amber-500"
+                : "border-slate-200 bg-slate-200"
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-7 w-7 rounded-full bg-white shadow transition ${
+                quietGrovy ? "left-7" : "left-0.5"
+              }`}
+            />
+          </button>
         </div>
       </section>
 

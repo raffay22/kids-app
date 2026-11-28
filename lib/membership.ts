@@ -21,6 +21,7 @@ export type MembershipTier = "free" | "basic_pro" | "full_member";
  * and optional future values (`basic_pro` / `full_member`).
  */
 export type MembershipProfile = {
+  is_admin?: boolean | null;
   is_pro?: boolean;
   is_membership_active?: boolean;
   subscription_status?: string | null;
@@ -82,6 +83,7 @@ function monthKey(d = new Date()): string {
 export function getMembershipTier(profile: MembershipProfile): MembershipTier {
   if (OPEN_ACCESS_TEST_MODE) return "full_member";
   if (!profile) return "free";
+  if (profile.is_admin === true) return "full_member";
 
   const status = (profile.subscription_status ?? "free").toLowerCase();
   if (profile.family_pack === true || status === "full_member" || status === "full") {

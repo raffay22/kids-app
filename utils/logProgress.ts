@@ -2,6 +2,7 @@ import localforage from "localforage";
 import { createClient } from "@/utils/supabase/client";
 import { recordDailyProgressDelta } from "@/utils/dailyProgress";
 import { recordDailyPractice } from "@/utils/streaks";
+import { awardPlayCoins } from "@/utils/rooms/featureFlagAndCoins";
 
 export type ProgressLogEntry = {
   user_id: string;
@@ -118,6 +119,9 @@ export async function logProgress(entry: Omit<ProgressLogEntry, "timestamp">): P
       starsDelta: 5,
       activitiesDelta: 1,
     });
+    if (record.feature_route !== "/games/coin-shop") {
+      awardPlayCoins(2, record.child_id);
+    }
   }
 }
 

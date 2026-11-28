@@ -1,6 +1,9 @@
 /* eslint-disable no-restricted-globals */
 
-const CACHE_VERSION = "kids-learning-v6";
+const CACHE_VERSION = "kids-learning-v10";
+const IS_LOCAL_DEV =
+  self.location.hostname === "localhost" ||
+  self.location.hostname === "127.0.0.1";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const LOTTIE_CACHE = `${CACHE_VERSION}-lottie`;
@@ -22,15 +25,17 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => !key.startsWith(CACHE_VERSION))
-          .map((key) => caches.delete(key)),
-      ),
-    ),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => IS_LOCAL_DEV || !key.startsWith(CACHE_VERSION))
+            .map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
   );
-  self.clients.claim();
 });
 
 function isLottieAsset(url) {
@@ -43,6 +48,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+
+  // Never serve stale cached unhashed Next.js dev chunks on localhost
+  if (IS_LOCAL_DEV) return;
 
   if (url.origin !== self.location.origin) return;
 

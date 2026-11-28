@@ -12,8 +12,9 @@
   NODE_VERSION = "20"
   NPM_FLAGS = "--legacy-peer-deps"
   NEXT_TELEMETRY_DISABLED = "1"
+  NEXT_PUBLIC_HOME = "true"
   SECRETS_SCAN_ENABLED = "false"
-  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_PARENT_EMAIL_GROUP,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_ADMIN_EMAILS,NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_OPEN_ACCESS_TEST_MODE,NEXT_PUBLIC_WHATSAPP_ORDER_PHONE,NEXT_PUBLIC_WHATSAPP_CHANNEL_URL"
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_PARENT_EMAIL_GROUP,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_ADMIN_EMAILS,NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_OPEN_ACCESS_TEST_MODE,NEXT_PUBLIC_WHATSAPP_ORDER_PHONE,NEXT_PUBLIC_WHATSAPP_CHANNEL_URL,NEXT_PUBLIC_HOME"
 
 # Service worker must not be cached aggressively by browsers or CDN
 [[headers]]
@@ -37,6 +38,22 @@
 # Static icon caching
 [[headers]]
   for = "/icons/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Static My Home room/mascot/item assets caching (R5)
+[[headers]]
+  for = "/home/rooms/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/home/grovy/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/home/items/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 

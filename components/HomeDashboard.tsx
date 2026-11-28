@@ -11,6 +11,7 @@ import {
   FileText,
   Gamepad2,
   Grid,
+  Home,
   MessageCircleCode,
   Moon,
   Paintbrush,
@@ -27,6 +28,7 @@ import {
   ASD_SENSORY_ACTIVITIES,
 } from "@/utils/asdSensory";
 import { triggerHaptic } from "@/utils/haptics";
+import { isHomeFeatureEnabled } from "@/utils/rooms/featureFlag";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
 
 type FeatureCard = {
@@ -115,6 +117,20 @@ const FEATURES: FeatureCard[] = [
     iconWrapClass: "bg-teal-500 text-white shadow-teal-300/50",
     ringClass: "ring-teal-300/70",
   },
+  ...(isHomeFeatureEnabled()
+    ? [
+        {
+          id: "my-home",
+          name: "My Home 🏠",
+          tagline: "Decorate your cozy room with Coin Shop items!",
+          href: "/home",
+          icon: Home,
+          accentClass: "from-amber-50/90 to-orange-100/70",
+          iconWrapClass: "bg-orange-500 text-white shadow-orange-300/50",
+          ringClass: "ring-orange-300/70",
+        } satisfies FeatureCard,
+      ]
+    : []),
   {
     id: "coloring",
     name: "Colouring Board",

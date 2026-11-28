@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF7ED"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5D0A9"/>
+      <stop offset="100%" stop-color="#E6B380"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="190" fill="url(#wall)"/>
+  <rect y="190" width="640" height="170" fill="url(#floor)"/>
+  <rect y="184" width="640" height="10" fill="#FDBA74"/>
+  <!-- Window -->
+  <rect x="270" y="36" width="100" height="96" rx="16" fill="#BAE6FD" stroke="#FFFFFF" stroke-width="8"/>
+  <line x1="320" y1="36" x2="320" y2="132" stroke="#FFFFFF" stroke-width="6"/>
+  <line x1="270" y1="84" x2="370" y2="84" stroke="#FFFFFF" stroke-width="6"/>
+  <!-- Rainbow Rug -->
+  <ellipse cx="320" cy="296" rx="180" ry="42" fill="#FCE7F3" stroke="#F43F5E" stroke-width="6" stroke-dasharray="12 8"/>
+  <!-- Blue Cozy Sofa -->
+  <rect x="170" y="160" width="180" height="82" rx="24" fill="#60A5FA" stroke="#2563EB" stroke-width="5"/>
+  <rect x="156" y="182" width="34" height="66" rx="14" fill="#3B82F6"/>
+  <rect x="330" y="182" width="34" height="66" rx="14" fill="#3B82F6"/>
+  <rect x="190" y="198" width="140" height="44" rx="14" fill="#DBEAFE"/>
+  <!-- Warm Floor Lamp -->
+  <rect x="436" y="142" width="10" height="98" fill="#B45309"/>
+  <ellipse cx="441" cy="242" rx="26" ry="8" fill="#D97706"/>
+  <polygon points="412,146 470,146 458,104 424,104" fill="#FEF08A" stroke="#F59E0B" stroke-width="4"/>
+  <!-- Picture Frame -->
+  <rect x="116" y="54" width="76" height="60" rx="10" fill="#FFE4E6" stroke="#E11D48" stroke-width="5"/>
+  <circle cx="154" cy="84" r="14" fill="#FBBF24"/>
+</svg>

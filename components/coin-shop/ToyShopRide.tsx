@@ -6,9 +6,13 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   Coins,
   Home,
   PlusCircle,
+  ScanLine,
+  Scissors,
+  Shuffle,
   Sparkles,
   Star,
   Volume2,
@@ -16,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import ToyShopWorld from "@/components/coin-shop/ToyShopWorld";
+import CheckoutScannerModal from "@/components/coin-shop/CheckoutScannerModal";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { useTTS } from "@/hooks/useTTS";
@@ -37,6 +42,7 @@ import {
   MART_DEPARTMENTS,
   SHOP_ROWS,
   SHOP_TOYS,
+  buildShuffledCoinAisle,
   coinPrompt,
   readCoinWallet,
   rowZ,
@@ -46,12 +52,17 @@ import {
   type MartPathChoice,
   type ShopToy,
 } from "@/utils/coinShop";
+import {
+  getTodaysShoppingList,
+  todayUTCDateString,
+} from "@/utils/rooms/storage";
 import type { ShopperChoice, TrolleyShelfItem } from "@/utils/trolleyCatalog";
 
 const STARTER_STARS_SEED_KEY = "kids_coin_shop_starter_stars_v3";
 const STARTER_STARS_AMOUNT = 150;
 const LOW_BALANCE_MESSAGE =
   "You do not have enough balance to buy this! Do you want to buy some coins? You can buy from the left side from Coin Wallet.";
+const JUNCTION_LIMIT = 6;
 
 /**
  * Clean 2D Full-Character Boy & Girl Shopper Portrait Images for the starting page
@@ -268,6 +279,20 @@ export default function ToyShopRide() {
   const [lowBalancePromptToy, setLowBalancePromptToy] = useState<ShopToy | null>(null);
   const [buyingPackId, setBuyingPackId] = useState<string | null>(null);
   const [bankPulse, setBankPulse] = useState(0);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [startBlockIndex, setStartBlockIndex] = useState(0);
+  const [tripBoughtToys, setTripBoughtToys] = useState<ShopToy[]>([]);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [listCollapsed, setListCollapsed] = useState(false);
+
+  const activeToys = useMemo(
+    () => buildShuffledCoinAisle(shuffleSeed),
+    [shuffleSeed],
+  );
+  const todaysShoppingList = useMemo(
+    () => getTodaysShoppingList(todayUTCDateString()),
+    [],
+  );
 
   // Kid's live Coin Budget (starts at 10 coins) and live Star Balance (synced with Navbar)
   const [walletCoins, setWalletCoins] = useState<number>(INITIAL_COIN_BUDGET);
@@ -280,7 +305,7 @@ export default function ToyShopRide() {
   const bankZone = useRef<HTMLDivElement>(null);
   const buyingRef = useRef(false);
 
-  const selected = SHOP_TOYS.find((toy) => toy.id === selectedId) ?? null;
+  const selected = activeToys.find((toy) => toy.id === selectedId) ?? null;
   const collectedIds = useMemo(() => new Set(owned), [owned]);
   const currentDept =
     MART_DEPARTMENTS[
@@ -346,15 +371,26 @@ export default function ToyShopRide() {
     setCurrentStars(liveStars);
   }, [activeChildId, activeChildStars, user]);
 
-  // Start each shopping visit with an empty trolley and 100% full shelves
+  // Hydrate permanently owned toys from activeChild / guest storage so buying twice is impossible
+  // and items bought here appear immediately in My Home (/home)!
   useEffect(() => {
-    ownedRef.current = [];
-    setOwned([]);
+    const guestOwned = readGuestProgress().unlockedToys;
+    const mergedOwned = Array.from(
+      new Set([...(activeChild?.unlocked_toys ?? []), ...guestOwned]),
+    );
+    ownedRef.current = mergedOwned;
+    setOwned(mergedOwned);
     setLanded([]);
-  }, [activeChildId]);
+    setTripBoughtToys([]);
+  }, [activeChild?.unlocked_toys, activeChildId]);
 
   useEffect(() => {
     if (!shopper) return;
+    if (startBlockIndex > 0) {
+      const startRow = startBlockIndex * CROSSROADS_INTERVAL;
+      targetZRef.current = rowZ(startRow) + 1.3;
+      setCurrentRow(startRow);
+    }
     const timer = window.setTimeout(() => {
       speak(
         `${shopper === "boy" ? "Boy" : "Girl"} is ready in the 30-row Mega Mart with ${walletCoinsRef.current} coins! Hold Walk Forward to push the trolley.`,
@@ -362,7 +398,7 @@ export default function ToyShopRide() {
       );
     }, 400);
     return () => window.clearTimeout(timer);
-  }, [shopper, speak]);
+  }, [shopper, speak, startBlockIndex]);
 
   /**
    * Persist updated star count and unlocked toys to Guest localStorage OR Supabase `children`,
@@ -402,7 +438,9 @@ export default function ToyShopRide() {
           const supabase = createClient();
           const payload: { stars: number; unlocked_toys?: string[] } = { stars: safeStars };
           if (nextUnlockedToys) {
-            payload.unlocked_toys = nextUnlockedToys;
+            payload.unlocked_toys = Array.from(
+              new Set([...(activeChild.unlocked_toys ?? []), ...nextUnlockedToys]),
+            );
           }
           await supabase.from("children").update(payload).eq("id", activeChild.id);
           await refreshChildren();
@@ -485,19 +523,52 @@ export default function ToyShopRide() {
     speak(`Plus 50 stars! You now have ${nextStars} stars.`, 0.94);
   }, [speak, syncChildStarsAndToys]);
 
+  const handleReachEndOfRows = useCallback(() => {
+    setShuffleSeed((s) => s + 1);
+    setPathChoices({});
+    setCurrentRow(0);
+    playDing();
+    const msg = "Entering the next fresh Mega Mart Department Hall!";
+    setBanner(msg);
+    speak(msg, 0.94);
+  }, [speak]);
+
   const choosePathAtJunction = useCallback(
     (junctionIndex: number, choice: MartPathChoice) => {
-      setPathChoices((prev) => ({ ...prev, [junctionIndex]: choice }));
+      const currentBlock = Math.floor(currentRow / CROSSROADS_INTERVAL);
+      const isAtEndBlock =
+        currentBlock >= MART_DEPARTMENTS.length - 1 ||
+        currentRow >= SHOP_ROWS - CROSSROADS_INTERVAL;
+
+      if (isAtEndBlock) {
+        // At the end of the shelves: turn Left/Right straight into a fresh stocked Department Hall!
+        setShuffleSeed((s) => s + 1);
+        setPathChoices({ 0: choice });
+        setCurrentRow(0);
+        targetZRef.current = rowZ(0) + 1.1;
+        playDing();
+        const label = choice === "left" ? "Left Wing" : "Right Wing";
+        const msg = `Turning onto the ${label} into a brand-new Department Hall!`;
+        setBanner(msg);
+        speak(msg, 0.94);
+        return;
+      }
+
+      const safeJunction = Math.min(JUNCTION_LIMIT, Math.max(0, junctionIndex));
+      setPathChoices((prev) => ({ ...prev, [safeJunction]: choice }));
       playDing();
-      const nextFirstRow = (junctionIndex + 1) * CROSSROADS_INTERVAL;
+      const nextFirstRow = (safeJunction + 1) * CROSSROADS_INTERVAL;
       const nextDept =
-        MART_DEPARTMENTS[Math.min(MART_DEPARTMENTS.length - 1, junctionIndex + 1)];
+        MART_DEPARTMENTS[
+          Math.min(MART_DEPARTMENTS.length - 1, safeJunction + 1)
+        ];
+      setCurrentRow(nextFirstRow);
       targetZRef.current = rowZ(nextFirstRow) + 1.1;
       const label = choice === "left" ? "Left Path" : "Right Path";
       setBanner(`Turning onto the ${label} into ${nextDept.title}!`);
       speak(`Turning ${choice} into ${nextDept.title}!`, 0.94);
     },
-    [speak],
+    [currentRow, speak],
   );
 
   // Keyboard navigation support
@@ -608,6 +679,9 @@ export default function ToyShopRide() {
       if (buyingRef.current) return;
       buyingRef.current = true;
       setPurchases((count) => count + 1);
+      setTripBoughtToys((prev) =>
+        prev.some((t) => t.id === toy.id) ? prev : [...prev, toy],
+      );
       setOwned((prev) => {
         const next = prev.includes(toy.id) ? prev : [...prev, toy.id];
         ownedRef.current = next;
@@ -703,8 +777,69 @@ export default function ToyShopRide() {
             Coin Toy Mega Mart
           </h2>
           <p className="mt-1.5 text-center text-sm font-semibold text-slate-600">
-            Who is pushing the shopping trolley today? Tap your 3D shopper!
+            Who is pushing the shopping trolley today? Pick a store department &amp; tap your 3D shopper!
           </p>
+        </div>
+
+        {/* Today's Room Shopping List Preview + Direct Link to My Home */}
+        <div className="mx-auto mt-4 flex max-w-2xl flex-col items-center justify-between gap-2 rounded-2xl border-2 border-sky-200 bg-sky-50/80 px-4 py-3 sm:flex-row">
+          <div className="text-center sm:text-left">
+            <p className="text-[11px] font-black uppercase tracking-wider text-sky-800">
+              📋 Today&apos;s Home Shopping List
+            </p>
+            <div className="mt-1 flex flex-wrap justify-center gap-1.5 sm:justify-start">
+              {todaysShoppingList.map((item) => {
+                const isBought = collectedIds.has(item.id);
+                return (
+                  <span
+                    key={item.id}
+                    className={`inline-flex items-center gap-1 rounded-xl border px-2 py-0.5 text-xs font-extrabold ${
+                      isBought
+                        ? "border-emerald-300 bg-emerald-100 text-emerald-900 line-through decoration-rose-500 decoration-2"
+                        : "border-amber-300 bg-white text-slate-800"
+                    }`}
+                  >
+                    {isBought && <Scissors className="h-3.5 w-3.5 text-rose-600" aria-hidden />}
+                    {item.emoji} {item.name} ({item.price}🪙)
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          <Link
+            href="/home"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl border-b-4 border-emerald-700 bg-emerald-500 px-4 py-2 text-xs font-black text-white shadow"
+          >
+            <Home className="h-4 w-4" aria-hidden />
+            My Home 🏠
+          </Link>
+        </div>
+
+        {/* Store Department Entrance Picker (Fixes same-row boredom!) */}
+        <div className="mx-auto mt-4 max-w-2xl">
+          <p className="mb-1.5 text-center text-xs font-extrabold uppercase tracking-wider text-amber-800">
+            Choose Which Store World to Enter First:
+          </p>
+          <div className="flex flex-wrap justify-center gap-1.5">
+            {MART_DEPARTMENTS.map((dept, idx) => {
+              const active = startBlockIndex === idx;
+              return (
+                <button
+                  key={dept.title}
+                  type="button"
+                  onClick={() => setStartBlockIndex(idx)}
+                  style={active ? { backgroundColor: dept.color, color: "#fff" } : undefined}
+                  className={`rounded-xl border-2 px-2.5 py-1.5 text-[11px] font-black transition ${
+                    active
+                      ? "border-slate-900/20 shadow-md"
+                      : "border-amber-200 bg-white text-slate-700 hover:bg-amber-50"
+                  }`}
+                >
+                  {dept.title}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -824,8 +959,8 @@ export default function ToyShopRide() {
             className="rounded-2xl border-2 border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-extrabold text-amber-950"
           >
             {Array.from({ length: SHOP_ROWS }, (_, r) => {
-              const t1 = SHOP_TOYS[r * 4];
-              const t2 = SHOP_TOYS[r * 4 + 1];
+              const t1 = activeToys[r * 4];
+              const t2 = activeToys[r * 4 + 1];
               return (
                 <option key={r} value={r}>
                   Row {r + 1}: {t1?.name} & {t2?.name}
@@ -833,6 +968,36 @@ export default function ToyShopRide() {
               );
             })}
           </select>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShuffleSeed((s) => s + 1);
+              playDing();
+              setBanner("Shelves refreshed with a brand-new toy order!");
+            }}
+            className="inline-flex items-center gap-1 rounded-2xl bg-purple-50 px-3 py-2 text-xs font-extrabold text-purple-800 hover:bg-purple-100"
+          >
+            <Shuffle className="h-3.5 w-3.5" aria-hidden />
+            Shuffle Shelves
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="inline-flex items-center gap-1 rounded-2xl border-b-2 border-emerald-700 bg-emerald-500 px-3 py-2 text-xs font-black text-white shadow"
+          >
+            <ScanLine className="h-3.5 w-3.5" aria-hidden />
+            Checkout ({tripBoughtToys.length})
+          </button>
+
+          <Link
+            href="/home"
+            className="inline-flex items-center gap-1 rounded-2xl border-b-2 border-orange-700 bg-orange-500 px-3 py-2 text-xs font-black text-white shadow"
+          >
+            <Home className="h-3.5 w-3.5" aria-hidden />
+            My Home
+          </Link>
 
           <button
             type="button"
@@ -883,10 +1048,52 @@ export default function ToyShopRide() {
         )}
       </div>
 
+      {/* Live Today's Home Shopping List Strip with 1-Tap Shelf Jump */}
+      <div className="flex flex-wrap items-center justify-center gap-2 border-t border-sky-100 bg-sky-50/95 px-4 py-2 text-xs font-extrabold text-sky-950">
+        <span className="uppercase tracking-wider text-sky-800">
+          📋 Today&apos;s List:
+        </span>
+        {todaysShoppingList.map((listItem) => {
+          const isBought = collectedIds.has(listItem.id);
+          const shelfToy = activeToys.find((t) => t.id === listItem.id);
+          return (
+            <button
+              key={listItem.id}
+              type="button"
+              onClick={() => {
+                if (!shelfToy) return;
+                targetZRef.current = rowZ(shelfToy.section) + 1.3;
+                setCurrentRow(shelfToy.section);
+                if (!isBought) {
+                  selectToy(shelfToy);
+                }
+              }}
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 transition ${
+                isBought
+                  ? "border-emerald-300 bg-emerald-100 text-emerald-900 line-through decoration-rose-500 decoration-2"
+                  : "border-amber-300 bg-white text-slate-800 hover:bg-amber-50"
+              }`}
+            >
+              {isBought && (
+                <Scissors className="h-3.5 w-3.5 text-rose-600" aria-hidden />
+              )}
+              <span>
+                {listItem.emoji} {listItem.name} ({listItem.price}🪙)
+              </span>
+              {!isBought && shelfToy && (
+                <span className="ml-0.5 rounded bg-amber-200 px-1.5 py-0.2 text-[10px] font-black text-amber-950">
+                  Row {shelfToy.section + 1} →
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       {/* 3D Supermarket Viewport */}
       <div className="relative h-[62svh] min-h-[380px] w-full md:h-[68vh] md:min-h-[500px] xl:h-[72vh] xl:min-h-[560px]">
         <ToyShopWorld
-          toys={SHOP_TOYS}
+          toys={activeToys}
           collectedIds={collectedIds}
           selectedId={selectedId}
           landedItems={landed}
@@ -904,7 +1111,93 @@ export default function ToyShopRide() {
             setActiveJunction(jIdx);
           }}
           onChoosePath={choosePathAtJunction}
+          onReachEndOfRows={handleReachEndOfRows}
         />
+
+        {/* PINNED INSIDE 3D VIEWPORT (TOP-LEFT): Always-Visible Shopping List so kids NEVER forget! */}
+        <div className="pointer-events-none absolute left-2 top-2 z-20 max-w-[230px] sm:left-4 sm:top-3 sm:max-w-[270px]">
+          <div className="pointer-events-auto rounded-2xl border-2 border-sky-300 bg-white/95 p-2.5 shadow-2xl backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-black uppercase tracking-wide text-sky-900">
+                📋 Shopping List (
+                {todaysShoppingList.filter((i) => collectedIds.has(i.id)).length}/
+                {todaysShoppingList.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setListCollapsed((v) => !v)}
+                className="rounded-lg bg-sky-100 px-2 py-0.5 text-[10px] font-black text-sky-800"
+              >
+                {listCollapsed ? "Show" : "Hide"}
+              </button>
+            </div>
+
+            {!listCollapsed && (
+              <div className="mt-1.5 flex flex-col gap-1">
+                {todaysShoppingList.map((listItem) => {
+                  const isBought = collectedIds.has(listItem.id);
+                  const shelfToy = activeToys.find((t) => t.id === listItem.id);
+                  return (
+                    <button
+                      key={listItem.id}
+                      type="button"
+                      onClick={() => {
+                        if (!shelfToy) return;
+                        targetZRef.current = rowZ(shelfToy.section) + 1.3;
+                        setCurrentRow(shelfToy.section);
+                        if (!isBought) {
+                          selectToy(shelfToy);
+                        }
+                      }}
+                      className={`flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1 text-left text-xs font-extrabold transition ${
+                        isBought
+                          ? "border-emerald-300 bg-emerald-100 text-emerald-900 line-through decoration-rose-500 decoration-2"
+                          : "border-amber-300 bg-amber-50/80 text-slate-800 hover:bg-amber-100"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1 truncate">
+                        {isBought ? (
+                          <Scissors
+                            className="h-3.5 w-3.5 shrink-0 text-rose-600"
+                            aria-hidden
+                          />
+                        ) : (
+                          <span>{listItem.emoji}</span>
+                        )}
+                        <span className="truncate">{listItem.name}</span>
+                      </span>
+                      <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-black text-amber-800">
+                        {isBought
+                          ? "Got it!"
+                          : `${listItem.price}🪙 · Go →`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* PINNED INSIDE 3D VIEWPORT (TOP-RIGHT): Big Glowing Checkout Counter & Go Home Button! */}
+        <div className="pointer-events-none absolute right-2 top-2 z-20 flex flex-col items-end gap-1.5 sm:right-4 sm:top-3">
+          <button
+            type="button"
+            onClick={() => setCheckoutOpen(true)}
+            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-2xl border-b-4 border-emerald-800 bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 px-3.5 py-2.5 text-xs font-black text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 sm:px-4 sm:text-sm"
+          >
+            <ScanLine className="h-4 w-4" aria-hidden />
+            Checkout Counter ({tripBoughtToys.length}) 🧾
+          </button>
+
+          <Link
+            href="/home"
+            className="pointer-events-auto inline-flex items-center gap-1 rounded-xl border-2 border-orange-300 bg-white/95 px-3 py-1.5 text-[11px] font-black text-orange-800 shadow-lg hover:bg-orange-50"
+          >
+            <Home className="h-3.5 w-3.5" aria-hidden />
+            Go to My Home 🏠
+          </Link>
+        </div>
 
         {/* Optional Crossroads Floating Banner whenever the trolley is near a 4-row junction */}
         {activeJunction !== null && !lowBalancePromptToy && (
@@ -1197,10 +1490,22 @@ export default function ToyShopRide() {
           </button>
         </div>
 
-        <p className="text-center text-xs font-bold text-slate-500 md:max-w-[15rem] md:text-right">
-          Row {currentRow + 1} of {SHOP_ROWS} · Walk straight anytime or optionally turn Left / Right.
-        </p>
+        <button
+          type="button"
+          onClick={() => setCheckoutOpen(true)}
+          className="inline-flex items-center justify-center gap-2 rounded-3xl border-b-8 border-emerald-800 bg-gradient-to-b from-emerald-400 to-emerald-500 px-5 py-3.5 text-sm font-black text-white shadow-lg active:translate-y-0.5"
+        >
+          <ScanLine className="h-4 w-4" aria-hidden />
+          Checkout &amp; My Home ({tripBoughtToys.length}) 🧾
+        </button>
       </div>
+
+      {checkoutOpen && (
+        <CheckoutScannerModal
+          boughtToys={tripBoughtToys}
+          onClose={() => setCheckoutOpen(false)}
+        />
+      )}
     </div>
   );
 }

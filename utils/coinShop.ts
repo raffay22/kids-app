@@ -292,6 +292,60 @@ export function buildCoinAisle(): ShopToy[] {
 export const SHOP_TOYS = buildCoinAisle();
 
 /**
+ * Builds a freshly shuffled 30-row aisle while guaranteeing every single one
+ * of the 60 unique base toys (and all Today's Shopping List items) remains on the shelves!
+ */
+export function buildShuffledCoinAisle(seed: number): ShopToy[] {
+  if (!seed) return SHOP_TOYS;
+  const permuted = [...UNIQUE_TOYS];
+  let s = (seed * 2654435761) >>> 0 || 1;
+  for (let i = permuted.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const tmp = permuted[i];
+    permuted[i] = permuted[j];
+    permuted[j] = tmp;
+  }
+
+  const totalSlots = SHOP_ROWS * TOYS_PER_ROW;
+  const items: ShopToy[] = [];
+  for (let index = 0; index < totalSlots; index++) {
+    const base = permuted[index % permuted.length];
+    const cycle = Math.floor(index / permuted.length);
+    const section = Math.floor(index / TOYS_PER_ROW);
+    const slot = index % TOYS_PER_ROW;
+    const blockIdx = Math.min(
+      MART_DEPARTMENTS.length - 1,
+      Math.floor(section / CROSSROADS_INTERVAL),
+    );
+    if (cycle === 0) {
+      items.push({
+        ...base,
+        section,
+        slot,
+        department: MART_DEPARTMENTS[blockIdx].title,
+      });
+    } else {
+      const edition = EDITION_SUFFIXES[(cycle - 1) % EDITION_SUFFIXES.length];
+      items.push({
+        ...base,
+        id: `${base.id}-r${section + 1}-s${slot + 1}`,
+        name: `${edition.prefix} ${base.name}`,
+        accent: edition.colorShift,
+        price: Math.min(
+          5,
+          Math.max(1, base.price + (index % 2 === 0 ? edition.priceDelta : 0)),
+        ),
+        section,
+        slot,
+        department: MART_DEPARTMENTS[blockIdx].title,
+      });
+    }
+  }
+  return items;
+}
+
+/**
  * Z coordinate for a given row index (0..29).
  * Includes a wide cross-aisle corridor gap after every 4 rows (rows 3, 7, 11, 15, 19, 23, 27).
  */

@@ -101,6 +101,16 @@ export const KID_GAMES: KidGame[] = [
     coverAlt: "Cute supermarket trolley filled with groceries",
   },
   {
+    id: "my-home",
+    title: "My Home",
+    blurb: "NEW · Place furniture & Coin Mart toys in your cozy living room!",
+    href: "/home",
+    status: "live",
+    artTone: "amber",
+    coverSrc: "/games/covers/my-home.svg",
+    coverAlt: "Cozy pastel living room with blue sofa, lamp, and rainbow rug",
+  },
+  {
     id: "coin-toy-shop",
     title: "Coin Toy Shop",
     blurb: "Walk the 3D aisle, tap toys on the shelves, and pay from the Saving Bank. 5 stars equals 2 coins.",

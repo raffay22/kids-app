@@ -547,6 +547,7 @@ function MartWalker({
   reduceMotion,
   onCurrentRowChange,
   onActiveJunctionChange,
+  onReachEndOfRows,
 }: {
   trolleyXRef: React.MutableRefObject<number>;
   trolleyZRef: React.MutableRefObject<number>;
@@ -556,6 +557,7 @@ function MartWalker({
   reduceMotion: boolean;
   onCurrentRowChange: (rowIndex: number) => void;
   onActiveJunctionChange: (junctionIndex: number | null) => void;
+  onReachEndOfRows?: () => void;
 }) {
   const lastReportedRow = useRef(-1);
   const lastReportedJunction = useRef<number | null>(null);
@@ -586,10 +588,16 @@ function MartWalker({
 
     if (direction !== 0) {
       const nextZ = trolleyZRef.current + direction * dt * speed;
-      // Never block forward walking at crossroads — turning Left or Right is 100% optional!
-      if (direction < 0 && nextZ < gate) trolleyZRef.current = gate;
-      else if (direction > 0 && nextZ > backLimit) trolleyZRef.current = backLimit;
-      else trolleyZRef.current = nextZ;
+      // When all 30 rows finish, seamlessly move into the next stocked Department Hall instead of stopping at empty floor!
+      if (direction < 0 && nextZ < rowZ(SHOP_ROWS - 1) - 1.5) {
+        trolleyZRef.current = rowZ(0) + 1.8;
+        targetZRef.current = null;
+        onReachEndOfRows?.();
+      } else if (direction > 0 && nextZ > backLimit) {
+        trolleyZRef.current = backLimit;
+      } else {
+        trolleyZRef.current = nextZ;
+      }
     }
 
     // Determine which 4-row block the trolley is currently in, and smoothly steer X
@@ -728,6 +736,7 @@ export type ToyShopWorldProps = {
   onCurrentRowChange: (rowIndex: number) => void;
   onActiveJunctionChange: (junctionIndex: number | null) => void;
   onChoosePath: (junctionIndex: number, choice: MartPathChoice) => void;
+  onReachEndOfRows?: () => void;
 };
 
 function ShopScene({
@@ -747,6 +756,7 @@ function ShopScene({
   onCurrentRowChange,
   onActiveJunctionChange,
   onChoosePath,
+  onReachEndOfRows,
 }: ToyShopWorldProps) {
   const trolleyXRef = useRef(0);
   const trolleyZRef = useRef(2.55);
@@ -921,6 +931,7 @@ function ShopScene({
         reduceMotion={reduceMotion}
         onCurrentRowChange={onCurrentRowChange}
         onActiveJunctionChange={onActiveJunctionChange}
+        onReachEndOfRows={onReachEndOfRows}
       />
       <SavingBank pulse={bankPulse} />
     </>

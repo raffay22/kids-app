@@ -87,6 +87,12 @@ export const NAV_ROUTES: NavRoute[] = [
     icon: Gamepad2,
   },
   {
+    href: "/home",
+    label: "My Home",
+    shortLabel: "My Home",
+    icon: Home,
+  },
+  {
     href: "/coloring",
     label: "Colouring Board",
     shortLabel: "Colouring",

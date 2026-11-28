@@ -89,6 +89,7 @@ const ROOM_TABS: { id: HouseRoomId; label: string; emoji: string }[] = [
   { id: "living", label: "Living Room", emoji: "🛋️" },
   { id: "kitchen", label: "Kitchen", emoji: "🍳" },
   { id: "playroom", label: "Play Area", emoji: "🧸" },
+  { id: "bedroom", label: "Bedroom", emoji: "🛏️" },
 ];
 
 const CAMERA_PRESETS: { id: CameraAnglePreset; label: string }[] = [
@@ -121,7 +122,16 @@ export default function MyHomeScene() {
     living: [],
     kitchen: [],
     playroom: [],
+    bedroom: [],
   });
+  const [trayCategory, setTrayCategory] = useState<"furniture" | "mart">(
+    "furniture",
+  );
+  const [showAllMartRooms, setShowAllMartRooms] = useState(false);
+  const [placingGrovy, setPlacingGrovy] = useState(false);
+  const [grovyTarget, setGrovyTarget] = useState<
+    [number, number, number] | null
+  >(null);
 
   const [selectedTrayItemId, setSelectedTrayItemId] = useState<string | null>(
     null,
@@ -213,12 +223,14 @@ export default function MyHomeScene() {
       loadRoomLayout(childId, ageMode, isLoggedIn, "living"),
       loadRoomLayout(childId, ageMode, isLoggedIn, "kitchen"),
       loadRoomLayout(childId, ageMode, isLoggedIn, "playroom"),
-    ]).then(([liv, kit, play]) => {
+      loadRoomLayout(childId, ageMode, isLoggedIn, "bedroom"),
+    ]).then(([liv, kit, play, bed]) => {
       if (cancelled) return;
       setPlacedByRoom({
         living: liv.placed,
         kitchen: kit.placed,
         playroom: play.placed,
+        bedroom: bed.placed,
       });
     });
 
@@ -290,12 +302,38 @@ export default function MyHomeScene() {
     return ids;
   }, [placedByRoom]);
 
-  const trayItems = useMemo(() => {
+  const allAvailableUnplaced = useMemo(() => {
     return ownedIdsList
       .filter((id) => !allPlacedIdsSet.has(id))
       .map((id) => getRoomItemById(id))
       .filter((item): item is RoomItemDef => Boolean(item));
   }, [allPlacedIdsSet, ownedIdsList]);
+
+  // Free furniture filtered strictly for the active room (Living / Kitchen / Play Area / Bedroom)!
+  const freeFurnitureTray = useMemo(
+    () =>
+      allAvailableUnplaced.filter(
+        (i) => i.starterOwned && i.rooms.includes(roomId),
+      ),
+    [allAvailableUnplaced, roomId],
+  );
+
+  // Bought Coin Mart items (defaults to items matching this room, or all bought Mart items!)
+  const allBoughtMartUnplaced = useMemo(
+    () => allAvailableUnplaced.filter((i) => !i.starterOwned),
+    [allAvailableUnplaced],
+  );
+
+  const boughtMartTray = useMemo(() => {
+    if (showAllMartRooms) return allBoughtMartUnplaced;
+    const roomMatched = allBoughtMartUnplaced.filter((i) =>
+      i.rooms.includes(roomId),
+    );
+    return roomMatched.length > 0 ? roomMatched : allBoughtMartUnplaced;
+  }, [allBoughtMartUnplaced, roomId, showAllMartRooms]);
+
+  const trayItems =
+    trayCategory === "furniture" ? freeFurnitureTray : boughtMartTray;
 
   const selectedTrayItem = useMemo(
     () => (selectedTrayItemId ? getRoomItemById(selectedTrayItemId) : null),
@@ -314,8 +352,8 @@ export default function MyHomeScene() {
   );
 
   const todaysList = useMemo(
-    () => getTodaysShoppingList(todayUTCDateString()),
-    [],
+    () => getTodaysShoppingList(todayUTCDateString(), roomId),
+    [roomId],
   );
 
   const goalItem = useMemo(
@@ -838,6 +876,21 @@ export default function MyHomeScene() {
           grovyMood={grovyMood}
           grovySpeech={grovySpeech}
           isNight={isNight}
+          placingGrovy={placingGrovy}
+          grovyTarget={grovyTarget}
+          onPlaceGrovyAt={(pos) => {
+            setPlacingGrovy(false);
+            setGrovyTarget(pos);
+            playDing();
+            if (!isNight) {
+              triggerGrovyReaction(
+                "cheer",
+                pos[1] > 0.2
+                  ? "Wheee! Look at me jump up here!"
+                  : "Yay! I love hanging out right here!",
+              );
+            }
+          }}
           onSelectSpot={handleSelectSpot}
           onPlaceFreeAt3D={handlePlaceFreeAt3D}
           onSelectPlaced={setSelectedPlacedId}
@@ -866,7 +919,32 @@ export default function MyHomeScene() {
               </button>
             );
           })}
+
+          {/* Place Grovy Anywhere (Jumps onto Sofa, Bed, or Floor!) */}
+          <button
+            type="button"
+            onClick={() => {
+              setPlacingGrovy((v) => !v);
+              setSelectedTrayItemId(null);
+              setSelectedPlacedId(null);
+            }}
+            className={`pointer-events-auto inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-black shadow transition ${
+              placingGrovy
+                ? "bg-amber-500 text-white ring-2 ring-white"
+                : "bg-amber-100/95 text-amber-950 hover:bg-amber-200"
+            }`}
+          >
+            🦁 {placingGrovy ? "Tap Sofa, Bed or Floor!" : "Move Grovy"}
+          </button>
         </div>
+
+        {placingGrovy && (
+          <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex justify-center">
+            <div className="rounded-2xl border-2 border-amber-300 bg-amber-600/95 px-4 py-2 text-center text-xs font-black text-white shadow-xl">
+              🦁 Tap any Sofa, Bed, Armchair, or Floor spot and watch Grovy jump &amp; walk right there!
+            </div>
+          </div>
+        )}
 
         {/* Placement Helper Pill when holding a tray item */}
         {selectedTrayItem && (
@@ -910,12 +988,47 @@ export default function MyHomeScene() {
         )}
       </div>
 
-      {/* ==================== BOTTOM 3D FURNITURE & TOY TRAY ==================== */}
+      {/* ==================== TWO-TAB BOTTOM TRAY: FREE ROOM FURNITURE vs BOUGHT MART BAG ==================== */}
       <div className="rounded-3xl border-4 border-white/95 bg-white/95 p-3.5 shadow-xl sm:p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs font-black uppercase tracking-wider text-slate-700 sm:text-sm">
-            🛋️ Free Furniture ({Math.min(furnitureUsedToday, DAILY_FREE_FURNITURE_LIMIT)}/{DAILY_FREE_FURNITURE_LIMIT} today) &amp; 🛍️ Bought Mart Toys (Place ON Tables/Sofas!)
-          </p>
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTrayCategory("furniture")}
+              className={`rounded-2xl px-3.5 py-2 text-xs font-black transition ${
+                trayCategory === "furniture"
+                  ? "bg-orange-500 text-white shadow"
+                  : "bg-orange-50 text-orange-900 hover:bg-orange-100"
+              }`}
+            >
+              🛋️ {ROOM_TABS.find((r) => r.id === roomId)?.label} Furniture (
+              {Math.min(furnitureUsedToday, DAILY_FREE_FURNITURE_LIMIT)}/
+              {DAILY_FREE_FURNITURE_LIMIT} Free Today)
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTrayCategory("mart")}
+              className={`rounded-2xl px-3.5 py-2 text-xs font-black transition ${
+                trayCategory === "mart"
+                  ? "bg-indigo-600 text-white shadow"
+                  : "bg-indigo-50 text-indigo-900 hover:bg-indigo-100"
+              }`}
+            >
+              🛍️ Bought in Mart ({allBoughtMartUnplaced.length})
+            </button>
+
+            {trayCategory === "mart" && allBoughtMartUnplaced.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowAllMartRooms((v) => !v)}
+                className="rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
+              >
+                {showAllMartRooms ? "Filter for This Room" : "Show All Bought"}
+              </button>
+            )}
+          </div>
+
           {selectedTrayItem && (
             <button
               type="button"
@@ -928,9 +1041,22 @@ export default function MyHomeScene() {
         </div>
 
         {trayItems.length === 0 ? (
-          <p className="py-3 text-center text-sm font-semibold text-slate-500">
-            Every item you own is placed in your 3D house! Tap any 3D furniture in the room to move, rotate, or return it to the tray.
-          </p>
+          <div className="flex flex-col items-center justify-center gap-2 py-3 text-center">
+            <p className="text-sm font-semibold text-slate-500">
+              {trayCategory === "mart"
+                ? "Your Mart Bag is empty! Visit the 3D Coin Mart to buy toys, tea sets & decor to place on your furniture!"
+                : "All furniture for this room is placed! Tap any furniture in the room to move, rotate, or return it here."}
+            </p>
+            {trayCategory === "mart" && (
+              <Link
+                href="/games/coin-shop?mission=today"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-amber-400 px-4 py-2 text-xs font-black text-amber-950 shadow"
+              >
+                <ShoppingBag className="h-4 w-4" aria-hidden />
+                Go Buy Items in 3D Coin Mart →
+              </Link>
+            )}
+          </div>
         ) : (
           <div className="flex gap-2.5 overflow-x-auto pb-2 pt-1">
             {trayItems.map((item) => {

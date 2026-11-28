@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 
-const CACHE_VERSION = "kids-learning-v10";
+const CACHE_VERSION = "kids-learning-v11";
 const IS_LOCAL_DEV =
   self.location.hostname === "localhost" ||
   self.location.hostname === "127.0.0.1";

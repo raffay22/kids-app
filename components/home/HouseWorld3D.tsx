@@ -32,6 +32,9 @@ interface HouseWorld3DProps {
   grovyMood: GrovyMood;
   grovySpeech: string | null;
   isNight: boolean;
+  placingGrovy: boolean;
+  grovyTarget: [number, number, number] | null;
+  onPlaceGrovyAt: (pos: [number, number, number]) => void;
   onSelectSpot: (spot: RoomSpot) => void;
   onPlaceFreeAt3D: (normX: number, normY: number, slot: RoomSlotType) => void;
   onSelectPlaced: (itemId: string | null) => void;
@@ -112,16 +115,25 @@ const CAMERA_TARGETS: Record<
 };
 
 function HouseCameraRig({ preset }: { preset: CameraAnglePreset }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const goalPos = useRef(new THREE.Vector3(...CAMERA_TARGETS.center.pos));
   const goalLook = useRef(new THREE.Vector3(...CAMERA_TARGETS.center.look));
   const curLook = useRef(new THREE.Vector3(...CAMERA_TARGETS.center.look));
 
   useEffect(() => {
     const t = CAMERA_TARGETS[preset];
-    goalPos.current.set(...t.pos);
+    const aspect = size.height > 0 ? size.width / size.height : 1.5;
+    // Desktop (aspect >= 1.15) stays 100% untouched; Mobile portrait pulls back smoothly so full house fits!
+    const mobilePullback =
+      aspect >= 1.15 ? 1 : Math.min(1.82, 1.16 / Math.max(0.46, aspect));
+
+    goalPos.current.set(
+      t.pos[0] * (mobilePullback > 1 ? 0.85 : 1),
+      t.pos[1] * (1 + (mobilePullback - 1) * 0.62),
+      t.pos[2] * mobilePullback,
+    );
     goalLook.current.set(...t.look);
-  }, [preset]);
+  }, [preset, size.height, size.width]);
 
   useFrame((_, dt) => {
     const k = Math.min(1, dt * 4.5);
@@ -170,8 +182,10 @@ const HouseArchitecture = memo(function HouseArchitecture({
           color.set(even ? "#fffbeb" : "#fed7aa");
         } else if (roomId === "playroom") {
           color.set(even ? "#fef3c7" : "#fde68a");
+        } else if (roomId === "bedroom") {
+          color.set(c % 2 === 0 ? "#d69e72" : "#c98f63");
         } else {
-          // Warm alternating honey-oak wood planks
+          // Warm alternating honey-oak wood planks (Living Room untouched!)
           color.set(c % 2 === 0 ? "#d99b66" : "#c88a55");
         }
         mesh.setColorAt(idx, color);
@@ -187,14 +201,18 @@ const HouseArchitecture = memo(function HouseArchitecture({
       ? "#ecfdf5"
       : roomId === "playroom"
         ? "#f5f3ff"
-        : "#fff7ed";
+        : roomId === "bedroom"
+          ? "#fdf2f8"
+          : "#fff7ed";
 
   const trimColor =
     roomId === "kitchen"
       ? "#a7f3d0"
       : roomId === "playroom"
         ? "#ddd6fe"
-        : "#fed7aa";
+        : roomId === "bedroom"
+          ? "#fbcfe8"
+          : "#fed7aa";
 
   return (
     <group>
@@ -372,7 +390,34 @@ const FURNITURE_SURFACE_TOPS: Record<
   "demo-sunny-sofa": { halfW: 0.92, halfD: 0.38, topY: 0.53 },
   "demo-cozy-armchair": { halfW: 0.44, halfD: 0.38, topY: 0.53 },
   "demo-toy-box": { halfW: 0.54, halfD: 0.34, topY: 0.64 },
+  "demo-cozy-bed": { halfW: 0.82, halfD: 0.92, topY: 0.52 },
+  "demo-dressing-vanity": { halfW: 0.58, halfD: 0.3, topY: 0.72 },
+  "demo-nightstand": { halfW: 0.32, halfD: 0.28, topY: 0.52 },
 };
+
+function computeGrovySeatHeightAt(
+  wx: number,
+  wz: number,
+  allPlaced: PlacedItemEntry[],
+): number {
+  for (const other of allPlaced) {
+    if (
+      other.itemId !== "demo-blue-sofa" &&
+      other.itemId !== "demo-sunny-sofa" &&
+      other.itemId !== "demo-cozy-armchair" &&
+      other.itemId !== "demo-cozy-bed"
+    ) {
+      continue;
+    }
+    const surf = FURNITURE_SURFACE_TOPS[other.itemId];
+    if (!surf) continue;
+    const [ox, , oz] = normToWorld3D(other.x, other.y, "floor");
+    if (Math.abs(wx - ox) <= surf.halfW + 0.18 && Math.abs(wz - oz) <= surf.halfD + 0.18) {
+      return surf.topY;
+    }
+  }
+  return 0;
+}
 
 function computeSupportSurfaceY(
   item: RoomItemDef,
@@ -550,6 +595,9 @@ export default function HouseWorld3D({
   grovyMood,
   grovySpeech,
   isNight,
+  placingGrovy,
+  grovyTarget,
+  onPlaceGrovyAt,
   onSelectSpot,
   onPlaceFreeAt3D,
   onSelectPlaced,
@@ -704,30 +752,68 @@ export default function HouseWorld3D({
           );
         })}
 
+      {/* Interactive Floor / Sofa / Bed Target when placing Grovy anywhere in the room! */}
+      {placingGrovy && (
+        <mesh
+          position={[0, 0.03, -0.05]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          onClick={(e) => {
+            e.stopPropagation();
+            const gx = Math.min(3.6, Math.max(-3.6, e.point.x));
+            const gz = Math.min(2.1, Math.max(-2.1, e.point.z));
+            const seatY = computeGrovySeatHeightAt(gx, gz, placed);
+            onPlaceGrovyAt([gx, seatY, gz]);
+          }}
+        >
+          <planeGeometry args={[7.8, 4.7]} />
+          <meshBasicMaterial
+            color="#f59e0b"
+            transparent
+            opacity={0.22}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      )}
+
       {/* Placed 3D Furniture & Coin Mart Toys */}
       {placed.map((entry) => {
         const def = getRoomItemById(entry.itemId);
         if (!def) return null;
         return (
-          <PlacedItem3DNode
+          <group
             key={entry.itemId}
-            entry={entry}
-            item={def}
-            allPlaced={placed}
-            mode={mode}
-            isSelected={selectedPlacedId === entry.itemId}
-            onSelectPlaced={onSelectPlaced}
-            onRemoveToTray={onRemoveToTray}
-            onCommitFreePosition={onCommitFreePosition}
-          />
+            onClick={
+              placingGrovy
+                ? (e) => {
+                    e.stopPropagation();
+                    const [ox, , oz] = normToWorld3D(entry.x, entry.y, def.slot);
+                    const seatY = computeGrovySeatHeightAt(ox, oz, placed);
+                    onPlaceGrovyAt([ox, seatY, oz]);
+                  }
+                : undefined
+            }
+          >
+            <PlacedItem3DNode
+              entry={entry}
+              item={def}
+              allPlaced={placed}
+              mode={mode}
+              isSelected={selectedPlacedId === entry.itemId}
+              onSelectPlaced={onSelectPlaced}
+              onRemoveToTray={onRemoveToTray}
+              onCommitFreePosition={onCommitFreePosition}
+            />
+          </group>
         );
       })}
 
-      {/* 3D Grovy the Lion Cub living inside the house! */}
+      {/* 3D Walking, Dodging & Sofa-Jumping Baby Lion Cub Grovy! */}
       <GrovyLion3D
         mood={grovyMood}
         speechText={grovySpeech}
         isNight={isNight}
+        placed={placed}
+        customTarget={grovyTarget}
         onTapGrovy={onTapGrovy}
       />
     </Canvas>

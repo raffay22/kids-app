@@ -432,6 +432,175 @@ const RoomFurniture3D = memo(function RoomFurniture3D({
         </group>
       );
 
+    case "demo-retro-fridge":
+      return (
+        <group>
+          <RoundedBox args={[0.96, 1.88, 0.84]} radius={0.09} position={[0, 0.94, 0]} castShadow receiveShadow>
+            <Gloss color="#7dd3fc" />
+          </RoundedBox>
+          {/* Freezer Divider Line */}
+          <RoundedBox args={[0.98, 0.03, 0.86]} radius={0.01} position={[0, 1.28, 0]}>
+            <Gloss color="#ffffff" />
+          </RoundedBox>
+          {/* Chrome Handles */}
+          <RoundedBox args={[0.05, 0.34, 0.06]} radius={0.02} position={[-0.32, 1.52, 0.44]} castShadow>
+            <Gloss color="#f8fafc" />
+          </RoundedBox>
+          <RoundedBox args={[0.05, 0.48, 0.06]} radius={0.02} position={[-0.32, 0.88, 0.44]} castShadow>
+            <Gloss color="#f8fafc" />
+          </RoundedBox>
+        </group>
+      );
+
+    case "demo-kitchen-shelf":
+      return (
+        <group position={[0, 0, 0.14]}>
+          <RoundedBox args={[1.25, 0.08, 0.32]} radius={0.02} position={[0, -0.14, 0]} castShadow>
+            <Wood color="#d97706" />
+          </RoundedBox>
+          {/* 4 Cute Spice & Honey Jars */}
+          {[-0.4, -0.14, 0.14, 0.4].map((jx, idx) => {
+            const jarColors = ["#f43f5e", "#facc15", "#38bdf8", "#4ade80"];
+            return (
+              <group key={idx} position={[jx, 0.04, 0]}>
+                <mesh castShadow>
+                  <cylinderGeometry args={[0.09, 0.09, 0.24, 16]} />
+                  <Gloss color={jarColors[idx]} />
+                </mesh>
+                <mesh position={[0, 0.14, 0]}>
+                  <cylinderGeometry args={[0.095, 0.095, 0.05, 16]} />
+                  <Wood color="#78350f" />
+                </mesh>
+              </group>
+            );
+          })}
+        </group>
+      );
+
+    case "demo-cozy-bed":
+      return (
+        <group>
+          {/* 4 Wooden Bed Legs */}
+          {[
+            [-0.78, 0.1, -0.92],
+            [0.78, 0.1, -0.92],
+            [-0.78, 0.1, 0.92],
+            [0.78, 0.1, 0.92],
+          ].map(([lx, ly, lz], idx) => (
+            <mesh key={idx} position={[lx, ly, lz]} castShadow>
+              <cylinderGeometry args={[0.05, 0.04, 0.2, 12]} />
+              <Wood color="#92400e" />
+            </mesh>
+          ))}
+          {/* Wooden Bed Frame */}
+          <RoundedBox args={[1.74, 0.22, 2.04]} radius={0.05} position={[0, 0.24, 0]} castShadow receiveShadow>
+            <Wood color="#d97706" />
+          </RoundedBox>
+          {/* Tall Cozy Headboard */}
+          <RoundedBox args={[1.76, 0.96, 0.14]} radius={0.08} position={[0, 0.62, -0.96]} castShadow>
+            <Wood color="#b45309" />
+          </RoundedBox>
+          {/* White Mattress + Pastel Pink Quilt Blanket */}
+          <RoundedBox args={[1.62, 0.2, 1.88]} radius={0.07} position={[0, 0.42, 0.02]} castShadow receiveShadow>
+            <Fabric color="#ffffff" />
+          </RoundedBox>
+          <RoundedBox args={[1.64, 0.21, 1.28]} radius={0.08} position={[0, 0.43, 0.32]} castShadow receiveShadow>
+            <Fabric color="#f472b6" />
+          </RoundedBox>
+          {/* Two Plump Pillows */}
+          <RoundedBox args={[0.64, 0.16, 0.4]} radius={0.08} position={[-0.4, 0.56, -0.64]} castShadow>
+            <Fabric color="#fef3c7" />
+          </RoundedBox>
+          <RoundedBox args={[0.64, 0.16, 0.4]} radius={0.08} position={[0.4, 0.56, -0.64]} castShadow>
+            <Fabric color="#e0f2fe" />
+          </RoundedBox>
+        </group>
+      );
+
+    case "demo-dressing-vanity":
+      return (
+        <group>
+          {/* 4 Vanity Legs */}
+          {[
+            [-0.52, 0.3, -0.24],
+            [0.52, 0.3, -0.24],
+            [-0.52, 0.3, 0.24],
+            [0.52, 0.3, 0.24],
+          ].map(([lx, ly, lz], idx) => (
+            <mesh key={idx} position={[lx, ly, lz]} castShadow>
+              <cylinderGeometry args={[0.035, 0.028, 0.6, 12]} />
+              <Wood color="#fbcfe8" />
+            </mesh>
+          ))}
+          {/* Vanity Tabletop with Drawer */}
+          <RoundedBox args={[1.22, 0.16, 0.62]} radius={0.04} position={[0, 0.64, 0]} castShadow receiveShadow>
+            <Gloss color="#fdf2f8" />
+          </RoundedBox>
+          {/* Oval Glowing Dressing Mirror */}
+          <RoundedBox args={[0.76, 0.82, 0.07]} radius={0.36} position={[0, 1.12, -0.24]} castShadow>
+            <Gloss color="#f472b6" />
+          </RoundedBox>
+          <RoundedBox args={[0.62, 0.68, 0.08]} radius={0.3} position={[0, 1.12, -0.23]}>
+            <meshStandardMaterial color="#e0f2fe" metalness={0.55} roughness={0.12} />
+          </RoundedBox>
+          {/* Cute Pink Dressing Stool in front */}
+          <mesh position={[0, 0.18, 0.52]} castShadow>
+            <cylinderGeometry args={[0.04, 0.06, 0.36, 12]} />
+            <Wood color="#f9a8d4" />
+          </mesh>
+          <mesh position={[0, 0.38, 0.52]} castShadow>
+            <cylinderGeometry args={[0.24, 0.24, 0.08, 20]} />
+            <Fabric color="#ec4899" />
+          </mesh>
+        </group>
+      );
+
+    case "demo-wardrobe":
+      return (
+        <group>
+          <RoundedBox args={[1.38, 1.88, 0.68]} radius={0.06} position={[0, 0.94, 0]} castShadow receiveShadow>
+            <Wood color="#818cf8" />
+          </RoundedBox>
+          {/* Double Closet Doors */}
+          <RoundedBox args={[0.6, 1.66, 0.05]} radius={0.03} position={[-0.32, 0.94, 0.34]} castShadow>
+            <Gloss color="#e0e7ff" />
+          </RoundedBox>
+          <RoundedBox args={[0.6, 1.66, 0.05]} radius={0.03} position={[0.32, 0.94, 0.34]} castShadow>
+            <Gloss color="#e0e7ff" />
+          </RoundedBox>
+          {/* Gold Door Knobs */}
+          <mesh position={[-0.08, 0.94, 0.39]}>
+            <sphereGeometry args={[0.04, 12, 12]} />
+            <Gloss color="#facc15" />
+          </mesh>
+          <mesh position={[0.08, 0.94, 0.39]}>
+            <sphereGeometry args={[0.04, 12, 12]} />
+            <Gloss color="#facc15" />
+          </mesh>
+        </group>
+      );
+
+    case "demo-nightstand":
+      return (
+        <group>
+          <RoundedBox args={[0.62, 0.52, 0.52]} radius={0.05} position={[0, 0.26, 0]} castShadow receiveShadow>
+            <Wood color="#f59e0b" />
+          </RoundedBox>
+          <RoundedBox args={[0.48, 0.18, 0.04]} radius={0.02} position={[0, 0.32, 0.26]}>
+            <Gloss color="#fef3c7" />
+          </RoundedBox>
+          {/* Mini Cozy Night Lamp on top */}
+          <mesh position={[0, 0.6, 0]} castShadow>
+            <cylinderGeometry args={[0.04, 0.07, 0.16, 14]} />
+            <Wood color="#b45309" />
+          </mesh>
+          <mesh position={[0, 0.76, 0]} castShadow>
+            <cylinderGeometry args={[0.12, 0.2, 0.22, 18]} />
+            <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={0.9} />
+          </mesh>
+        </group>
+      );
+
     case "demo-wall-clock":
       return (
         <group position={[0, 0, 0.05]}>

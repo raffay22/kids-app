@@ -30,7 +30,7 @@ export interface RoomLayoutV1 {
   placed: Record<string, string>; // spotId -> itemId
 }
 
-export type HouseRoomId = "living" | "kitchen" | "playroom";
+export type HouseRoomId = "living" | "kitchen" | "playroom" | "bedroom";
 
 export interface PlacedItemEntry {
   itemId: string;
@@ -313,6 +313,18 @@ export async function loadRoomLayout(
       ],
     };
   }
+  if (roomId === "bedroom") {
+    return {
+      version: 2,
+      mode: fallbackMode,
+      placed: [
+        { itemId: "demo-cloud-rug", x: 0.5, y: 0.75, rotation: 0, spotId: "rug-left" },
+        { itemId: "demo-cozy-bed", x: 0.5, y: 0.58, rotation: 0, spotId: "floor-center" },
+        { itemId: "demo-dressing-vanity", x: 0.22, y: 0.58, rotation: 0, spotId: "floor-left" },
+        { itemId: "demo-wardrobe", x: 0.8, y: 0.57, rotation: 0, spotId: "floor-right" },
+      ],
+    };
+  }
 
   return { version: 2, mode: fallbackMode, placed: [] };
 }
@@ -482,20 +494,31 @@ export function getDailyHomeShopItems(
  * Always picks 2 low-price items (1–3 coins) + 1 medium item (4–6 coins) so any child
  * can take their shopping list straight into the 3D Coin Mart, buy them, and decorate their room!
  */
-export function getTodaysShoppingList(dateISO: string): RoomItemDef[] {
-  const martItems = PURCHASABLE_ROOM_ITEMS.filter((i) => i.availableInMart);
-  const affordable = seededShuffle(
-    martItems.filter((i) => i.price <= 3),
-    `shopping-list-low-${dateISO}`,
+export function getTodaysShoppingList(
+  dateISO: string,
+  roomId?: HouseRoomId,
+): RoomItemDef[] {
+  const martItems = PURCHASABLE_ROOM_ITEMS.filter(
+    (i) => i.availableInMart && (!roomId || i.rooms.includes(roomId)),
   );
-  const exactFourCoin = seededShuffle(
-    martItems.filter(
-      (i) => i.id === "toy-doll" || i.id === "toy-unicorn",
-    ),
-    `shopping-list-mid-${dateISO}`,
+  const pool = martItems.length >= 3 ? martItems : PURCHASABLE_ROOM_ITEMS.filter((i) => i.availableInMart);
+  const affordable = seededShuffle(
+    pool.filter((i) => i.price <= 3),
+    `shopping-list-low-${roomId ?? "all"}-${dateISO}`,
+  );
+  const higher = seededShuffle(
+    pool.filter((i) => i.price >= 3),
+    `shopping-list-mid-${roomId ?? "all"}-${dateISO}`,
   );
 
-  return [...affordable.slice(0, 2), ...exactFourCoin.slice(0, 1)];
+  const picked: RoomItemDef[] = [];
+  for (const item of [...affordable, ...higher]) {
+    if (picked.length >= 3) break;
+    if (!picked.some((p) => p.id === item.id)) {
+      picked.push(item);
+    }
+  }
+  return picked;
 }
 
 /**

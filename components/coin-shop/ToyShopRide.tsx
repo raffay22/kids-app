@@ -371,7 +371,13 @@ export default function ToyShopRide() {
     setCurrentStars(liveStars);
   }, [activeChildId, activeChildStars, user]);
 
-  // Hydrate permanently owned toys from activeChild / guest storage so buying twice is impossible
+  // Reset session trolley ONLY when switching to a different child (NEVER when buying a toy!)
+  useEffect(() => {
+    setLanded([]);
+    setTripBoughtToys([]);
+  }, [activeChildId]);
+
+  // Keep permanently owned toys synced from activeChild / guest storage so buying twice is impossible
   // and items bought here appear immediately in My Home (/home)!
   useEffect(() => {
     const guestOwned = readGuestProgress().unlockedToys;
@@ -380,8 +386,6 @@ export default function ToyShopRide() {
     );
     ownedRef.current = mergedOwned;
     setOwned(mergedOwned);
-    setLanded([]);
-    setTripBoughtToys([]);
   }, [activeChild?.unlocked_toys, activeChildId]);
 
   useEffect(() => {
@@ -688,20 +692,21 @@ export default function ToyShopRide() {
         return next;
       });
       droppedRef.current = 0;
-      setBanner(
-        `Purchased! The ${toy.name} is in your trolley! You have ${remainingCoins} ${
-          remainingCoins === 1 ? "coin" : "coins"
-        } left in your Coin Wallet.`,
-      );
+      const isListHit = todaysShoppingList.some((i) => i.id === toy.id);
+      const nextBoughtListCount = todaysShoppingList.filter(
+        (i) => i.id === toy.id || ownedRef.current.includes(i.id),
+      ).length;
+      const listNote = isListHit
+        ? ` · Shopping List ${nextBoughtListCount}/${todaysShoppingList.length} cut off!`
+        : "";
+      const purchaseLine = `Purchased! The ${toy.name} is in your trolley!${listNote} You have ${remainingCoins} ${
+        remainingCoins === 1 ? "coin" : "coins"
+      } left in your Coin Wallet.`;
+      setBanner(purchaseLine);
       playDing();
       starShower();
       burstConfetti();
-      speak(
-        `Awesome! The ${toy.name} is yours! You have ${remainingCoins} ${
-          remainingCoins === 1 ? "coin" : "coins"
-        } left.`,
-        0.92,
-      );
+      speak(purchaseLine, 0.92);
 
       // Reset selection after a short celebration so the Saving Bank is ready for the next toy
       window.setTimeout(() => {
@@ -725,7 +730,7 @@ export default function ToyShopRide() {
         });
       }
     },
-    [activeChild, speak, syncChildStarsAndToys, user],
+    [activeChild, speak, syncChildStarsAndToys, todaysShoppingList, user],
   );
 
   const dropSingleCoin = useCallback(() => {
@@ -1023,74 +1028,7 @@ export default function ToyShopRide() {
         </div>
       </div>
 
-      {/* Prompt & Selected Toy Coin Banner */}
-      <div className="flex flex-wrap items-center justify-center gap-2 bg-amber-50 px-4 py-2 text-center text-sm font-extrabold text-amber-950">
-        <span>
-          {selected
-            ? `${selected.name} (Row ${selected.section + 1}) costs ${selected.price} ${
-                selected.price === 1 ? "coin" : "coins"
-              } · Dropped: ${dropped} / ${selected.price} · Left in Wallet: ${walletCoins} 🪙`
-            : banner}
-        </span>
-        {selected && (
-          <span className="inline-flex items-center gap-1" aria-label={`${selected.price} coins`}>
-            {Array.from({ length: selected.price }, (_, index) => (
-              <span
-                key={index}
-                className={`inline-block h-5 w-5 rounded-full border-2 ${
-                  index < dropped
-                    ? "border-emerald-700 bg-emerald-400"
-                    : "border-amber-700 bg-amber-300"
-                }`}
-              />
-            ))}
-          </span>
-        )}
-      </div>
-
-      {/* Live Today's Home Shopping List Strip with 1-Tap Shelf Jump */}
-      <div className="flex flex-wrap items-center justify-center gap-2 border-t border-sky-100 bg-sky-50/95 px-4 py-2 text-xs font-extrabold text-sky-950">
-        <span className="uppercase tracking-wider text-sky-800">
-          📋 Today&apos;s List:
-        </span>
-        {todaysShoppingList.map((listItem) => {
-          const isBought = collectedIds.has(listItem.id);
-          const shelfToy = activeToys.find((t) => t.id === listItem.id);
-          return (
-            <button
-              key={listItem.id}
-              type="button"
-              onClick={() => {
-                if (!shelfToy) return;
-                targetZRef.current = rowZ(shelfToy.section) + 1.3;
-                setCurrentRow(shelfToy.section);
-                if (!isBought) {
-                  selectToy(shelfToy);
-                }
-              }}
-              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1 transition ${
-                isBought
-                  ? "border-emerald-300 bg-emerald-100 text-emerald-900 line-through decoration-rose-500 decoration-2"
-                  : "border-amber-300 bg-white text-slate-800 hover:bg-amber-50"
-              }`}
-            >
-              {isBought && (
-                <Scissors className="h-3.5 w-3.5 text-rose-600" aria-hidden />
-              )}
-              <span>
-                {listItem.emoji} {listItem.name} ({listItem.price}🪙)
-              </span>
-              {!isBought && shelfToy && (
-                <span className="ml-0.5 rounded bg-amber-200 px-1.5 py-0.2 text-[10px] font-black text-amber-950">
-                  Row {shelfToy.section + 1} →
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* 3D Supermarket Viewport */}
+      {/* 3D Supermarket Viewport (Clean, uncluttered screen!) */}
       <div className="relative h-[62svh] min-h-[380px] w-full md:h-[68vh] md:min-h-[500px] xl:h-[72vh] xl:min-h-[560px]">
         <ToyShopWorld
           toys={activeToys}
@@ -1114,8 +1052,8 @@ export default function ToyShopRide() {
           onReachEndOfRows={handleReachEndOfRows}
         />
 
-        {/* PINNED INSIDE 3D VIEWPORT (TOP-LEFT): Always-Visible Shopping List so kids NEVER forget! */}
-        <div className="pointer-events-none absolute left-2 top-2 z-20 max-w-[230px] sm:left-4 sm:top-3 sm:max-w-[270px]">
+        {/* SINGLE SHOPPING LIST CARD WITH ROW DIRECTIONS INSIDE IT! */}
+        <div className="pointer-events-none absolute left-2 top-2 z-20 max-w-[250px] sm:left-4 sm:top-3 sm:max-w-[295px]">
           <div className="pointer-events-auto rounded-2xl border-2 border-sky-300 bg-white/95 p-2.5 shadow-2xl backdrop-blur-md">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-black uppercase tracking-wide text-sky-900">
@@ -1145,8 +1083,14 @@ export default function ToyShopRide() {
                         if (!shelfToy) return;
                         targetZRef.current = rowZ(shelfToy.section) + 1.3;
                         setCurrentRow(shelfToy.section);
+                        const jumpLine = isBought
+                          ? `${listItem.name} is already cut off your shopping list and in your trolley!`
+                          : `${listItem.name} is on Row ${shelfToy.section + 1} for ${listItem.price} ${listItem.price === 1 ? "coin" : "coins"}!`;
+                        setBanner(jumpLine);
                         if (!isBought) {
                           selectToy(shelfToy);
+                        } else {
+                          speak(jumpLine, 0.92);
                         }
                       }}
                       className={`flex items-center justify-between gap-1.5 rounded-xl border px-2 py-1 text-left text-xs font-extrabold transition ${
@@ -1164,12 +1108,16 @@ export default function ToyShopRide() {
                         ) : (
                           <span>{listItem.emoji}</span>
                         )}
-                        <span className="truncate">{listItem.name}</span>
+                        <span className="truncate">
+                          {listItem.name} ({listItem.price}🪙)
+                        </span>
                       </span>
-                      <span className="shrink-0 rounded bg-white px-1.5 py-0.5 text-[10px] font-black text-amber-800">
+                      <span className="shrink-0 rounded bg-amber-200 px-1.5 py-0.5 text-[10px] font-black text-amber-950">
                         {isBought
-                          ? "Got it!"
-                          : `${listItem.price}🪙 · Go →`}
+                          ? "Cut ✓"
+                          : shelfToy
+                            ? `Row ${shelfToy.section + 1} →`
+                            : "Go →"}
                       </span>
                     </button>
                   );
@@ -1187,7 +1135,7 @@ export default function ToyShopRide() {
             className="pointer-events-auto inline-flex items-center gap-1.5 rounded-2xl border-b-4 border-emerald-800 bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 px-3.5 py-2.5 text-xs font-black text-white shadow-2xl transition-transform hover:scale-105 active:scale-95 sm:px-4 sm:text-sm"
           >
             <ScanLine className="h-4 w-4" aria-hidden />
-            Checkout Counter ({tripBoughtToys.length}) 🧾
+            Checkout Counter ({tripBoughtToys.length || owned.length}) 🧾
           </button>
 
           <Link
@@ -1198,41 +1146,6 @@ export default function ToyShopRide() {
             Go to My Home 🏠
           </Link>
         </div>
-
-        {/* Optional Crossroads Floating Banner whenever the trolley is near a 4-row junction */}
-        {activeJunction !== null && !lowBalancePromptToy && (
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-center">
-            <div className="pointer-events-auto flex flex-col items-center gap-2 rounded-3xl border-4 border-amber-400 bg-slate-900/90 px-5 py-2.5 text-center text-white shadow-2xl backdrop-blur-md sm:flex-row sm:gap-4">
-              <div className="text-left">
-                <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
-                  Optional Crossroads #{activeJunction + 1} (Row{" "}
-                  {(activeJunction + 1) * CROSSROADS_INTERVAL})
-                </p>
-                <p className="text-xs font-extrabold">
-                  Keep walking straight forward, or turn Left / Right!
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => choosePathAtJunction(activeJunction, "left")}
-                  className="inline-flex items-center gap-1 rounded-2xl border-b-4 border-sky-800 bg-sky-500 px-3.5 py-2 text-xs font-black text-white shadow-lg active:translate-y-0.5"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-                  Left Path
-                </button>
-                <button
-                  type="button"
-                  onClick={() => choosePathAtJunction(activeJunction, "right")}
-                  className="inline-flex items-center gap-1 rounded-2xl border-b-4 border-emerald-800 bg-emerald-500 px-3.5 py-2 text-xs font-black text-white shadow-lg active:translate-y-0.5"
-                >
-                  Right Path
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Direct Low/Empty Coin Balance Prompt Dialog */}
         {lowBalancePromptToy && (
@@ -1462,6 +1375,11 @@ export default function ToyShopRide() {
               travelRef.current = 0;
             }}
             className="inline-flex items-center justify-center rounded-3xl border-b-8 border-sky-800 bg-sky-500 px-4 py-3.5 text-base font-black text-white"
+            onClick={() => {
+              const line = `Walking back! Row ${currentRow + 1} in ${currentDept.title}.`;
+              setBanner(line);
+              speak(line, 0.94);
+            }}
           >
             Walk Back
           </button>
@@ -1475,6 +1393,16 @@ export default function ToyShopRide() {
             }}
             onPointerLeave={() => {
               travelRef.current = 0;
+            }}
+            onClick={() => {
+              const nextUnbought = todaysShoppingList.find(
+                (i) => !collectedIds.has(i.id),
+              );
+              const line = nextUnbought
+                ? `Walking forward! Look for ${nextUnbought.name} on your shopping list!`
+                : `All shopping list items bought! Tap Checkout when ready!`;
+              setBanner(line);
+              speak(line, 0.94);
             }}
             className="inline-flex items-center justify-center rounded-3xl border-b-8 border-emerald-800 bg-emerald-500 px-5 py-3.5 text-base font-black text-white"
           >
@@ -1496,13 +1424,58 @@ export default function ToyShopRide() {
           className="inline-flex items-center justify-center gap-2 rounded-3xl border-b-8 border-emerald-800 bg-gradient-to-b from-emerald-400 to-emerald-500 px-5 py-3.5 text-sm font-black text-white shadow-lg active:translate-y-0.5"
         >
           <ScanLine className="h-4 w-4" aria-hidden />
-          Checkout &amp; My Home ({tripBoughtToys.length}) 🧾
+          Checkout &amp; My Home ({tripBoughtToys.length || owned.length}) 🧾
+        </button>
+      </div>
+
+      {/* Live Purchase & Shopping List Voice Line RIGHT UNDER Walk / Walk Back Buttons! */}
+      <div className="border-t border-amber-200 bg-amber-50 px-4 py-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            const textToRead = selected
+              ? `${selected.name} on Row ${selected.section + 1} costs ${selected.price} ${
+                  selected.price === 1 ? "coin" : "coins"
+                }. Dropped ${dropped} of ${selected.price}. You have ${walletCoins} coins left.`
+              : banner;
+            speak(textToRead, 0.92);
+          }}
+          className="mx-auto flex flex-wrap items-center justify-center gap-2 text-center text-xs font-extrabold text-amber-950 sm:text-sm"
+        >
+          <Volume2 className="h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+          <span>
+            {selected
+              ? `${selected.name} (Row ${selected.section + 1}) costs ${selected.price} ${
+                  selected.price === 1 ? "coin" : "coins"
+                } · Dropped: ${dropped} / ${selected.price} · Wallet: ${walletCoins} 🪙`
+              : banner}
+          </span>
+          {selected && (
+            <span className="inline-flex items-center gap-1">
+              {Array.from({ length: selected.price }, (_, index) => (
+                <span
+                  key={index}
+                  className={`inline-block h-4 w-4 rounded-full border-2 ${
+                    index < dropped
+                      ? "border-emerald-700 bg-emerald-400"
+                      : "border-amber-700 bg-amber-300"
+                  }`}
+                />
+              ))}
+            </span>
+          )}
         </button>
       </div>
 
       {checkoutOpen && (
         <CheckoutScannerModal
-          boughtToys={tripBoughtToys}
+          boughtToys={
+            tripBoughtToys.length > 0
+              ? tripBoughtToys
+              : activeToys.filter(
+                  (t) => collectedIds.has(t.id) && !t.id.includes("-r"),
+                )
+          }
           onClose={() => setCheckoutOpen(false)}
         />
       )}

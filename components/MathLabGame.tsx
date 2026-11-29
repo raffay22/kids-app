@@ -99,8 +99,8 @@ export default function MathLabGame() {
 
   const awardSolve = useCallback(async () => {
     setSessionStars((n) => n + STARS_PER_MATH_SOLVE);
-    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
-      awardStickerForActivity("games", activeChild?.id),
+    void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+      recordGameWinForSticker(activeChild?.id),
     );
     void import("@/utils/trophies").then(({ recordMathChallengeCompleted }) =>
       recordMathChallengeCompleted({

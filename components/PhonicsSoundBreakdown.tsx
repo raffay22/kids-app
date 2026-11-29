@@ -78,11 +78,25 @@ export default function PhonicsSoundBreakdown({ onBlendChange }: PhonicsSoundBre
     [phonicsList.length],
   );
 
+  const currentRoundMatch = current?.variant_id?.match(/(\d+)$/);
+  const currentRoundSuffix = currentRoundMatch ? currentRoundMatch[1] : null;
+
   const jumpToLetter = useCallback(
     (letter: string) => {
-      const idx = phonicsList.findIndex(
-        (row) => row.letter.toUpperCase() === letter.toUpperCase(),
-      );
+      const targetUpper = letter.toUpperCase();
+      let idx = -1;
+      if (currentRoundSuffix) {
+        idx = phonicsList.findIndex(
+          (row) =>
+            row.letter.toUpperCase() === targetUpper &&
+            row.variant_id?.endsWith(currentRoundSuffix),
+        );
+      }
+      if (idx < 0) {
+        idx = phonicsList.findIndex(
+          (row) => row.letter.toUpperCase() === targetUpper,
+        );
+      }
       if (idx < 0) return;
       stopPhonicsVoice();
       setCurrentIndex(idx);
@@ -90,7 +104,7 @@ export default function PhonicsSoundBreakdown({ onBlendChange }: PhonicsSoundBre
       setShowLetterPicker(false);
       speak(`Letter ${letter}`, 0.95);
     },
-    [phonicsList, speak],
+    [currentRoundSuffix, phonicsList, speak],
   );
 
   const availableLetters = new Set(
@@ -100,6 +114,11 @@ export default function PhonicsSoundBreakdown({ onBlendChange }: PhonicsSoundBre
 
   const handleCardTap = async () => {
     if (!current) return;
+
+    void import("@/utils/stickers").then(
+      ({ recordPhonicsSoundListenedForSticker }) =>
+        recordPhonicsSoundListenedForSticker(current.letter, activeChild?.id),
+    );
 
     if (
       handleGuestAward({
@@ -196,6 +215,7 @@ export default function PhonicsSoundBreakdown({ onBlendChange }: PhonicsSoundBre
           aria-label={`Jump to a letter. Current letter ${activeLetter}`}
           className="rounded-full bg-violet-100 px-4 py-1.5 text-base font-extrabold text-violet-800 shadow ring-2 ring-violet-200 transition hover:bg-violet-200"
         >
+          {currentRoundSuffix ? `Round ${currentRoundSuffix} · ` : ""}
           {activeLetter || "?"} · {currentIndex + 1} / {phonicsList.length}
           <span className="ml-2 text-xs font-bold uppercase tracking-wide text-violet-600">
             {showLetterPicker ? "Hide A–Z" : "Pick letter"}

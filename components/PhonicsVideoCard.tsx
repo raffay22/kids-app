@@ -94,7 +94,7 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
       if (!reducedMotion && PHONICS_VIDEO_LOOPS_UNTIL_VOICE_ENDS && video && loopCap > 0) {
         video.loop = false;
         video.currentTime = 0;
-        void video.play();
+        void video.play().catch(() => undefined);
       }
 
       stopKidsSpeech();

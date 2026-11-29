@@ -27,8 +27,9 @@ export default function PhonicsHub() {
 
     starShower();
     playDing();
-    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
-      awardStickerForActivity("phonics", activeChild?.id),
+    void import("@/utils/stickers").then(
+      ({ recordPhonicsSoundListenedForSticker }) =>
+        recordPhonicsSoundListenedForSticker(activeBlend.letter, activeChild?.id),
     );
     const completedLetters = await recordPhonicsLetterCompleted(activeBlend.letter, {
       userId: user?.id,

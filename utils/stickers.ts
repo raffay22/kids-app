@@ -118,7 +118,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 1,
     imageUrl: "/stickers/space-dino.webp",
     activity: "phonics",
-    unlockRule: "Complete a Phonics letter trace to unlock!",
+    unlockRule: "Listen to 1 full Phonics round (A–Z) to unlock!",
     activityHref: "/phonics",
   },
   {
@@ -127,7 +127,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 1,
     imageUrl: "/stickers/robot-buddy.webp",
     activity: "games",
-    unlockRule: "Win a Brain Logic or Math Game level to unlock!",
+    unlockRule: "Win 25 Brain Games levels to unlock!",
     activityHref: "/games",
   },
   {
@@ -136,7 +136,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 1,
     imageUrl: "/stickers/wizard-bunny.webp",
     activity: "reading",
-    unlockRule: "Complete a Picture Reading level to unlock!",
+    unlockRule: "Read 15 Picture Reading cards to unlock!",
     activityHref: "/reading",
   },
   {
@@ -145,7 +145,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 1,
     imageUrl: "/stickers/ninja-panda.webp",
     activity: "practice",
-    unlockRule: "Solve a Digital Practice Sheet to unlock!",
+    unlockRule: "Solve 20 Digital Practice Sheets to unlock!",
     activityHref: "/practice-sheets",
   },
   {
@@ -154,7 +154,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 1,
     imageUrl: "/stickers/astro-cat.webp",
     activity: "flashcards",
-    unlockRule: "Finish a Flashcards session to unlock!",
+    unlockRule: "Play 50 Flashcards across any category to unlock!",
     activityHref: "/flashcards",
   },
   {
@@ -163,7 +163,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 1,
     imageUrl: "/stickers/rainbow-unicorn.webp",
     activity: "coloring",
-    unlockRule: "Finish a Colouring Board picture to unlock!",
+    unlockRule: "Finish 15 Colouring Board pictures to unlock!",
     activityHref: "/coloring",
   },
 
@@ -174,7 +174,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 2,
     imageUrl: "/stickers/princess-doll.webp",
     activity: "reading",
-    unlockRule: "Complete a Picture Reading level to unlock!",
+    unlockRule: "Read 15 Picture Reading cards to unlock!",
     activityHref: "/reading",
   },
   {
@@ -183,7 +183,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 2,
     imageUrl: "/stickers/fairy-dress.webp",
     activity: "coloring",
-    unlockRule: "Finish a Colouring Board picture to unlock!",
+    unlockRule: "Finish 15 Colouring Board pictures to unlock!",
     activityHref: "/coloring",
   },
   {
@@ -192,7 +192,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 2,
     imageUrl: "/stickers/magic-wand.webp",
     activity: "phonics",
-    unlockRule: "Complete a Phonics letter trace to unlock!",
+    unlockRule: "Listen to 1 full Phonics round (A–Z) to unlock!",
     activityHref: "/phonics",
   },
   {
@@ -201,7 +201,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 2,
     imageUrl: "/stickers/heart-purse.webp",
     activity: "flashcards",
-    unlockRule: "Finish a Flashcards session to unlock!",
+    unlockRule: "Play 50 Flashcards across any category to unlock!",
     activityHref: "/flashcards",
   },
   {
@@ -210,7 +210,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 2,
     imageUrl: "/stickers/gem-tiara.webp",
     activity: "practice",
-    unlockRule: "Solve a Digital Practice Sheet to unlock!",
+    unlockRule: "Solve 20 Digital Practice Sheets to unlock!",
     activityHref: "/practice-sheets",
   },
   {
@@ -219,7 +219,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 2,
     imageUrl: "/stickers/butterfly-bow.webp",
     activity: "games",
-    unlockRule: "Win a Brain Logic or Math Game level to unlock!",
+    unlockRule: "Win 25 Brain Games levels to unlock!",
     activityHref: "/games",
   },
 
@@ -230,7 +230,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 3,
     imageUrl: "/stickers/race-car.webp",
     activity: "games",
-    unlockRule: "Win a Brain Logic or Math Game level to unlock!",
+    unlockRule: "Win 25 Brain Games levels to unlock!",
     activityHref: "/games",
   },
   {
@@ -239,7 +239,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 3,
     imageUrl: "/stickers/monster-truck.webp",
     activity: "practice",
-    unlockRule: "Solve a Digital Practice Sheet to unlock!",
+    unlockRule: "Solve 20 Digital Practice Sheets to unlock!",
     activityHref: "/practice-sheets",
   },
   {
@@ -248,7 +248,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 3,
     imageUrl: "/stickers/police-cruiser.webp",
     activity: "flashcards",
-    unlockRule: "Finish a Flashcards session to unlock!",
+    unlockRule: "Play 50 Flashcards across any category to unlock!",
     activityHref: "/flashcards",
   },
   {
@@ -257,7 +257,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 3,
     imageUrl: "/stickers/sky-jet.webp",
     activity: "reading",
-    unlockRule: "Complete a Picture Reading level to unlock!",
+    unlockRule: "Read 15 Picture Reading cards to unlock!",
     activityHref: "/reading",
   },
   {
@@ -266,7 +266,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 3,
     imageUrl: "/stickers/fire-truck.webp",
     activity: "phonics",
-    unlockRule: "Complete a Phonics letter trace to unlock!",
+    unlockRule: "Listen to 1 full Phonics round (A–Z) to unlock!",
     activityHref: "/phonics",
   },
   {
@@ -275,7 +275,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 3,
     imageUrl: "/stickers/space-rocket.webp",
     activity: "coloring",
-    unlockRule: "Finish a Colouring Board picture to unlock!",
+    unlockRule: "Finish 15 Colouring Board pictures to unlock!",
     activityHref: "/coloring",
   },
 
@@ -286,7 +286,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 4,
     imageUrl: "/stickers/teddy-bear.webp",
     activity: "reading",
-    unlockRule: "Complete a Picture Reading level to unlock!",
+    unlockRule: "Read 15 Picture Reading cards to unlock!",
     activityHref: "/reading",
   },
   {
@@ -295,7 +295,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 4,
     imageUrl: "/stickers/wooden-train.webp",
     activity: "phonics",
-    unlockRule: "Complete a Phonics letter trace to unlock!",
+    unlockRule: "Listen to 1 full Phonics round (A–Z) to unlock!",
     activityHref: "/phonics",
   },
   {
@@ -304,7 +304,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 4,
     imageUrl: "/stickers/toy-blocks.webp",
     activity: "games",
-    unlockRule: "Win a Brain Logic or Math Game level to unlock!",
+    unlockRule: "Win 25 Brain Games levels to unlock!",
     activityHref: "/games",
   },
   {
@@ -313,7 +313,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 4,
     imageUrl: "/stickers/rainbow-pinwheel.webp",
     activity: "coloring",
-    unlockRule: "Finish a Colouring Board picture to unlock!",
+    unlockRule: "Finish 15 Colouring Board pictures to unlock!",
     activityHref: "/coloring",
   },
   {
@@ -322,7 +322,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 4,
     imageUrl: "/stickers/plush-dino.webp",
     activity: "flashcards",
-    unlockRule: "Finish a Flashcards session to unlock!",
+    unlockRule: "Play 50 Flashcards across any category to unlock!",
     activityHref: "/flashcards",
   },
   {
@@ -331,7 +331,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 4,
     imageUrl: "/stickers/star-popit.webp",
     activity: "practice",
-    unlockRule: "Solve a Digital Practice Sheet to unlock!",
+    unlockRule: "Solve 20 Digital Practice Sheets to unlock!",
     activityHref: "/practice-sheets",
   },
 
@@ -351,7 +351,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 5,
     imageUrl: "/stickers/hero-shield-badge.webp",
     activity: "phonics",
-    unlockRule: "Complete a Phonics letter trace to unlock!",
+    unlockRule: "Listen to 1 full Phonics round (A–Z) to unlock!",
     activityHref: "/phonics",
   },
   {
@@ -360,7 +360,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 5,
     imageUrl: "/stickers/crown-rosette-badge.webp",
     activity: "reading",
-    unlockRule: "Complete a Picture Reading level to unlock!",
+    unlockRule: "Read 15 Picture Reading cards to unlock!",
     activityHref: "/reading",
   },
   {
@@ -369,7 +369,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 5,
     imageUrl: "/stickers/star-trophy-badge.webp",
     activity: "games",
-    unlockRule: "Win a Brain Logic or Math Game level to unlock!",
+    unlockRule: "Win 25 Brain Games levels to unlock!",
     activityHref: "/games",
   },
   {
@@ -378,7 +378,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 5,
     imageUrl: "/stickers/art-palette-badge.webp",
     activity: "coloring",
-    unlockRule: "Finish a Colouring Board picture to unlock!",
+    unlockRule: "Finish 15 Colouring Board pictures to unlock!",
     activityHref: "/coloring",
   },
   {
@@ -387,7 +387,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 5,
     imageUrl: "/stickers/explorer-compass-badge.webp",
     activity: "practice",
-    unlockRule: "Solve a Digital Practice Sheet to unlock!",
+    unlockRule: "Solve 20 Digital Practice Sheets to unlock!",
     activityHref: "/practice-sheets",
   },
 
@@ -398,7 +398,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 6,
     imageUrl: "/stickers/rainbow-pencil.webp",
     activity: "practice",
-    unlockRule: "Solve a Digital Practice Sheet to unlock!",
+    unlockRule: "Solve 20 Digital Practice Sheets to unlock!",
     activityHref: "/practice-sheets",
   },
   {
@@ -407,7 +407,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 6,
     imageUrl: "/stickers/strawberry-eraser.webp",
     activity: "coloring",
-    unlockRule: "Finish a Colouring Board picture to unlock!",
+    unlockRule: "Finish 15 Colouring Board pictures to unlock!",
     activityHref: "/coloring",
   },
   {
@@ -416,7 +416,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 6,
     imageUrl: "/stickers/unicorn-pouch.webp",
     activity: "reading",
-    unlockRule: "Complete a Picture Reading level to unlock!",
+    unlockRule: "Read 15 Picture Reading cards to unlock!",
     activityHref: "/reading",
   },
   {
@@ -425,7 +425,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 6,
     imageUrl: "/stickers/crayon-box.webp",
     activity: "phonics",
-    unlockRule: "Complete a Phonics letter trace to unlock!",
+    unlockRule: "Listen to 1 full Phonics round (A–Z) to unlock!",
     activityHref: "/phonics",
   },
   {
@@ -434,7 +434,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 6,
     imageUrl: "/stickers/star-notebook.webp",
     activity: "flashcards",
-    unlockRule: "Finish a Flashcards session to unlock!",
+    unlockRule: "Play 50 Flashcards across any category to unlock!",
     activityHref: "/flashcards",
   },
   {
@@ -443,7 +443,7 @@ export const BOOK_1_STICKERS: StickerDef[] = [
     page: 6,
     imageUrl: "/stickers/cat-sharpener.webp",
     activity: "games",
-    unlockRule: "Win a Brain Logic or Math Game level to unlock!",
+    unlockRule: "Win 25 Brain Games levels to unlock!",
     activityHref: "/games",
   },
 ];
@@ -610,6 +610,323 @@ export async function awardStickerForActivity(
 
   const ok = await awardSticker(nextForActivity.id, childId);
   return ok ? nextForActivity : null;
+}
+
+// ============================================================================
+// ACTIVITY PROGRESS COUNTERS FOR STICKER UNLOCK THRESHOLDS
+// - Flashcards: 50 total cards played across ALL tabs/categories combined
+// - Phonics: 1 full A–Z round (26 unique A–Z sounds listened, not all 5 rounds)
+// - Games: 25 total game wins across Brain Games
+// - Colouring Board: 15 completed colouring pictures
+// - Digital Practice Sheets: 20 solved practice sheets
+// - Picture Reading: 15 reading cards completed
+// ============================================================================
+export const FLASHCARD_STICKER_TARGET = 50;
+export const PHONICS_ROUND_STICKER_TARGET = 26;
+export const GAME_WINS_STICKER_TARGET = 25;
+export const COLORING_STICKER_TARGET = 15;
+export const PRACTICE_SHEET_STICKER_TARGET = 20;
+export const READING_CARD_STICKER_TARGET = 15;
+
+export interface StickerProgressState {
+  flashcardsPlayed: number;
+  phonicsRoundLetters: string[];
+  phonicsRoundsCompleted: number;
+  gamesWon: number;
+  coloringCompleted: number;
+  practiceSheetsCompleted: number;
+  readingCardsCompleted: number;
+}
+
+function progressStorageKey(childId: string): string {
+  return `growva_sticker_progress_v1_${childId}`;
+}
+
+export function readStickerProgress(
+  explicitChildId?: string | null,
+): StickerProgressState {
+  const empty: StickerProgressState = {
+    flashcardsPlayed: 0,
+    phonicsRoundLetters: [],
+    phonicsRoundsCompleted: 0,
+    gamesWon: 0,
+    coloringCompleted: 0,
+    practiceSheetsCompleted: 0,
+    readingCardsCompleted: 0,
+  };
+  if (typeof window === "undefined") return empty;
+  const childId = resolveChildId(explicitChildId);
+  try {
+    const raw = window.localStorage.getItem(progressStorageKey(childId));
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw) as Partial<StickerProgressState>;
+    return {
+      flashcardsPlayed: Number.isFinite(Number(parsed.flashcardsPlayed))
+        ? Math.max(0, Math.floor(Number(parsed.flashcardsPlayed)))
+        : 0,
+      phonicsRoundLetters: Array.isArray(parsed.phonicsRoundLetters)
+        ? Array.from(
+            new Set(
+              parsed.phonicsRoundLetters
+                .filter((x): x is string => typeof x === "string")
+                .map((x) => x.trim().toUpperCase().slice(0, 1))
+                .filter((x) => /^[A-Z]$/.test(x)),
+            ),
+          )
+        : [],
+      phonicsRoundsCompleted: Number.isFinite(
+        Number(parsed.phonicsRoundsCompleted),
+      )
+        ? Math.max(0, Math.floor(Number(parsed.phonicsRoundsCompleted)))
+        : 0,
+      gamesWon: Number.isFinite(Number(parsed.gamesWon))
+        ? Math.max(0, Math.floor(Number(parsed.gamesWon)))
+        : 0,
+      coloringCompleted: Number.isFinite(Number(parsed.coloringCompleted))
+        ? Math.max(0, Math.floor(Number(parsed.coloringCompleted)))
+        : 0,
+      practiceSheetsCompleted: Number.isFinite(
+        Number(parsed.practiceSheetsCompleted),
+      )
+        ? Math.max(0, Math.floor(Number(parsed.practiceSheetsCompleted)))
+        : 0,
+      readingCardsCompleted: Number.isFinite(
+        Number(parsed.readingCardsCompleted),
+      )
+        ? Math.max(0, Math.floor(Number(parsed.readingCardsCompleted)))
+        : 0,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+function writeStickerProgress(
+  childId: string,
+  state: StickerProgressState,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      progressStorageKey(childId),
+      JSON.stringify(state),
+    );
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+/**
+ * Counts 1 completed flashcard across ANY category tab (nouns, objects, verbs,
+ * pronouns, adjectives, vowels & consonants, ABC). Awards a flashcard sticker
+ * every 50 cards played overall.
+ */
+export async function recordFlashcardPlayedForSticker(
+  explicitChildId?: string | null,
+): Promise<{ count: number; target: number; sticker: StickerDef | null }> {
+  if (typeof window === "undefined") {
+    return { count: 0, target: FLASHCARD_STICKER_TARGET, sticker: null };
+  }
+  const childId = resolveChildId(explicitChildId);
+  const prev = readStickerProgress(childId);
+  const nextCount = prev.flashcardsPlayed + 1;
+
+  writeStickerProgress(childId, {
+    ...prev,
+    flashcardsPlayed: nextCount,
+  });
+
+  let sticker: StickerDef | null = null;
+  if (
+    Math.floor(nextCount / FLASHCARD_STICKER_TARGET) >
+    Math.floor(prev.flashcardsPlayed / FLASHCARD_STICKER_TARGET)
+  ) {
+    sticker = await awardStickerForActivity("flashcards", childId);
+  }
+
+  return { count: nextCount, target: FLASHCARD_STICKER_TARGET, sticker };
+}
+
+/**
+ * Tracks 1 phonics sound listened (A–Z) toward the current round.
+ * Awards a phonics sticker once 1 full A–Z round (all 26 sounds) is finished,
+ * then resets the round tracker for the next A–Z round.
+ */
+export async function recordPhonicsSoundListenedForSticker(
+  letter: string,
+  explicitChildId?: string | null,
+): Promise<{
+  listenedCount: number;
+  target: number;
+  roundCompleted: boolean;
+  sticker: StickerDef | null;
+}> {
+  if (typeof window === "undefined") {
+    return {
+      listenedCount: 0,
+      target: PHONICS_ROUND_STICKER_TARGET,
+      roundCompleted: false,
+      sticker: null,
+    };
+  }
+  const childId = resolveChildId(explicitChildId);
+  const prev = readStickerProgress(childId);
+  const normalized = letter.trim().toUpperCase().slice(0, 1);
+  if (!/^[A-Z]$/.test(normalized)) {
+    return {
+      listenedCount: prev.phonicsRoundLetters.length,
+      target: PHONICS_ROUND_STICKER_TARGET,
+      roundCompleted: false,
+      sticker: null,
+    };
+  }
+
+  const nextLetters = prev.phonicsRoundLetters.includes(normalized)
+    ? prev.phonicsRoundLetters
+    : [...prev.phonicsRoundLetters, normalized];
+
+  if (nextLetters.length >= PHONICS_ROUND_STICKER_TARGET) {
+    writeStickerProgress(childId, {
+      ...prev,
+      phonicsRoundLetters: [],
+      phonicsRoundsCompleted: prev.phonicsRoundsCompleted + 1,
+    });
+    const sticker = await awardStickerForActivity("phonics", childId);
+    return {
+      listenedCount: PHONICS_ROUND_STICKER_TARGET,
+      target: PHONICS_ROUND_STICKER_TARGET,
+      roundCompleted: true,
+      sticker,
+    };
+  }
+
+  writeStickerProgress(childId, {
+    ...prev,
+    phonicsRoundLetters: nextLetters,
+  });
+
+  return {
+    listenedCount: nextLetters.length,
+    target: PHONICS_ROUND_STICKER_TARGET,
+    roundCompleted: false,
+    sticker: null,
+  };
+}
+
+/**
+ * Counts 1 game win across Brain Games. Awards a games sticker every 25 wins.
+ */
+export async function recordGameWinForSticker(
+  explicitChildId?: string | null,
+): Promise<{ wins: number; target: number; sticker: StickerDef | null }> {
+  if (typeof window === "undefined") {
+    return { wins: 0, target: GAME_WINS_STICKER_TARGET, sticker: null };
+  }
+  const childId = resolveChildId(explicitChildId);
+  const prev = readStickerProgress(childId);
+  const nextWins = prev.gamesWon + 1;
+
+  writeStickerProgress(childId, {
+    ...prev,
+    gamesWon: nextWins,
+  });
+
+  let sticker: StickerDef | null = null;
+  if (
+    Math.floor(nextWins / GAME_WINS_STICKER_TARGET) >
+    Math.floor(prev.gamesWon / GAME_WINS_STICKER_TARGET)
+  ) {
+    sticker = await awardStickerForActivity("games", childId);
+  }
+
+  return { wins: nextWins, target: GAME_WINS_STICKER_TARGET, sticker };
+}
+
+/**
+ * Counts 1 completed Colouring Board picture. Awards a coloring sticker every 15 pictures.
+ */
+export async function recordColoringCompletedForSticker(
+  explicitChildId?: string | null,
+): Promise<{ count: number; target: number; sticker: StickerDef | null }> {
+  if (typeof window === "undefined") {
+    return { count: 0, target: COLORING_STICKER_TARGET, sticker: null };
+  }
+  const childId = resolveChildId(explicitChildId);
+  const prev = readStickerProgress(childId);
+  const nextCount = prev.coloringCompleted + 1;
+
+  writeStickerProgress(childId, {
+    ...prev,
+    coloringCompleted: nextCount,
+  });
+
+  let sticker: StickerDef | null = null;
+  if (
+    Math.floor(nextCount / COLORING_STICKER_TARGET) >
+    Math.floor(prev.coloringCompleted / COLORING_STICKER_TARGET)
+  ) {
+    sticker = await awardStickerForActivity("coloring", childId);
+  }
+
+  return { count: nextCount, target: COLORING_STICKER_TARGET, sticker };
+}
+
+/**
+ * Counts 1 solved Digital Practice Sheet. Awards a practice sticker every 20 sheets.
+ */
+export async function recordPracticeSheetCompletedForSticker(
+  explicitChildId?: string | null,
+): Promise<{ count: number; target: number; sticker: StickerDef | null }> {
+  if (typeof window === "undefined") {
+    return { count: 0, target: PRACTICE_SHEET_STICKER_TARGET, sticker: null };
+  }
+  const childId = resolveChildId(explicitChildId);
+  const prev = readStickerProgress(childId);
+  const nextCount = prev.practiceSheetsCompleted + 1;
+
+  writeStickerProgress(childId, {
+    ...prev,
+    practiceSheetsCompleted: nextCount,
+  });
+
+  let sticker: StickerDef | null = null;
+  if (
+    Math.floor(nextCount / PRACTICE_SHEET_STICKER_TARGET) >
+    Math.floor(prev.practiceSheetsCompleted / PRACTICE_SHEET_STICKER_TARGET)
+  ) {
+    sticker = await awardStickerForActivity("practice", childId);
+  }
+
+  return { count: nextCount, target: PRACTICE_SHEET_STICKER_TARGET, sticker };
+}
+
+/**
+ * Counts 1 Picture Reading card completed. Awards a reading sticker every 15 cards.
+ */
+export async function recordReadingCardCompletedForSticker(
+  explicitChildId?: string | null,
+): Promise<{ count: number; target: number; sticker: StickerDef | null }> {
+  if (typeof window === "undefined") {
+    return { count: 0, target: READING_CARD_STICKER_TARGET, sticker: null };
+  }
+  const childId = resolveChildId(explicitChildId);
+  const prev = readStickerProgress(childId);
+  const nextCount = prev.readingCardsCompleted + 1;
+
+  writeStickerProgress(childId, {
+    ...prev,
+    readingCardsCompleted: nextCount,
+  });
+
+  let sticker: StickerDef | null = null;
+  if (
+    Math.floor(nextCount / READING_CARD_STICKER_TARGET) >
+    Math.floor(prev.readingCardsCompleted / READING_CARD_STICKER_TARGET)
+  ) {
+    sticker = await awardStickerForActivity("reading", childId);
+  }
+
+  return { count: nextCount, target: READING_CARD_STICKER_TARGET, sticker };
 }
 
 export async function loadPlacedStickers(

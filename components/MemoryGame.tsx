@@ -135,6 +135,9 @@ export default function MemoryGame() {
     setPhase("won");
     burstConfetti();
     playDing();
+    void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+      recordGameWinForSticker(activeChild?.id),
+    );
     speak("You found every pair! Super star!", 0.95);
     setMessage(`Round complete! +${earned} stars`);
 

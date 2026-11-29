@@ -73,6 +73,9 @@ export default function ShapeNinjaGame({
         playBloomWin();
         burstConfetti();
         starShower();
+        void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+          recordGameWinForSticker(activeChild?.id),
+        );
         if (
           !handleGuestAward({
             userId: user?.id,

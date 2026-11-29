@@ -419,20 +419,33 @@ export function getSchemaMedia(
 /** A1 — first produced card. Schema: a1_apple. */
 export const A1_CARD = getVariation("A", 0)!;
 
-/** One card per produced variation. Unproduced letters stay as the base deck. */
+/**
+ * One card per produced variation, arranged in A–Z rounds for variety:
+ * Round 1: A1, B1, C1, ... Z1
+ * Round 2: A2, B2, C2, ... Z2
+ * ...
+ * Round 5: A5, B5, C5, ... Z5
+ * Unproduced letters/blends stay at the end, then playback loops back to A1.
+ */
 export function buildPhonicsDeck(base: PhonicsBlend[]): PhonicsBlend[] {
   const producedLetters = new Set(
     Object.keys(PRODUCED_VIDEO).map((id) => id.charAt(0).toUpperCase()),
   );
 
+  const maxVariations = LETTER_KEYS.reduce((max, letter) => {
+    if (!producedLetters.has(letter)) return max;
+    const count = getLetterPhonics(letter)?.variations.length ?? 0;
+    return Math.max(max, count);
+  }, 0);
+
   const produced: PhonicsBlend[] = [];
   let sort = 1;
-  for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-    if (!producedLetters.has(letter)) continue;
-    const data = getLetterPhonics(letter);
-    if (!data) continue;
-    data.variations.forEach((variation, index) => {
-      if (!PRODUCED_VIDEO[variation.id]) return;
+  for (let roundIndex = 0; roundIndex < maxVariations; roundIndex += 1) {
+    for (const letter of LETTER_KEYS) {
+      if (!producedLetters.has(letter)) continue;
+      const data = getLetterPhonics(letter);
+      const variation = data?.variations[roundIndex];
+      if (!variation || !PRODUCED_VIDEO[variation.id]) continue;
       produced.push({
         id: variation.id,
         blend: `${letter}${letter.toLowerCase()}`,
@@ -443,12 +456,12 @@ export function buildPhonicsDeck(base: PhonicsBlend[]): PhonicsBlend[] {
         sort_order: sort,
         is_active: true,
         created_at: "",
-        variant_id: variantCode(letter, index),
+        variant_id: variantCode(letter, roundIndex),
         video_url: PRODUCED_VIDEO[variation.id],
         audio_url: PRODUCED_AUDIO[variation.id] ?? null,
       });
       sort += 1;
-    });
+    }
   }
 
   const rest = base

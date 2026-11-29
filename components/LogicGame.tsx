@@ -143,8 +143,8 @@ export default function LogicGame() {
 
   const awardSolve = useCallback(async () => {
     setSessionStars((n) => n + STARS_PER_LOGIC_SOLVE);
-    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
-      awardStickerForActivity("games", activeChild?.id),
+    void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+      recordGameWinForSticker(activeChild?.id),
     );
     if (
       handleGuestAward({

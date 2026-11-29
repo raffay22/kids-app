@@ -103,6 +103,9 @@ export default function PicturePuzzleGame() {
 
   const awardSolve = useCallback(async () => {
     setSessionStars((n) => n + STARS_PER_PICTURE_PUZZLE);
+    void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+      recordGameWinForSticker(activeChild?.id),
+    );
     if (!round) return;
     if (
       handleGuestAward({

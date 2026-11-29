@@ -199,8 +199,8 @@ export default function QuizEngine({ category }: QuizEngineProps) {
   }, [category, activeLevel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const awardStars = async () => {
-    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
-      awardStickerForActivity("flashcards", activeChild?.id),
+    void import("@/utils/stickers").then(({ recordFlashcardPlayedForSticker }) =>
+      recordFlashcardPlayedForSticker(activeChild?.id),
     );
     if (
       handleGuestAward({

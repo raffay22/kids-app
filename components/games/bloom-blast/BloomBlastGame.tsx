@@ -143,6 +143,9 @@ export default function BloomBlastGame() {
           playBloomWin();
           burstConfetti();
           starShower();
+          void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+            recordGameWinForSticker(activeChild?.id),
+          );
           if (
             !handleGuestAward({
               userId: user?.id,

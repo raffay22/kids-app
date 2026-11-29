@@ -120,8 +120,9 @@ export default function PracticeHub() {
     playDing();
     burstConfetti();
     starShower();
-    void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
-      awardStickerForActivity("practice"),
+    void import("@/utils/stickers").then(
+      ({ recordPracticeSheetCompletedForSticker }) =>
+        recordPracticeSheetCompletedForSticker(),
     );
     // STRICT RULE: Zero automatic TTS — only gentle celebratory sound + visual stars!
   };

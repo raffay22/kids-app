@@ -137,6 +137,10 @@ export default function PictureReader({
     stopKidsSpeech();
     setIsSpeaking(false);
     onMarkCompleted(topic.id);
+    void import("@/utils/stickers").then(
+      ({ recordReadingCardCompletedForSticker }) =>
+        recordReadingCardCompletedForSticker(activeChild?.id),
+    );
 
     if (currentIndex < topics.length - 1) {
       onChangeIndex(currentIndex + 1);
@@ -145,9 +149,6 @@ export default function PictureReader({
       playDing();
       burstConfetti();
       starShower();
-      void import("@/utils/stickers").then(({ awardStickerForActivity }) =>
-        awardStickerForActivity("reading", activeChild?.id),
-      );
       if (level === 1) {
         void import("@/utils/certificateMilestones").then(
           ({ unlockCertificateMilestone }) =>

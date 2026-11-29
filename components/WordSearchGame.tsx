@@ -55,6 +55,9 @@ export default function WordSearchGame() {
 
   const awardPuzzle = useCallback(async () => {
     setSessionStars((n) => n + STARS_PER_WORD_SEARCH_PUZZLE);
+    void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
+      recordGameWinForSticker(activeChild?.id),
+    );
     if (
       handleGuestAward({
         userId: user?.id,

@@ -131,10 +131,6 @@ export default function MyHomeScene() {
     playroom: [],
     bedroom: [],
   });
-  const [trayCategory, setTrayCategory] = useState<
-    "all" | "furniture" | "mart"
-  >("all");
-  const [showAllMartRooms, setShowAllMartRooms] = useState(false);
   const [placingGrovy, setPlacingGrovy] = useState(false);
   const [grovyTarget, setGrovyTarget] = useState<
     [number, number, number] | null
@@ -347,20 +343,10 @@ export default function MyHomeScene() {
     [allPlacedIdsSet, ownedIdsList],
   );
 
-  const boughtMartTray = useMemo(() => {
-    if (showAllMartRooms) return allBoughtMartUnplaced;
-    const roomMatched = allBoughtMartUnplaced.filter((i) =>
-      i.rooms.includes(roomId),
-    );
-    return roomMatched.length > 0 ? roomMatched : allBoughtMartUnplaced;
-  }, [allBoughtMartUnplaced, roomId, showAllMartRooms]);
-
   const trayItems = useMemo(() => {
-    if (trayCategory === "furniture") return freeFurnitureTray;
-    if (trayCategory === "mart") return boughtMartTray;
-    // Default "all": show ALL 3D Room & Kitchen Furniture FIRST + Bought Mart items right beside them!
-    return [...freeFurnitureTray, ...boughtMartTray];
-  }, [boughtMartTray, freeFurnitureTray, trayCategory]);
+    // Always show ALL 3D room furniture + ALL bought Mart shopping items together by default.
+    return [...freeFurnitureTray, ...allBoughtMartUnplaced];
+  }, [allBoughtMartUnplaced, freeFurnitureTray]);
 
   const selectedTrayItem = useMemo(
     () => (selectedTrayItemId ? getRoomItemById(selectedTrayItemId) : null),
@@ -912,18 +898,10 @@ export default function MyHomeScene() {
         </div>
       )}
 
-      {/* Daily Cap / Save-up Goal Notice */}
-      {(earnedToday >= DAILY_PLAY_COIN_CAP ||
-        (goalItem && !ownedSet.has(goalItem.id))) && (
+      {/* Save-up Goal Notice */}
+      {goalItem && !ownedSet.has(goalItem.id) && (
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {earnedToday >= DAILY_PLAY_COIN_CAP && (
-            <div className="flex items-center gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-2 text-xs font-extrabold text-amber-900">
-              <Sparkles className="h-4 w-4 text-amber-600" aria-hidden />
-              <span>{DAILY_CAP_MESSAGE}</span>
-            </div>
-          )}
-          {goalItem && !ownedSet.has(goalItem.id) && (
-            <div className="rounded-2xl border-2 border-rose-200 bg-rose-50/90 px-4 py-2">
+          <div className="rounded-2xl border-2 border-rose-200 bg-rose-50/90 px-4 py-2">
               <div className="flex items-center justify-between text-xs font-extrabold text-rose-900">
                 <span className="inline-flex items-center gap-1">
                   <Heart
@@ -949,7 +927,6 @@ export default function MyHomeScene() {
                 />
               </div>
             </div>
-          )}
         </div>
       )}
 
@@ -1015,32 +992,7 @@ export default function MyHomeScene() {
               </button>
             );
           })}
-
-          {/* Place Grovy Anywhere (Jumps onto Sofa, Bed, or Floor!) */}
-          <button
-            type="button"
-            onClick={() => {
-              setPlacingGrovy((v) => !v);
-              setSelectedTrayItemId(null);
-              setSelectedPlacedId(null);
-            }}
-            className={`pointer-events-auto inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-black shadow transition ${
-              placingGrovy
-                ? "bg-amber-500 text-white ring-2 ring-white"
-                : "bg-amber-100/95 text-amber-950 hover:bg-amber-200"
-            }`}
-          >
-            🦁 {placingGrovy ? "Tap Sofa, Bed or Floor!" : "Move Grovy"}
-          </button>
         </div>
-
-        {placingGrovy && (
-          <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex justify-center">
-            <div className="rounded-2xl border-2 border-amber-300 bg-amber-600/95 px-4 py-2 text-center text-xs font-black text-white shadow-xl">
-              🦁 Tap any Sofa, Bed, Armchair, or Floor spot and watch Grovy jump &amp; walk right there!
-            </div>
-          </div>
-        )}
 
         {/* Placement Helper Pill when holding a tray item */}
         {selectedTrayItem && (
@@ -1084,59 +1036,11 @@ export default function MyHomeScene() {
         )}
       </div>
 
-      {/* ==================== BOTTOM DECOR TRAY: 3D ROOM FURNITURE + BOUGHT MART BAG ==================== */}
+      {/* ==================== BOTTOM DECOR TRAY: ALL 3D FURNITURE + BOUGHT MART ITEMS ==================== */}
       <div className="rounded-3xl border-4 border-white/95 bg-white/95 p-3.5 shadow-xl sm:p-4">
         <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setTrayCategory("all")}
-              className={`rounded-2xl px-3.5 py-2 text-xs font-black transition ${
-                trayCategory === "all"
-                  ? "bg-emerald-600 text-white shadow"
-                  : "bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
-              }`}
-            >
-              ✨ All Decor ({freeFurnitureTray.length + boughtMartTray.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTrayCategory("furniture")}
-              className={`rounded-2xl px-3.5 py-2 text-xs font-black transition ${
-                trayCategory === "furniture"
-                  ? "bg-orange-500 text-white shadow"
-                  : "bg-orange-50 text-orange-900 hover:bg-orange-100"
-              }`}
-            >
-              🛋️ {ROOM_TABS.find((r) => r.id === roomId)?.label} 3D Furniture (
-              {freeFurnitureTray.length} ·{" "}
-              {Math.min(furnitureUsedToday, DAILY_FREE_FURNITURE_LIMIT)}/
-              {DAILY_FREE_FURNITURE_LIMIT} Today)
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTrayCategory("mart")}
-              className={`rounded-2xl px-3.5 py-2 text-xs font-black transition ${
-                trayCategory === "mart"
-                  ? "bg-indigo-600 text-white shadow"
-                  : "bg-indigo-50 text-indigo-900 hover:bg-indigo-100"
-              }`}
-            >
-              🛍️ Bought in Mart ({allBoughtMartUnplaced.length})
-            </button>
-
-            {(trayCategory === "mart" || trayCategory === "all") &&
-              allBoughtMartUnplaced.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllMartRooms((v) => !v)}
-                  className="rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
-                >
-                  {showAllMartRooms ? "Room Mart Items" : "Show All Bought"}
-                </button>
-              )}
+          <div className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-600 px-3.5 py-2 text-xs font-black text-white shadow">
+            ✨ All Decor ({trayItems.length})
           </div>
 
           {selectedTrayItem && (
@@ -1153,19 +1057,8 @@ export default function MyHomeScene() {
         {trayItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 py-3 text-center">
             <p className="text-sm font-semibold text-slate-500">
-              {trayCategory === "mart"
-                ? "Your Mart Bag is empty! Visit the 3D Coin Mart to buy toys, tea sets & decor to place on your furniture!"
-                : "All furniture for this room is placed! Tap any furniture in the room to move, rotate, or return it here."}
+              All furniture for this room is placed! Tap any furniture in the room to move, rotate, or return it here.
             </p>
-            {trayCategory === "mart" && (
-              <Link
-                href="/games/coin-shop?mission=today"
-                className="inline-flex items-center gap-1.5 rounded-2xl bg-amber-400 px-4 py-2 text-xs font-black text-amber-950 shadow"
-              >
-                <ShoppingBag className="h-4 w-4" aria-hidden />
-                Go Buy Items in 3D Coin Mart →
-              </Link>
-            )}
           </div>
         ) : (
           <div className="flex gap-2.5 overflow-x-auto pb-2 pt-1">

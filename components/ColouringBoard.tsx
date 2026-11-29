@@ -32,8 +32,23 @@ import { createClient } from "@/utils/supabase/client";
 import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
 
-const LINE_LUMA = 110; // pixels darker than this are ink walls
+const ORIGINAL_INK_LUMA = 180; // original sheet pixels darker than this are line-art walls
+const GAP_CLOSE_RADIUS = 2; // morphological closing radius (seals 1–4px open gaps in outlines)
+const COLOR_MATCH_TOLERANCE = 36;
 const COLORING_DAILY_KEY = "growva_coloring_daily_v1";
+
+type SheetMasks = {
+  width: number;
+  height: number;
+  /** Original line-art ink pixels (immutable per sheet — never confused with dark paint). */
+  inkMask: Uint8Array;
+  /** Gap-sealed boundary mask used for flood-fill walls so leaky outlines never bleed. */
+  barrierMask: Uint8Array;
+  /** Exterior background pixels reachable from the canvas border (excluded from 100% progress). */
+  bgMask: Uint8Array;
+  /** Count of interior fillable picture pixels (non-ink, non-background). */
+  interiorFillableCount: number;
+};
 
 type DailyColoringState = {
   date: string;
@@ -114,80 +129,397 @@ function luma(r: number, g: number, b: number) {
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
+/** Separable 2D morphological dilate (val=1) or erode (val=0) on a binary mask. */
+function morphPass(
+  src: Uint8Array,
+  w: number,
+  h: number,
+  radius: number,
+  targetVal: 0 | 1,
+): Uint8Array {
+  const tmp = new Uint8Array(w * h);
+  const dst = new Uint8Array(w * h);
+  const fillVal = targetVal === 1 ? 0 : 1;
+
+  // Horizontal pass
+  for (let y = 0; y < h; y += 1) {
+    const row = y * w;
+    for (let x = 0; x < w; x += 1) {
+      let found = false;
+      const xStart = Math.max(0, x - radius);
+      const xEnd = Math.min(w - 1, x + radius);
+      for (let kx = xStart; kx <= xEnd; kx += 1) {
+        if (src[row + kx] === targetVal) {
+          found = true;
+          break;
+        }
+      }
+      tmp[row + x] = found ? targetVal : fillVal;
+    }
+  }
+
+  // Vertical pass
+  for (let y = 0; y < h; y += 1) {
+    const yStart = Math.max(0, y - radius);
+    const yEnd = Math.min(h - 1, y + radius);
+    for (let x = 0; x < w; x += 1) {
+      let found = false;
+      for (let ky = yStart; ky <= yEnd; ky += 1) {
+        if (tmp[ky * w + x] === targetVal) {
+          found = true;
+          break;
+        }
+      }
+      dst[y * w + x] = found ? targetVal : fillVal;
+    }
+  }
+
+  return dst;
+}
+
+/**
+ * Builds immutable per-sheet masks from the clean line-art canvas:
+ * 1. inkMask: original dark/anti-aliased outline pixels.
+ * 2. barrierMask: morphological closing (dilate + erode) to seal 1–4px outline gaps.
+ * 3. bgMask: exterior background flood-filled from all 4 canvas borders.
+ */
+function buildSheetMasks(ctx: CanvasRenderingContext2D): SheetMasks {
+  const w = ctx.canvas.width;
+  const h = ctx.canvas.height;
+  const total = w * h;
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  const inkMask = new Uint8Array(total);
+  for (let idx = 0; idx < total; idx += 1) {
+    const i = idx * 4;
+    if (luma(data[i], data[i + 1], data[i + 2]) < ORIGINAL_INK_LUMA) {
+      inkMask[idx] = 1;
+    }
+  }
+
+  // Morphological closing seals micro-gaps in thin/JPEG-compressed outlines
+  // without shrinking interior regions.
+  const dilated = morphPass(inkMask, w, h, GAP_CLOSE_RADIUS, 1);
+  const closed = morphPass(dilated, w, h, GAP_CLOSE_RADIUS, 0);
+  const barrierMask = new Uint8Array(total);
+  let minInkX = w;
+  let maxInkX = -1;
+  let minInkY = h;
+  let maxInkY = -1;
+  for (let idx = 0; idx < total; idx += 1) {
+    if (inkMask[idx] || closed[idx]) {
+      barrierMask[idx] = 1;
+      if (inkMask[idx]) {
+        const x = idx % w;
+        const y = (idx - x) / w;
+        if (x < minInkX) minInkX = x;
+        if (x > maxInkX) maxInkX = x;
+        if (y < minInkY) minInkY = y;
+        if (y > maxInkY) maxInkY = y;
+      }
+    }
+  }
+
+  // Seal flat-cropped drawing edges (e.g. a ballgown hem cut cleanly across a horizontal
+  // margin leaving 3+ open strokes along the exact same edge) in barrierMask only
+  // (invisible on canvas) so cropped objects never bleed into the white outer margin.
+  if (maxInkX > minInkX && maxInkY > minInkY) {
+    const sealHorizEdge = (edgeY: number, bandStart: number, bandEnd: number) => {
+      const y0 = Math.max(0, bandStart);
+      const y1 = Math.min(h - 1, bandEnd);
+      const cols = new Uint8Array(w);
+      for (let y = y0; y <= y1; y += 1) {
+        const row = y * w;
+        for (let x = minInkX; x <= maxInkX; x += 1) {
+          if (inkMask[row + x]) cols[x] = 1;
+        }
+      }
+      let segCount = 0;
+      let inSeg = false;
+      let firstX = -1;
+      let lastX = -1;
+      for (let x = minInkX; x <= maxInkX; x += 1) {
+        if (cols[x]) {
+          if (!inSeg) {
+            inSeg = true;
+            segCount += 1;
+            if (firstX < 0) firstX = x;
+          }
+          lastX = x;
+        } else {
+          inSeg = false;
+        }
+      }
+      if (segCount >= 3 && lastX - firstX >= 120) {
+        const row = edgeY * w;
+        for (let x = firstX; x <= lastX; x += 1) {
+          barrierMask[row + x] = 1;
+        }
+      }
+    };
+
+    const sealVertEdge = (edgeX: number, bandStart: number, bandEnd: number) => {
+      const x0 = Math.max(0, bandStart);
+      const x1 = Math.min(w - 1, bandEnd);
+      const rows = new Uint8Array(h);
+      for (let y = minInkY; y <= maxInkY; y += 1) {
+        const row = y * w;
+        for (let x = x0; x <= x1; x += 1) {
+          if (inkMask[row + x]) {
+            rows[y] = 1;
+            break;
+          }
+        }
+      }
+      let segCount = 0;
+      let inSeg = false;
+      let firstY = -1;
+      let lastY = -1;
+      for (let y = minInkY; y <= maxInkY; y += 1) {
+        if (rows[y]) {
+          if (!inSeg) {
+            inSeg = true;
+            segCount += 1;
+            if (firstY < 0) firstY = y;
+          }
+          lastY = y;
+        } else {
+          inSeg = false;
+        }
+      }
+      if (segCount >= 3 && lastY - firstY >= 120) {
+        for (let y = firstY; y <= lastY; y += 1) {
+          barrierMask[y * w + edgeX] = 1;
+        }
+      }
+    };
+
+    sealHorizEdge(maxInkY, maxInkY - 4, maxInkY);
+    sealHorizEdge(minInkY, minInkY, minInkY + 4);
+    sealVertEdge(minInkX, minInkX, minInkX + 4);
+    sealVertEdge(maxInkX, maxInkX - 4, maxInkX);
+  }
+
+  // Exterior background: flood-fill inward from all 4 edges through non-barrier pixels
+  const bgMask = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+
+  const enqueueBorder = (x: number, y: number) => {
+    const idx = y * w + x;
+    if (barrierMask[idx] === 0 && bgMask[idx] === 0) {
+      bgMask[idx] = 1;
+      queue[tail++] = idx;
+    }
+  };
+
+  for (let x = 0; x < w; x += 1) {
+    enqueueBorder(x, 0);
+    enqueueBorder(x, h - 1);
+  }
+  for (let y = 1; y < h - 1; y += 1) {
+    enqueueBorder(0, y);
+    enqueueBorder(w - 1, y);
+  }
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % w;
+    const y = (idx - x) / w;
+    if (x + 1 < w) {
+      const n = idx + 1;
+      if (barrierMask[n] === 0 && bgMask[n] === 0) {
+        bgMask[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (x - 1 >= 0) {
+      const n = idx - 1;
+      if (barrierMask[n] === 0 && bgMask[n] === 0) {
+        bgMask[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (y + 1 < h) {
+      const n = idx + w;
+      if (barrierMask[n] === 0 && bgMask[n] === 0) {
+        bgMask[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (y - 1 >= 0) {
+      const n = idx - w;
+      if (barrierMask[n] === 0 && bgMask[n] === 0) {
+        bgMask[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+  }
+
+  let interiorFillableCount = 0;
+  for (let idx = 0; idx < total; idx += 1) {
+    if (barrierMask[idx] === 0 && bgMask[idx] === 0) {
+      interiorFillableCount += 1;
+    }
+  }
+
+  return {
+    width: w,
+    height: h,
+    inkMask,
+    barrierMask,
+    bgMask,
+    interiorFillableCount,
+  };
+}
+
 function floodFill(
   ctx: CanvasRenderingContext2D,
   startX: number,
   startY: number,
   fillHex: string,
+  masks: SheetMasks | null,
 ) {
   const w = ctx.canvas.width;
   const h = ctx.canvas.height;
+  const total = w * h;
   const img = ctx.getImageData(0, 0, w, h);
   const data = img.data;
   const x0 = Math.max(0, Math.min(w - 1, Math.floor(startX)));
   const y0 = Math.max(0, Math.min(h - 1, Math.floor(startY)));
-  const i0 = (y0 * w + x0) * 4;
+  const startIdx = y0 * w + x0;
+  const i0 = startIdx * 4;
   const sr = data[i0];
   const sg = data[i0 + 1];
   const sb = data[i0 + 2];
 
-  // Don't fill on ink lines
-  if (luma(sr, sg, sb) < LINE_LUMA) return 0;
+  const useMasks = Boolean(masks && masks.width === w && masks.height === h);
+
+  // Don't fill on original ink lines (uses immutable inkMask so dark painted colors like
+  // Blue, Navy, or Black never lock a region or block the eraser).
+  if (useMasks) {
+    if (masks!.barrierMask[startIdx] === 1) return 0;
+  } else if (luma(sr, sg, sb) < ORIGINAL_INK_LUMA) {
+    return 0;
+  }
 
   const [fr, fg, fb] = hexToRgba(fillHex);
-  // Already this color
+  // Already this exact color
   if (sr === fr && sg === fg && sb === fb) return 0;
 
-  const match = (i: number) => {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
-    if (luma(r, g, b) < LINE_LUMA) return false;
-    // same region as start (tolerance for anti-alias / off-white)
+  const startIsBg = useMasks ? masks!.bgMask[startIdx] : 0;
+
+  const canFill = (idx: number) => {
+    if (useMasks) {
+      if (masks!.barrierMask[idx] === 1) return false;
+      // Strict isolation between exterior background and interior objects
+      if (masks!.bgMask[idx] !== startIsBg) return false;
+    } else {
+      const i = idx * 4;
+      if (luma(data[i], data[i + 1], data[i + 2]) < ORIGINAL_INK_LUMA) {
+        return false;
+      }
+    }
+    const i = idx * 4;
     return (
-      Math.abs(r - sr) < 40 && Math.abs(g - sg) < 40 && Math.abs(b - sb) < 40
+      Math.abs(data[i] - sr) < COLOR_MATCH_TOLERANCE &&
+      Math.abs(data[i + 1] - sg) < COLOR_MATCH_TOLERANCE &&
+      Math.abs(data[i + 2] - sb) < COLOR_MATCH_TOLERANCE
     );
   };
 
-  const stack: number[] = [x0, y0];
-  const seen = new Uint8Array(w * h);
+  const queue = new Int32Array(total);
+  const seen = new Uint8Array(total);
+  let head = 0;
+  let tail = 0;
+  seen[startIdx] = 1;
+  queue[tail++] = startIdx;
   let painted = 0;
 
-  while (stack.length) {
-    const y = stack.pop()!;
-    const x = stack.pop()!;
-    if (x < 0 || y < 0 || x >= w || y >= h) continue;
-    const idx = y * w + x;
-    if (seen[idx]) continue;
-    seen[idx] = 1;
+  while (head < tail) {
+    const idx = queue[head++];
+    if (!canFill(idx)) continue;
+
     const i = idx * 4;
-    if (!match(i)) continue;
     data[i] = fr;
     data[i + 1] = fg;
     data[i + 2] = fb;
     data[i + 3] = 255;
-    painted++;
-    stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+    painted += 1;
+
+    const x = idx % w;
+    const y = (idx - x) / w;
+    if (x + 1 < w) {
+      const n = idx + 1;
+      if (!seen[n]) {
+        seen[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (x - 1 >= 0) {
+      const n = idx - 1;
+      if (!seen[n]) {
+        seen[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (y + 1 < h) {
+      const n = idx + w;
+      if (!seen[n]) {
+        seen[n] = 1;
+        queue[tail++] = n;
+      }
+    }
+    if (y - 1 >= 0) {
+      const n = idx - w;
+      if (!seen[n]) {
+        seen[n] = 1;
+        queue[tail++] = n;
+      }
+    }
   }
 
   ctx.putImageData(img, 0, 0);
   return painted;
 }
 
-function fillRatioFromCanvas(ctx: CanvasRenderingContext2D) {
+function fillRatioFromCanvas(
+  ctx: CanvasRenderingContext2D,
+  masks: SheetMasks | null,
+) {
   const { width: w, height: h } = ctx.canvas;
+  const total = w * h;
   const data = ctx.getImageData(0, 0, w, h).data;
+  const hasInterior = Boolean(
+    masks &&
+      masks.width === w &&
+      masks.height === h &&
+      masks.interiorFillableCount >= total * 0.03,
+  );
+
   let fillable = 0;
   let filled = 0;
-  for (let i = 0; i < data.length; i += 4) {
+  for (let idx = 0; idx < total; idx += 1) {
+    if (hasInterior) {
+      // Exclude original ink walls AND exterior background so background-only fills
+      // never trigger 100% progress or premature celebration.
+      if (masks!.barrierMask[idx] === 1 || masks!.bgMask[idx] === 1) continue;
+    } else if (masks && masks.width === w && masks.height === h) {
+      if (masks.barrierMask[idx] === 1) continue;
+    } else {
+      const i = idx * 4;
+      if (luma(data[i], data[i + 1], data[i + 2]) < ORIGINAL_INK_LUMA) continue;
+    }
+
+    const i = idx * 4;
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];
     const L = luma(r, g, b);
-    if (L < LINE_LUMA) continue;
-    fillable++;
+    fillable += 1;
     // colored if not near-white
-    if (L < 245 || Math.abs(r - g) > 8 || Math.abs(g - b) > 8) filled++;
+    if (L < 245 || Math.abs(r - g) > 8 || Math.abs(g - b) > 8) filled += 1;
   }
   return fillable ? filled / fillable : 0;
 }
@@ -198,6 +530,7 @@ export default function ColouringBoard() {
   const { activeChild, refreshChildren } = useActiveChild();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const baseRef = useRef<HTMLImageElement | null>(null);
+  const masksRef = useRef<SheetMasks | null>(null);
 
   const todayFreeIds = useMemo(() => getTodayFreeSheetIds(), []);
   const defaultSheet = useMemo(() => {
@@ -259,6 +592,7 @@ export default function ColouringBoard() {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, dx, dy, dw, dh);
+    masksRef.current = buildSheetMasks(ctx);
     setRatio(0);
     setLoading(false);
   }, []);
@@ -328,7 +662,7 @@ export default function ColouringBoard() {
 
   const onCanvasClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
-    if (!canvas || !sheet) return;
+    if (!canvas || !sheet || loading) return;
     if (!isPro && coloredCountToday >= FREE_COLORING_DAILY_LIMIT && !awardedRef.current.has(sheet.id)) {
       setProModal({
         open: true,
@@ -343,8 +677,8 @@ export default function ColouringBoard() {
     const rect = canvas.getBoundingClientRect();
     const x = ((event.clientX - rect.left) / rect.width) * canvas.width;
     const y = ((event.clientY - rect.top) / rect.height) * canvas.height;
-    floodFill(ctx, x, y, selected);
-    const next = fillRatioFromCanvas(ctx);
+    floodFill(ctx, x, y, selected, masksRef.current);
+    const next = fillRatioFromCanvas(ctx, masksRef.current);
     setRatio(next);
     void maybeAward(next, sheet.id);
   };

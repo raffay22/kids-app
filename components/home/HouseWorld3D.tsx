@@ -222,18 +222,19 @@ const HouseArchitecture = memo(function HouseArchitecture({
         <meshStandardMaterial color={isNight ? "#1e3a2f" : "#86efac"} roughness={0.95} />
       </mesh>
 
-      {/* Cozy Front Garden Stone Stepping Path */}
-      {[-0.6, 0.6].map((sx, idx) => (
-        <RoundedBox
-          key={idx}
-          args={[0.9, 0.05, 0.55]}
-          radius={0.08}
-          position={[sx, -0.03, 3.65 + idx * 0.25]}
-          receiveShadow
-        >
-          <meshStandardMaterial color="#cbd5e1" roughness={0.85} />
-        </RoundedBox>
-      ))}
+      {/* Cozy Front Garden Stone Stepping Path (hidden in Bedroom) */}
+      {roomId !== "bedroom" &&
+        [-0.6, 0.6].map((sx, idx) => (
+          <RoundedBox
+            key={idx}
+            args={[0.9, 0.05, 0.55]}
+            radius={0.08}
+            position={[sx, -0.03, 3.65 + idx * 0.25]}
+            receiveShadow
+          >
+            <meshStandardMaterial color="#cbd5e1" roughness={0.85} />
+          </RoundedBox>
+        ))}
 
       {/* Outdoor Garden Bushes flanking the house */}
       {[-5.2, 5.2].map((bx, idx) => (

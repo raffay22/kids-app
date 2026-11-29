@@ -40,23 +40,23 @@ const RoomFurniture3D = memo(function RoomFurniture3D({
     // Wall-mounted Mart items (e.g. Star Guitar, Rainbow Kite, Golden Wall Crest)
     if (item.slot === "wall") {
       return (
-        <group position={[0, 0, 0.14]}>
+        <group position={[0, 0, 0.16]}>
           {/* Wooden Wall Plaque Backing so it mounts naturally onto the wall */}
-          <RoundedBox args={[0.92, 0.92, 0.06]} radius={0.08} position={[0, 0, -0.08]} castShadow>
+          <RoundedBox args={[1.25, 1.25, 0.06]} radius={0.09} position={[0, 0, -0.09]} castShadow>
             <Wood color="#fef3c7" />
           </RoundedBox>
           <PremiumToyModel
             kind={martToy.kind}
             color={martToy.color}
             accent={martToy.accent}
-            scale={0.85}
+            scale={1.35}
           />
         </group>
       );
     }
 
     const scaleBySize =
-      item.size === "large" ? 1.38 : item.size === "medium" ? 1.12 : 0.88;
+      item.size === "large" ? 2.15 : item.size === "medium" ? 1.85 : 1.55;
 
     return (
       <group position={[0, 0.36 * scaleBySize, 0]}>

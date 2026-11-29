@@ -204,7 +204,7 @@ export default function StickerBook() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-6 gap-1.5 sm:gap-3">
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3">
                 {pageStickers.map((sticker) => {
                   const isOwned = ownedSet.has(sticker.id);
                   const isPlaced = placedSet.has(sticker.id);
@@ -220,12 +220,12 @@ export default function StickerBook() {
                       onDragEnd={() => setDraggingId(null)}
                       onClick={() => stickIntoSlot(sticker)}
                       title={isOwned ? `${sticker.name} (Unlocked!)` : sticker.unlockRule}
-                      className={`relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-xl border-2 p-1 transition sm:rounded-2xl sm:p-1.5 ${
+                      className={`relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl border-2 p-2 transition sm:p-1.5 ${
                         isOwned
                           ? isPlaced
                             ? "border-emerald-300 bg-emerald-50/60"
                             : "cursor-grab border-amber-300 bg-amber-50/70 shadow-sm hover:scale-105"
-                          : "cursor-pointer border-slate-200 bg-slate-50/90 hover:border-amber-300"
+                          : "cursor-pointer border-slate-200 bg-white/95 hover:border-amber-300 sm:bg-slate-50/90"
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -235,13 +235,13 @@ export default function StickerBook() {
                         className={`h-full w-full object-contain ${
                           isOwned
                             ? "drop-shadow-sm"
-                            : "opacity-85"
+                            : "opacity-100 sm:opacity-85"
                         }`}
                       />
                       {!isOwned && (
                         <span
                           aria-label="Locked"
-                          className="absolute bottom-0.5 right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-slate-800/85 text-white shadow sm:h-5 sm:w-5"
+                          className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-slate-800/70 text-white shadow sm:bottom-0.5 sm:right-0.5 sm:top-auto sm:h-5 sm:w-5 sm:bg-slate-800/85"
                         >
                           <Lock className="h-2.5 w-2.5 sm:h-3 sm:w-3" aria-hidden />
                         </span>
@@ -380,19 +380,21 @@ export default function StickerBook() {
             </AnimatePresence>
 
             {/* Book Page Turn Controls */}
-            <div className="mt-5 flex items-center justify-between gap-2 border-t-2 border-dashed border-amber-200 pt-4">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-amber-200 pt-4 sm:flex-nowrap">
               <button
                 type="button"
                 disabled={page === 0}
                 onClick={() => goToPage(page - 1)}
                 aria-label="Previous book page"
-                className="inline-flex min-h-[2.9rem] items-center gap-1.5 rounded-2xl border-2 border-amber-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-800 shadow-sm transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-sm"
+                className="order-1 inline-flex min-h-[2.9rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-amber-200 bg-white px-3.5 py-2 text-xs font-extrabold text-slate-800 shadow-sm transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-sm"
               >
                 <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
-                <span>Prev Page</span>
+                <span>
+                  Prev<span className="hidden sm:inline"> Page</span>
+                </span>
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="order-3 flex w-full items-center justify-center gap-1.5 pt-1 sm:order-2 sm:w-auto sm:pt-0">
                 {STICKER_BOOK_PAGES.map((meta, idx) => (
                   <button
                     key={meta.page}
@@ -413,9 +415,11 @@ export default function StickerBook() {
                 disabled={page === TOTAL_PAGES - 1}
                 onClick={() => goToPage(page + 1)}
                 aria-label="Next book page"
-                className={`inline-flex min-h-[2.9rem] items-center gap-1.5 rounded-2xl bg-gradient-to-r px-3.5 py-2 text-xs font-extrabold text-white shadow-md transition disabled:cursor-not-allowed disabled:opacity-40 sm:px-5 sm:text-sm ${pageMeta.ribbonClass}`}
+                className={`order-2 inline-flex min-h-[2.9rem] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl bg-gradient-to-r px-3.5 py-2 text-xs font-extrabold text-white shadow-md transition disabled:cursor-not-allowed disabled:opacity-40 sm:order-3 sm:px-5 sm:text-sm ${pageMeta.ribbonClass}`}
               >
-                <span>Next Page</span>
+                <span>
+                  Next<span className="hidden sm:inline"> Page</span>
+                </span>
                 <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
               </button>
             </div>

@@ -135,7 +135,31 @@ export default function Header() {
                   : "border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700 hover:bg-fuchsia-100"
               }`}
             >
-              <Sticker className="h-4 w-4" aria-hidden />
+              {/* Mobile: bright die-cut star sticker icon (clear at small size); Desktop: unchanged */}
+              <svg
+                viewBox="0 0 24 24"
+                className="h-5 w-5 sm:hidden"
+                aria-hidden="true"
+                fill="none"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  fill={isStickers ? "#FFFFFF" : "#FDF2F8"}
+                  stroke={isStickers ? "#FDE68A" : "#EC4899"}
+                  strokeWidth="1.8"
+                />
+                <path
+                  d="M12 5.4l1.95 3.95 4.36.64-3.15 3.07.74 4.34L12 15.35 8.1 17.4l.74-4.34-3.15-3.07 4.36-.64L12 5.4z"
+                  fill="#FBBF24"
+                  stroke="#D97706"
+                  strokeWidth="1.1"
+                  strokeLinejoin="round"
+                />
+                <circle cx="17.5" cy="6.5" r="1.3" fill="#F472B6" />
+              </svg>
+              <Sticker className="hidden h-4 w-4 sm:block" aria-hidden />
               <span className="hidden md:inline">Stickers</span>
             </Link>
           )}

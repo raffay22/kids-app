@@ -170,7 +170,7 @@ const FEATURES: FeatureCard[] = [
   },
   {
     id: "pecs",
-    name: "Emergency PECS",
+    name: "Calm & Sensory Space",
     href: "/asd",
     icon: Grid,
     accentClass: "from-orange-50/80 to-rose-100/60",

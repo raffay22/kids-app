@@ -42,7 +42,12 @@ export default function ShopperRig({
         renderCartItem ? (
           renderCartItem(item, scale)
         ) : (
-          <GroceryModel shape={item.shape} color={item.color} scale={scale} />
+          <GroceryModel
+            shape={item.shape}
+            color={item.color}
+            word={item.word}
+            scale={scale}
+          />
         )
       }
     />

@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
-import { useTTS } from "@/hooks/useTTS";
 import type { CameraAnglePreset } from "@/components/home/HouseWorld3D";
 import { readCoinWallet, writeCoinWallet } from "@/utils/coinShop";
 import { GUEST_PROGRESS_UPDATED_EVENT } from "@/utils/guestProgress";
@@ -73,6 +72,11 @@ import {
   type GrovyMood,
 } from "@/utils/grovy";
 import { pickLine } from "@/utils/grovyLines";
+import {
+  playGrovyVoice,
+  preloadGrovyVoices,
+  stopGrovyVoice,
+} from "@/utils/grovyVoice";
 
 // Code-split both the 3D House World and the Daily Home Shop Modal!
 const HouseWorld3D = dynamic(() => import("@/components/home/HouseWorld3D"), {
@@ -106,7 +110,6 @@ const CAMERA_PRESETS: { id: CameraAnglePreset; label: string }[] = [
 export default function MyHomeScene() {
   const { user, profile, refreshProfile } = useAuth();
   const { activeChild, refreshChildren } = useActiveChild();
-  const { speak } = useTTS();
 
   const childId = activeChild?.id ?? "guest-local";
   const isLoggedIn = Boolean(user && activeChild);
@@ -176,7 +179,7 @@ export default function MyHomeScene() {
       setGrovySpeech(line);
 
       if (!quietGrovy && !options?.silentVoice) {
-        speak(line, 0.94);
+        playGrovyVoice(line);
       }
 
       speechTimerRef.current = window.setTimeout(() => {
@@ -187,7 +190,7 @@ export default function MyHomeScene() {
         setGrovyMood("stand");
       }, 2800);
     },
-    [quietGrovy, speak],
+    [quietGrovy],
   );
 
   useEffect(() => {
@@ -208,6 +211,7 @@ export default function MyHomeScene() {
     let cancelled = false;
 
     // Always start in sunny daytime so Grovy walks, jumps & plays right away!
+    preloadGrovyVoices();
     const quietNow = readQuietGrovy();
     setIsNight(false);
     setQuietGrovy(quietNow);
@@ -249,13 +253,13 @@ export default function MyHomeScene() {
       const line = pickLine(streakCtx);
       setGrovyMood("cheer");
       setGrovySpeech(line);
-      if (!quietNow) speak(line, 0.94);
+      if (!quietNow) playGrovyVoice(line);
     } else {
       const greetCtx = getTimeOfDayGreetingContext();
       const line = pickLine(greetCtx);
       setGrovyMood("wave");
       setGrovySpeech(line);
-      if (!quietNow) speak(line, 0.94);
+      if (!quietNow) playGrovyVoice(line);
     }
     speechTimerRef.current = window.setTimeout(
       () => setGrovySpeech(null),
@@ -276,6 +280,7 @@ export default function MyHomeScene() {
 
     return () => {
       cancelled = true;
+      stopGrovyVoice();
       if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
       if (moodTimerRef.current) window.clearTimeout(moodTimerRef.current);
       window.removeEventListener(
@@ -569,7 +574,9 @@ export default function MyHomeScene() {
 
   const handleTapGrovy = useCallback(() => {
     if (isNight) {
-      setGrovySpeech(pickLine("sleep_tap"));
+      const sleepLine = pickLine("sleep_tap");
+      setGrovySpeech(sleepLine);
+      if (!quietGrovy) playGrovyVoice(sleepLine);
       if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
       speechTimerRef.current = window.setTimeout(
         () => setGrovySpeech(null),
@@ -594,6 +601,14 @@ export default function MyHomeScene() {
     const next = !quietGrovy;
     setQuietGrovy(next);
     writeQuietGrovy(next);
+    if (next) {
+      stopGrovyVoice();
+    } else {
+      const line = pickLine("tap");
+      setGrovyMood("cheer");
+      setGrovySpeech(line);
+      playGrovyVoice(line);
+    }
   };
 
   const handleToggleGoal = useCallback(
@@ -765,16 +780,38 @@ export default function MyHomeScene() {
 
           <button
             type="button"
+            onClick={() => {
+              if (quietGrovy) {
+                setQuietGrovy(false);
+                writeQuietGrovy(false);
+              }
+              const line = pickLine("tap");
+              setGrovyMood("cheer");
+              setGrovySpeech(line);
+              playGrovyVoice(line);
+              if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+              speechTimerRef.current = window.setTimeout(
+                () => setGrovySpeech(null),
+                3200,
+              );
+            }}
+            className="inline-flex items-center gap-1 rounded-2xl bg-amber-400 px-3 py-2 text-xs font-black text-amber-950 shadow hover:bg-amber-300 active:scale-95"
+          >
+            🦁 Hear Grovy
+          </button>
+
+          <button
+            type="button"
             onClick={handleToggleQuietGrovy}
-            title="Toggle Quiet Grovy"
+            title="Mute or Unmute Grovy Voice"
             className="inline-flex items-center gap-1 rounded-2xl bg-slate-100 px-3 py-2 text-xs font-extrabold text-slate-700 hover:bg-slate-200"
           >
             {quietGrovy ? (
-              <VolumeX className="h-4 w-4 text-slate-500" aria-hidden />
+              <VolumeX className="h-4 w-4 text-rose-500" aria-hidden />
             ) : (
-              <Volume2 className="h-4 w-4 text-amber-600" aria-hidden />
+              <Volume2 className="h-4 w-4 text-emerald-600" aria-hidden />
             )}
-            {quietGrovy ? "Quiet Grovy" : "Grovy Voice"}
+            {quietGrovy ? "Voice: Muted" : "Voice: ON"}
           </button>
 
           <span className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-amber-300 bg-amber-100 px-3.5 py-2 text-sm font-black text-amber-950">

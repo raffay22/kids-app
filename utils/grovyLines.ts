@@ -31,13 +31,13 @@ export const GROVY_LINES: Record<GrovyLineContext, readonly string[]> = {
   ],
   tap: [
     "Hee hee, that tickles!",
-    "Hello!",
+    "Hello, best friend!",
     "You're my best friend!",
-    "Roar-hee-hee! Let's play together!",
+    "Rawr! Let's play together!",
   ],
   tap_surprise: [
     "Wheee! Super lion hop! Hee hee!",
-    "Giggle roar! Look how high I can jump!",
+    "Rawr! Look how high I can jump!",
   ],
   placed_item: [
     "Wow, so pretty!",
@@ -51,16 +51,16 @@ export const GROVY_LINES: Record<GrovyLineContext, readonly string[]> = {
     "Ooh, that will look amazing in our house!",
   ],
   streak_3: [
-    "3 days in a row! You're amazing!",
-    "Yay! A 3-day learning streak! High paw!",
+    "Three days in a row! You're amazing!",
+    "Yay! A three day learning streak! High paw!",
   ],
   streak_7: [
     "A whole week! I'm so proud of you!",
-    "7 days in a row! You're a true champion!",
+    "Seven days in a row! You're a true champion!",
   ],
   streak_30: [
-    "30 days! You're a superstar!",
-    "Wow, 30 days of learning! Roar of applause!",
+    "Thirty days! You're a superstar!",
+    "Wow, thirty days of learning! You did it!",
   ],
   wish_set: [
     "Grovy would love a {item} today!",

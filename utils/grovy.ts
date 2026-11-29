@@ -31,7 +31,7 @@ export const GROVY_MOOD_IMAGES: Record<GrovyMood, string> = {
   surprise: "",
 };
 
-const QUIET_GROVY_KEY = "kids_quiet_grovy_v1";
+const QUIET_GROVY_KEY = "kids_quiet_grovy_v2";
 const WISH_DONE_PREFIX = "kids_grovy_wish_done_v1_";
 const STREAK_GREETED_PREFIX = "kids_grovy_streak_greeted_v1_";
 

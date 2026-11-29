@@ -1,4 +1,7 @@
-/** Colouring sheets: screenshot-quality + parent-uploaded pages. */
+/** Colouring sheets: screenshot-quality + parent-uploaded pages served from Supabase `colour-board` CDN. */
+import { colourBoardPublicUrl } from "@/utils/supabaseMedia";
+import { NEW_COLORING_SHEETS } from "@/utils/coloringSheetsNew";
+
 export type ColoringSheet = {
   id: string;
   title: string;
@@ -7,7 +10,7 @@ export type ColoringSheet = {
   src: string;
 };
 
-export const COLORING_SHEETS: ColoringSheet[] = [
+const RAW_COLORING_SHEETS: ColoringSheet[] = [
   {
     id: "01-boba-cup",
     title: "Kawaii Boba Tea",
@@ -359,6 +362,15 @@ export const COLORING_SHEETS: ColoringSheet[] = [
     src: "/coloring/sheets/svg-robot.svg?v=1",
   },
 ];
+
+export const COLORING_SHEETS: ColoringSheet[] = [
+  ...RAW_COLORING_SHEETS,
+  // New PDF sheets are appended AFTER the originals so the free daily pool (first N sheets) never changes.
+  ...NEW_COLORING_SHEETS,
+].map((sheet) => ({
+  ...sheet,
+  src: colourBoardPublicUrl(sheet.src),
+}));
 
 export function getColoringSheet(id: string) {
   return COLORING_SHEETS.find((s) => s.id === id);

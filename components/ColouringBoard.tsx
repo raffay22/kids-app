@@ -213,7 +213,7 @@ export default function ColouringBoard() {
     () => COLORING_SHEETS.find((s) => s.id === sheetId) ?? defaultSheet,
     [sheetId, defaultSheet],
   );
-  const [selected, setSelected] = useState(COLORING_PALETTE[0].hex);
+  const [selected, setSelected] = useState<string>(COLORING_PALETTE[0].hex);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [ratio, setRatio] = useState(0);
@@ -234,6 +234,7 @@ export default function ColouringBoard() {
     setLoading(true);
     setMsg(null);
     const img = new Image();
+    img.crossOrigin = "anonymous";
     img.decoding = "async";
     img.src = next.src;
     await img.decode().catch(() => undefined);
@@ -558,6 +559,7 @@ export default function ColouringBoard() {
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={t.src}
+                            crossOrigin="anonymous"
                             alt=""
                             className="aspect-[3/4] w-full bg-white object-contain"
                           />

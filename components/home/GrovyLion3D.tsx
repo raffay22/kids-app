@@ -296,173 +296,329 @@ const GrovyLion3D = memo(function GrovyLion3D({
           e.stopPropagation();
           onTapGrovy();
         }}
+        onPointerOver={() => {
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={() => {
+          document.body.style.cursor = "auto";
+        }}
       >
-        {/* ==================== SLEEK 4-LEGGED BABY LION CUB BODY ==================== */}
-        {/* Supple Tawny-Gold Feline Torso + Soft Cream Chest & Belly */}
-        <mesh position={[0, 0.34, 0]} scale={[0.88, 0.85, 1.38]} castShadow receiveShadow>
-          <sphereGeometry args={[0.24, 24, 24]} />
-          <meshStandardMaterial color="#eab308" roughness={0.68} />
+        {/* Invisible Toddler-Friendly Touch Hitbox so tapping Grovy while walking always works! */}
+        <mesh position={[0, 0.45, 0.05]}>
+          <cylinderGeometry args={[0.48, 0.48, 0.92, 14]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
-        {/* Warm Fluffy Chest Ruff */}
-        <mesh position={[0, 0.38, 0.22]} scale={[0.92, 0.95, 0.85]} castShadow>
+        {/* ==================== REAL GOLDEN BABY LION CUB BODY (SIMBA-STYLE!) ==================== */}
+        {/* Supple Warm Tawny-Gold Feline Torso (Lithesome cat posture, wider chest, tapered lion waist) */}
+        <mesh position={[0, 0.35, -0.02]} scale={[0.88, 0.84, 1.42]} castShadow receiveShadow>
+          <sphereGeometry args={[0.24, 26, 26]} />
+          <meshStandardMaterial color="#e59524" roughness={0.68} />
+        </mesh>
+        {/* Soft Cream Lion Cub Belly */}
+        <mesh position={[0, 0.25, 0.02]} scale={[0.7, 0.55, 1.18]}>
           <sphereGeometry args={[0.21, 20, 20]} />
-          <meshStandardMaterial color="#fef08a" roughness={0.78} />
+          <meshStandardMaterial color="#fef3c7" roughness={0.82} />
         </mesh>
 
-        {/* 4 Articulated Feline Legs + Cream Paws */}
-        <group ref={flLegRef} position={[-0.13, 0.28, 0.2]}>
-          <RoundedBox args={[0.1, 0.28, 0.1]} radius={0.05} position={[0, -0.12, 0]} castShadow>
-            <meshStandardMaterial color="#eab308" roughness={0.7} />
+        {/* Lush Fluffy Golden-Amber Lion Chest Mane Bib */}
+        <mesh position={[0, 0.4, 0.24]} scale={[1.05, 1.08, 0.92]} castShadow>
+          <sphereGeometry args={[0.21, 22, 22]} />
+          <meshStandardMaterial color="#b45309" roughness={0.86} />
+        </mesh>
+        <mesh position={[0, 0.37, 0.28]} scale={[0.82, 0.88, 0.65]} castShadow>
+          <sphereGeometry args={[0.18, 18, 18]} />
+          <meshStandardMaterial color="#fef08a" roughness={0.82} />
+        </mesh>
+
+        {/* 4 Articulated Feline Lion Legs + Chunky Paws with 3 Sculpted Toe Pads */}
+        <group ref={flLegRef} position={[-0.135, 0.29, 0.2]}>
+          <RoundedBox args={[0.105, 0.28, 0.105]} radius={0.052} position={[0, -0.12, 0]} castShadow>
+            <meshStandardMaterial color="#e59524" roughness={0.7} />
           </RoundedBox>
-          <mesh position={[0, -0.25, 0.03]} scale={[1, 0.65, 1.25]} castShadow>
-            <sphereGeometry args={[0.068, 14, 14]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.75} />
+          <mesh position={[0, -0.25, 0.035]} scale={[1.12, 0.68, 1.32]} castShadow>
+            <sphereGeometry args={[0.072, 16, 16]} />
+            <meshStandardMaterial color="#fde68a" roughness={0.76} />
           </mesh>
+          {[-0.036, 0, 0.036].map((tx, ti) => (
+            <mesh key={ti} position={[tx, -0.26, 0.105]}>
+              <sphereGeometry args={[0.021, 10, 10]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.8} />
+            </mesh>
+          ))}
         </group>
 
-        <group ref={frLegRef} position={[0.13, 0.28, 0.2]}>
-          <RoundedBox args={[0.1, 0.28, 0.1]} radius={0.05} position={[0, -0.12, 0]} castShadow>
-            <meshStandardMaterial color="#eab308" roughness={0.7} />
+        <group ref={frLegRef} position={[0.135, 0.29, 0.2]}>
+          <RoundedBox args={[0.105, 0.28, 0.105]} radius={0.052} position={[0, -0.12, 0]} castShadow>
+            <meshStandardMaterial color="#e59524" roughness={0.7} />
           </RoundedBox>
-          <mesh position={[0, -0.25, 0.03]} scale={[1, 0.65, 1.25]} castShadow>
-            <sphereGeometry args={[0.068, 14, 14]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.75} />
+          <mesh position={[0, -0.25, 0.035]} scale={[1.12, 0.68, 1.32]} castShadow>
+            <sphereGeometry args={[0.072, 16, 16]} />
+            <meshStandardMaterial color="#fde68a" roughness={0.76} />
           </mesh>
+          {[-0.036, 0, 0.036].map((tx, ti) => (
+            <mesh key={ti} position={[tx, -0.26, 0.105]}>
+              <sphereGeometry args={[0.021, 10, 10]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.8} />
+            </mesh>
+          ))}
         </group>
 
-        <group ref={blLegRef} position={[-0.14, 0.28, -0.2]}>
-          <RoundedBox args={[0.11, 0.28, 0.11]} radius={0.05} position={[0, -0.12, 0]} castShadow>
-            <meshStandardMaterial color="#ca8a04" roughness={0.7} />
+        <group ref={blLegRef} position={[-0.145, 0.29, -0.21]}>
+          <mesh position={[0, -0.04, -0.01]} scale={[0.9, 1.15, 1.15]} castShadow>
+            <sphereGeometry args={[0.095, 14, 14]} />
+            <meshStandardMaterial color="#d97706" roughness={0.72} />
+          </mesh>
+          <RoundedBox args={[0.105, 0.27, 0.105]} radius={0.052} position={[0, -0.13, 0]} castShadow>
+            <meshStandardMaterial color="#d97706" roughness={0.7} />
           </RoundedBox>
-          <mesh position={[0, -0.25, 0.03]} scale={[1, 0.65, 1.25]} castShadow>
-            <sphereGeometry args={[0.068, 14, 14]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.75} />
+          <mesh position={[0, -0.25, 0.035]} scale={[1.12, 0.68, 1.32]} castShadow>
+            <sphereGeometry args={[0.072, 16, 16]} />
+            <meshStandardMaterial color="#fde68a" roughness={0.76} />
           </mesh>
+          {[-0.036, 0, 0.036].map((tx, ti) => (
+            <mesh key={ti} position={[tx, -0.26, 0.105]}>
+              <sphereGeometry args={[0.021, 10, 10]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.8} />
+            </mesh>
+          ))}
         </group>
 
-        <group ref={brLegRef} position={[0.14, 0.28, -0.2]}>
-          <RoundedBox args={[0.11, 0.28, 0.11]} radius={0.05} position={[0, -0.12, 0]} castShadow>
-            <meshStandardMaterial color="#ca8a04" roughness={0.7} />
+        <group ref={brLegRef} position={[0.145, 0.29, -0.21]}>
+          <mesh position={[0, -0.04, -0.01]} scale={[0.9, 1.15, 1.15]} castShadow>
+            <sphereGeometry args={[0.095, 14, 14]} />
+            <meshStandardMaterial color="#d97706" roughness={0.72} />
+          </mesh>
+          <RoundedBox args={[0.105, 0.27, 0.105]} radius={0.052} position={[0, -0.13, 0]} castShadow>
+            <meshStandardMaterial color="#d97706" roughness={0.7} />
           </RoundedBox>
-          <mesh position={[0, -0.25, 0.03]} scale={[1, 0.65, 1.25]} castShadow>
-            <sphereGeometry args={[0.068, 14, 14]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.75} />
+          <mesh position={[0, -0.25, 0.035]} scale={[1.12, 0.68, 1.32]} castShadow>
+            <sphereGeometry args={[0.072, 16, 16]} />
+            <meshStandardMaterial color="#fde68a" roughness={0.76} />
+          </mesh>
+          {[-0.036, 0, 0.036].map((tx, ti) => (
+            <mesh key={ti} position={[tx, -0.26, 0.105]}>
+              <sphereGeometry args={[0.021, 10, 10]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.8} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Signature Long S-Curved Feline Lion Tail with Big Dark-Chocolate Teardrop Brush Tuft! */}
+        <group ref={tailRef} position={[0, 0.39, -0.34]}>
+          <mesh position={[0, 0.12, -0.14]} rotation={[-0.78, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.026, 0.034, 0.34, 12]} />
+            <meshStandardMaterial color="#d97706" roughness={0.72} />
+          </mesh>
+          <mesh position={[0, 0.28, -0.28]} rotation={[-0.22, 0, 0]} castShadow>
+            <cylinderGeometry args={[0.022, 0.026, 0.24, 12]} />
+            <meshStandardMaterial color="#d97706" roughness={0.72} />
+          </mesh>
+          {/* Iconic Fluffy Lion Tail Brush Tip */}
+          <mesh position={[0, 0.42, -0.33]} scale={[0.95, 1.35, 0.95]} castShadow>
+            <sphereGeometry args={[0.072, 16, 16]} />
+            <meshStandardMaterial color="#5c2808" roughness={0.88} />
+          </mesh>
+          <mesh position={[0, 0.49, -0.34]} rotation={[-0.15, 0, 0]} castShadow>
+            <coneGeometry args={[0.052, 0.09, 14]} />
+            <meshStandardMaterial color="#451a03" roughness={0.9} />
           </mesh>
         </group>
 
-        {/* Graceful Curved Lion Cub Tail with Warm Chestnut Tip Tuft */}
-        <group ref={tailRef} position={[0, 0.38, -0.32]}>
-          <mesh position={[0, 0.16, -0.14]} rotation={[-0.55, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.028, 0.035, 0.38, 12]} />
-            <meshStandardMaterial color="#ca8a04" roughness={0.72} />
-          </mesh>
-          <mesh position={[0, 0.33, -0.25]} scale={[0.9, 1.2, 0.9]} castShadow>
-            <sphereGeometry args={[0.068, 14, 14]} />
-            <meshStandardMaterial color="#78350f" roughness={0.85} />
-          </mesh>
-        </group>
+        {/* ==================== UNMISTAKABLE ROYAL LION CUB HEAD & FLUFFY MANE ==================== */}
+        <group ref={headRef} position={[0, 0.6, 0.31]}>
+          {/* Sculpted 10-Petal Fluffy Lion Cub Mane Ruff Framing the Entire Face! */}
+          {Array.from({ length: 10 }, (_, idx) => {
+            const angle = (idx / 10) * Math.PI * 2;
+            const mx = Math.cos(angle) * 0.235;
+            const my = Math.sin(angle) * 0.225 + 0.01;
+            const isTopOrBottom = Math.abs(Math.sin(angle)) > 0.7;
+            return (
+              <mesh
+                key={idx}
+                position={[mx, my, -0.055]}
+                scale={[isTopOrBottom ? 1.15 : 0.95, isTopOrBottom ? 0.95 : 1.12, 0.85]}
+                castShadow
+              >
+                <sphereGeometry args={[0.125, 14, 14]} />
+                <meshStandardMaterial
+                  color={idx % 2 === 0 ? "#b45309" : "#92400e"}
+                  roughness={0.88}
+                />
+              </mesh>
+            );
+          })}
 
-        {/* ==================== ADORABLE BABY LION CUB HEAD ==================== */}
-        <group ref={headRef} position={[0, 0.58, 0.3]}>
-          {/* Soft Baby-Cub Cheek Tufts & Crown Fluff (Natural cub look, not a stiff ring!) */}
-          <mesh position={[-0.2, -0.02, -0.02]} scale={[0.8, 0.9, 0.7]} castShadow>
-            <sphereGeometry args={[0.13, 14, 14]} />
-            <meshStandardMaterial color="#fde047" roughness={0.82} />
+          {/* Fluffy Baby Lion Cheek Ruffs (Left & Right Feline Whisker-Cheek Fluff) */}
+          <mesh position={[-0.22, -0.03, 0.05]} scale={[0.92, 0.82, 0.72]} castShadow>
+            <sphereGeometry args={[0.12, 14, 14]} />
+            <meshStandardMaterial color="#f59e0b" roughness={0.82} />
           </mesh>
-          <mesh position={[0.2, -0.02, -0.02]} scale={[0.8, 0.9, 0.7]} castShadow>
-            <sphereGeometry args={[0.13, 14, 14]} />
-            <meshStandardMaterial color="#fde047" roughness={0.82} />
+          <mesh position={[0.22, -0.03, 0.05]} scale={[0.92, 0.82, 0.72]} castShadow>
+            <sphereGeometry args={[0.12, 14, 14]} />
+            <meshStandardMaterial color="#f59e0b" roughness={0.82} />
           </mesh>
-          <mesh position={[0, 0.22, -0.02]} scale={[1.1, 0.65, 0.85]} castShadow>
-            <sphereGeometry args={[0.14, 14, 14]} />
+
+          {/* Signature Lion Cub Forehead Crown Tuft */}
+          <mesh position={[0, 0.24, 0.06]} rotation={[0.25, 0, 0]} scale={[1.15, 0.85, 0.9]} castShadow>
+            <sphereGeometry args={[0.105, 14, 14]} />
             <meshStandardMaterial color="#b45309" roughness={0.85} />
           </mesh>
-
-          {/* Sculpted Golden Cub Head */}
-          <mesh scale={[1.05, 0.98, 1.02]} castShadow>
-            <sphereGeometry args={[0.24, 24, 24]} />
-            <meshStandardMaterial color="#facc15" roughness={0.65} />
+          <mesh position={[0.03, 0.29, 0.08]} rotation={[-0.2, 0, -0.18]} castShadow>
+            <coneGeometry args={[0.065, 0.11, 12]} />
+            <meshStandardMaterial color="#92400e" roughness={0.88} />
           </mesh>
 
-          {/* Big Rounded Baby Lion Cub Ears with Dark Rim Spots & Soft Inner Ears */}
-          <group position={[-0.19, 0.21, -0.02]} rotation={[0, 0, 0.25]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.095, 16, 16]} />
-              <meshStandardMaterial color="#ca8a04" roughness={0.72} />
+          {/* Broad, Short Feline Golden Lion Cub Cranium (Wider than tall = Cat/Lion, never dog!) */}
+          <mesh scale={[1.14, 0.96, 0.96]} castShadow>
+            <sphereGeometry args={[0.235, 26, 26]} />
+            <meshStandardMaterial color="#f59e0b" roughness={0.64} />
+          </mesh>
+
+          {/* Big Wide Round Saucer Lion Cub Ears (Set wide & angled outward like Simba!) */}
+          <group position={[-0.235, 0.2, -0.01]} rotation={[0.08, 0.15, 0.48]}>
+            {/* Thick Golden Outer Lion Ear Disc */}
+            <mesh scale={[1.08, 1.05, 0.48]} castShadow>
+              <sphereGeometry args={[0.115, 18, 18]} />
+              <meshStandardMaterial color="#d97706" roughness={0.72} />
             </mesh>
-            <mesh position={[0, 0.03, -0.04]} scale={[0.7, 0.7, 0.5]}>
-              <sphereGeometry args={[0.08, 12, 12]} />
-              <meshStandardMaterial color="#78350f" roughness={0.85} />
+            {/* Dark Chocolate Lion Dorsal Ear Rim */}
+            <mesh position={[0, 0.03, -0.025]} scale={[0.92, 0.85, 0.42]}>
+              <sphereGeometry args={[0.1, 14, 14]} />
+              <meshStandardMaterial color="#5c2808" roughness={0.86} />
             </mesh>
-            <mesh position={[0, -0.01, 0.065]} scale={[0.65, 0.65, 0.4]}>
-              <sphereGeometry args={[0.08, 12, 12]} />
-              <meshStandardMaterial color="#fecdd3" roughness={0.8} />
+            {/* Soft Warm Cream Inner Lion Ear Fluff */}
+            <mesh position={[0, -0.01, 0.038]} scale={[0.72, 0.72, 0.35]}>
+              <sphereGeometry args={[0.095, 14, 14]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.82} />
             </mesh>
           </group>
 
-          <group position={[0.19, 0.21, -0.02]} rotation={[0, 0, -0.25]}>
-            <mesh castShadow>
-              <sphereGeometry args={[0.095, 16, 16]} />
-              <meshStandardMaterial color="#ca8a04" roughness={0.72} />
+          <group position={[0.235, 0.2, -0.01]} rotation={[0.08, -0.15, -0.48]}>
+            <mesh scale={[1.08, 1.05, 0.48]} castShadow>
+              <sphereGeometry args={[0.115, 18, 18]} />
+              <meshStandardMaterial color="#d97706" roughness={0.72} />
             </mesh>
-            <mesh position={[0, 0.03, -0.04]} scale={[0.7, 0.7, 0.5]}>
-              <sphereGeometry args={[0.08, 12, 12]} />
-              <meshStandardMaterial color="#78350f" roughness={0.85} />
+            <mesh position={[0, 0.03, -0.025]} scale={[0.92, 0.85, 0.42]}>
+              <sphereGeometry args={[0.1, 14, 14]} />
+              <meshStandardMaterial color="#5c2808" roughness={0.86} />
             </mesh>
-            <mesh position={[0, -0.01, 0.065]} scale={[0.65, 0.65, 0.4]}>
-              <sphereGeometry args={[0.08, 12, 12]} />
-              <meshStandardMaterial color="#fecdd3" roughness={0.8} />
+            <mesh position={[0, -0.01, 0.038]} scale={[0.72, 0.72, 0.35]}>
+              <sphereGeometry args={[0.095, 14, 14]} />
+              <meshStandardMaterial color="#fef3c7" roughness={0.82} />
             </mesh>
           </group>
 
-          {/* Two Soft Cream Feline Muzzle Pads + Chin + Velvety Pink-Brown Cub Nose */}
-          <mesh position={[-0.055, -0.065, 0.21]} scale={[1, 0.85, 0.8]}>
-            <sphereGeometry args={[0.075, 16, 16]} />
+          {/* Broad Tawny Feline Nose Bridge (Flat & wide like a real lion cub, NOT a pointy dog snout!) */}
+          <RoundedBox
+            args={[0.11, 0.1, 0.08]}
+            radius={0.04}
+            position={[0, 0.015, 0.2]}
+          >
+            <meshStandardMaterial color="#eab308" roughness={0.68} />
+          </RoundedBox>
+
+          {/* Two Plump Round Cream Feline "Peanut" Whisker Pads + Soft White Lion Chin */}
+          <mesh position={[-0.068, -0.058, 0.205]} scale={[1.15, 0.88, 0.68]}>
+            <sphereGeometry args={[0.076, 18, 18]} />
             <meshStandardMaterial color="#fffbeb" roughness={0.78} />
           </mesh>
-          <mesh position={[0.055, -0.065, 0.21]} scale={[1, 0.85, 0.8]}>
-            <sphereGeometry args={[0.075, 16, 16]} />
+          <mesh position={[0.068, -0.058, 0.205]} scale={[1.15, 0.88, 0.68]}>
+            <sphereGeometry args={[0.076, 18, 18]} />
             <meshStandardMaterial color="#fffbeb" roughness={0.78} />
           </mesh>
-          <mesh position={[0, -0.11, 0.19]} scale={[0.9, 0.65, 0.7]}>
-            <sphereGeometry args={[0.065, 14, 14]} />
-            <meshStandardMaterial color="#fffbeb" roughness={0.8} />
-          </mesh>
-          <mesh position={[0, -0.02, 0.27]} scale={[1.2, 0.85, 0.75]}>
-            <sphereGeometry args={[0.038, 14, 14]} />
-            <meshStandardMaterial color="#9f1239" roughness={0.4} />
+          <mesh position={[0, -0.112, 0.185]} scale={[1.05, 0.62, 0.62]}>
+            <sphereGeometry args={[0.068, 14, 14]} />
+            <meshStandardMaterial color="#fffbeb" roughness={0.82} />
           </mesh>
 
-          {/* Soulful Warm Amber-Brown Cub Eyes with Dual Sparkle Catchlights */}
+          {/* Broad Feline Triangular Terracotta-Pink Lion Nose (Flat top, pointed bottom!) */}
+          <mesh
+            position={[0, -0.012, 0.248]}
+            rotation={[Math.PI / 2, Math.PI, 0]}
+            scale={[1.25, 0.55, 0.85]}
+          >
+            <coneGeometry args={[0.046, 0.052, 3]} />
+            <meshStandardMaterial color="#be185d" roughness={0.38} />
+          </mesh>
+          {/* Feline Vertical Philtrum Line under Nose */}
+          <RoundedBox args={[0.012, 0.042, 0.012]} radius={0.005} position={[0, -0.052, 0.248]}>
+            <meshStandardMaterial color="#78350f" />
+          </RoundedBox>
+
+          {/* 6 Delicate White Feline Cat Whiskers (3 Left, 3 Right) */}
+          {([-1, 1] as const).map((s) =>
+            [-0.14, 0, 0.14].map((tilt, wi) => (
+              <mesh
+                key={`${s}-${wi}`}
+                position={[s * 0.155, -0.058 + wi * 0.012 - 0.012, 0.215]}
+                rotation={[0, -s * 0.22, Math.PI / 2 + s * tilt]}
+              >
+                <cylinderGeometry args={[0.0035, 0.002, 0.13, 6]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} />
+              </mesh>
+            )),
+          )}
+
+          {/* Cream Lion Cub Brow Patches + Expressive Amber-Gold Feline Eyes */}
+          <mesh position={[-0.1, 0.095, 0.19]} scale={[1.1, 0.55, 0.35]}>
+            <sphereGeometry args={[0.048, 12, 12]} />
+            <meshStandardMaterial color="#fef3c7" roughness={0.8} />
+          </mesh>
+          <mesh position={[0.1, 0.095, 0.19]} scale={[1.1, 0.55, 0.35]}>
+            <sphereGeometry args={[0.048, 12, 12]} />
+            <meshStandardMaterial color="#fef3c7" roughness={0.8} />
+          </mesh>
+
           {sleeping ? (
             <>
-              <RoundedBox args={[0.08, 0.02, 0.02]} radius={0.01} position={[-0.095, 0.04, 0.22]}>
+              <RoundedBox args={[0.085, 0.02, 0.02]} radius={0.01} position={[-0.1, 0.045, 0.21]}>
                 <meshStandardMaterial color="#451a03" />
               </RoundedBox>
-              <RoundedBox args={[0.08, 0.02, 0.02]} radius={0.01} position={[0.095, 0.04, 0.22]}>
+              <RoundedBox args={[0.085, 0.02, 0.02]} radius={0.01} position={[0.1, 0.045, 0.21]}>
                 <meshStandardMaterial color="#451a03" />
               </RoundedBox>
             </>
           ) : (
             <>
-              {/* Left Eye */}
-              <mesh position={[-0.095, 0.048, 0.2]}>
-                <sphereGeometry args={[0.052, 18, 18]} />
-                <meshStandardMaterial color="#451a03" roughness={0.12} />
-              </mesh>
-              <mesh position={[-0.082, 0.065, 0.246]}>
-                <sphereGeometry args={[0.017, 10, 10]} />
-                <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.7} />
-              </mesh>
-              {/* Right Eye */}
-              <mesh position={[0.095, 0.048, 0.2]}>
-                <sphereGeometry args={[0.052, 18, 18]} />
-                <meshStandardMaterial color="#451a03" roughness={0.12} />
-              </mesh>
-              <mesh position={[0.108, 0.065, 0.246]}>
-                <sphereGeometry args={[0.017, 10, 10]} />
-                <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.7} />
-              </mesh>
+              {/* Left Feline Eye (Sclera + Warm Golden-Amber Iris + Pupil + Sparkle) */}
+              <group position={[-0.1, 0.048, 0.195]}>
+                <mesh scale={[1.05, 1.08, 0.7]}>
+                  <sphereGeometry args={[0.056, 18, 18]} />
+                  <meshStandardMaterial color="#fffbeb" roughness={0.18} />
+                </mesh>
+                <mesh position={[0.006, 0, 0.022]} scale={[0.85, 0.92, 0.55]}>
+                  <sphereGeometry args={[0.046, 16, 16]} />
+                  <meshStandardMaterial color="#b45309" roughness={0.14} />
+                </mesh>
+                <mesh position={[0.008, 0, 0.036]} scale={[0.72, 0.85, 0.45]}>
+                  <sphereGeometry args={[0.034, 14, 14]} />
+                  <meshStandardMaterial color="#1c1917" roughness={0.1} />
+                </mesh>
+                <mesh position={[0.02, 0.018, 0.05]}>
+                  <sphereGeometry args={[0.014, 10, 10]} />
+                  <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.8} />
+                </mesh>
+              </group>
+
+              {/* Right Feline Eye */}
+              <group position={[0.1, 0.048, 0.195]}>
+                <mesh scale={[1.05, 1.08, 0.7]}>
+                  <sphereGeometry args={[0.056, 18, 18]} />
+                  <meshStandardMaterial color="#fffbeb" roughness={0.18} />
+                </mesh>
+                <mesh position={[-0.006, 0, 0.022]} scale={[0.85, 0.92, 0.55]}>
+                  <sphereGeometry args={[0.046, 16, 16]} />
+                  <meshStandardMaterial color="#b45309" roughness={0.14} />
+                </mesh>
+                <mesh position={[-0.008, 0, 0.036]} scale={[0.72, 0.85, 0.45]}>
+                  <sphereGeometry args={[0.034, 14, 14]} />
+                  <meshStandardMaterial color="#1c1917" roughness={0.1} />
+                </mesh>
+                <mesh position={[0.008, 0.018, 0.05]}>
+                  <sphereGeometry args={[0.014, 10, 10]} />
+                  <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={0.8} />
+                </mesh>
+              </group>
             </>
           )}
         </group>

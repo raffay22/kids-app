@@ -14,10 +14,15 @@ export const FLASHCARDS_BUCKET = "flashcards";
 export const VERBS_BUCKET = "verbs";
 export const PRONOUNS_BUCKET = "pronouns";
 export const READING_HUB_BUCKET = "reading-hub";
+export const COLOUR_BOARD_BUCKET = "colour-board";
 
 export const PRONOUNS_CDN_BASE_URL = `${
   SUPABASE_URL || "https://rgacgfnsxkiolebdnqfj.supabase.co"
 }/storage/v1/object/public/${PRONOUNS_BUCKET}`;
+
+export const COLOUR_BOARD_CDN_BASE_URL = `${
+  SUPABASE_URL || "https://rgacgfnsxkiolebdnqfj.supabase.co"
+}/storage/v1/object/public/${COLOUR_BOARD_BUCKET}`;
 
 /** Build a public object URL for a Storage bucket path. */
 export function supabasePublicUrl(bucket: string, objectPath: string): string {
@@ -111,10 +116,26 @@ export function readingHubPublicUrl(path: string): string {
   return supabasePublicUrl(READING_HUB_BUCKET, relative);
 }
 
+/**
+ * Map `/coloring/sheets/unicorn.jpg` (or `unicorn.jpg`) → colour-board bucket CDN URL.
+ */
+export function colourBoardPublicUrl(path: string): string {
+  const relative = path
+    .replace(/^\/?coloring\/sheets\//, "")
+    .replace(/^\/+/, "");
+  return `${COLOUR_BOARD_CDN_BASE_URL}/${relative}`;
+}
+
 /** Rewrite known local media prefixes to Supabase public URLs. */
 export function resolveAppMediaUrl(src: string | null | undefined): string | null {
   if (!src) return null;
   if (/^https?:\/\//i.test(src)) return src;
+  if (
+    src.startsWith("/coloring/sheets/") ||
+    src.startsWith("coloring/sheets/")
+  ) {
+    return colourBoardPublicUrl(src);
+  }
   if (src.startsWith("/phonics/") || src.startsWith("phonics/")) {
     return phonicsPublicUrl(src);
   }

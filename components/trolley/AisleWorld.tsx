@@ -69,26 +69,26 @@ function Floor({ length }: { length: number }) {
 
 function ShelfBank({ x, z }: { x: number; z: number }) {
   const side = x < 0 ? -1 : 1;
-  const plankX = x - side * 0.36;
-  const railX = plankX - side * 0.39;
+  const plankX = x - side * 0.42;
+  const railX = x - side * 0.795;
   return (
     <group>
-      {/* Solid Wooden Backboard */}
-      <mesh position={[x, 1.48, z]} castShadow receiveShadow>
+      {/* Solid Wooden Backboard (non-overlapping with planks = zero Z-fighting shimmer!) */}
+      <mesh position={[x, 1.48, z]} receiveShadow>
         <boxGeometry args={[0.12, 2.92, 5.15]} />
-        <meshStandardMaterial color="#8a4b1f" roughness={0.82} />
+        <meshStandardMaterial color="#8a4b1f" roughness={0.85} />
       </mesh>
-      {/* 3 Well-Spaced Wooden Planks (0.40, 1.32, 2.24) — 0.92m apart so items & labels NEVER overlap! */}
+      {/* 3 Well-Spaced Wooden Planks (0.40, 1.32, 2.24) */}
       {[0.4, 1.32, 2.24].map((y) => (
         <group key={y}>
-          <mesh position={[plankX, y, z]} castShadow receiveShadow>
-            <boxGeometry args={[0.8, 0.07, 4.95]} />
-            <meshStandardMaterial color="#e0a15a" roughness={0.5} />
+          <mesh position={[plankX, y, z]} receiveShadow>
+            <boxGeometry args={[0.72, 0.068, 4.95]} />
+            <meshStandardMaterial color="#e0a15a" roughness={0.55} />
           </mesh>
-          {/* Clean Front Shelf Lip Rail */}
-          <mesh position={[railX, y - 0.01, z]}>
-            <boxGeometry args={[0.04, 0.09, 4.95]} />
-            <meshStandardMaterial color="#fef3c7" roughness={0.4} />
+          {/* Flush Non-Coplanar Front Lip Trim */}
+          <mesh position={[railX, y, z]}>
+            <boxGeometry args={[0.026, 0.068, 4.95]} />
+            <meshStandardMaterial color="#fde68a" roughness={0.5} />
           </mesh>
         </group>
       ))}
@@ -229,7 +229,7 @@ function GroceryPickup({
           document.body.style.cursor = "auto";
         }}
       >
-        <GroceryModel shape={item.shape} color={item.color} />
+        <GroceryModel shape={item.shape} color={item.color} word={item.word} />
       </group>
 
       {/* Big Clear Nameplate mounted on the front plank lip right below its OWN item — clickable directly! */}
@@ -259,7 +259,6 @@ function GroceryPickup({
 
 function Rig({
   trolleyZRef,
-  travelRef,
 }: {
   trolleyZRef: React.MutableRefObject<number>;
   travelRef: React.MutableRefObject<number>;
@@ -268,9 +267,9 @@ function Rig({
   const look = useRef(new THREE.Vector3());
   useFrame(({ camera }, dt) => {
     const z = trolleyZRef.current;
-    const bob = travelRef.current !== 0 ? Math.sin(performance.now() / 160) * 0.03 : 0;
-    desired.current.set(0.38, 1.7 + bob, z + 2.65);
-    camera.position.lerp(desired.current, 1 - Math.exp(-dt * 6));
+    // Smooth steady camera glide (zero vertical bobbing so side shelves never shake!)
+    desired.current.set(0.38, 1.7, z + 2.65);
+    camera.position.lerp(desired.current, 1 - Math.exp(-dt * 8));
     look.current.set(0, 1.24, z - 2.2);
     camera.lookAt(look.current);
   });
@@ -384,6 +383,8 @@ function AisleScene(props: AisleWorldProps) {
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.02}
       />
 
       <Floor length={length} />

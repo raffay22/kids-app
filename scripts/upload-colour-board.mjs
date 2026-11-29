@@ -48,6 +48,7 @@ function contentTypeFor(file) {
   if (ext === ".png") return "image/png";
   if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
   if (ext === ".webp") return "image/webp";
+  if (ext === ".svg") return "image/svg+xml";
   return "application/octet-stream";
 }
 
@@ -59,7 +60,7 @@ if (!existsSync(DIR)) {
 }
 
 const jobs = readdirSync(DIR)
-  .filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
+  .filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f))
   .sort()
   .map((file) => ({
     objectPath: file,

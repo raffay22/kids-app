@@ -1,0 +1,28 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-28T22:08:01.649214+00:00",
+  "voice_id": "cgSgspJ2msm6clMCkdW9",
+  "model_id": "eleven_flash_v2_5",
+  "character_count": 19,
+  "output_format": "mp3_44100_128",
+  "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.75,
+    "speed": 0.92
+  },
+  "receipt_path": "C:\\kids-learning-app\\public\\home\\grovy\\voice\\test-hello-20261128T220801Z-7fce6e17\\generation.json",
+  "files": {
+    "audio": "C:\\kids-learning-app\\public\\home\\grovy\\voice\\test-hello-20261128T220801Z-7fce6e17\\test-hello.mp3",
+    "timing": "C:\\kids-learning-app\\public\\home\\grovy\\voice\\test-hello-20261128T220801Z-7fce6e17\\test-hello.timing.json",
+    "srt": "C:\\kids-learning-app\\public\\home\\grovy\\voice\\test-hello-20261128T220801Z-7fce6e17\\test-hello.srt",
+    "vtt": "C:\\kids-learning-app\\public\\home\\grovy\\voice\\test-hello-20261128T220801Z-7fce6e17\\test-hello.vtt",
+    "script": "C:\\kids-learning-app\\public\\home\\grovy\\voice\\test-hello-20261128T220801Z-7fce6e17\\script.txt"
+  },
+  "retry_policy": "Never retry automatically. An interrupted or timed-out POST may already have consumed credits.",
+  "provider_request_id": "JzF4oW9fYAvWk2khZUx1",
+  "history_item_id": "Rajgfljenb6oWaJNkAOZ",
+  "provider_character_cost": "4",
+  "audio_bytes": 21776,
+  "timed_text_end_seconds": 1.126,
+  "completed_at": "2026-11-28T22:08:04.983275+00:00"
+}

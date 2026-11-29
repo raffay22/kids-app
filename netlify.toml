@@ -57,6 +57,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Static 3D Sticker Book assets caching
+[[headers]]
+  for = "/stickers/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
 # Security & Privacy Headers (safe for YouTube iframes and audio/haptics)
 [[headers]]
   for = "/*"

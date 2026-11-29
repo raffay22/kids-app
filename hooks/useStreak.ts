@@ -59,11 +59,23 @@ export function useStreak() {
         .eq("feature_route", DAILY_STREAK_ROUTE)
         .maybeSingle();
       if (data) {
+        const currentVal = data.current_streak ?? 0;
+        const lastVal = data.last_practice_date ?? null;
         setStreak({
-          currentStreak: data.current_streak ?? 0,
+          currentStreak: currentVal,
           longestStreak: data.longest_streak ?? 0,
-          lastPracticeDate: data.last_practice_date ?? null,
+          lastPracticeDate: lastVal,
         });
+        if (typeof window !== "undefined") {
+          try {
+            window.localStorage.setItem(`streak_current_${activeChild.id}`, String(currentVal));
+            if (lastVal) {
+              window.localStorage.setItem(`streak_last_${activeChild.id}`, lastVal);
+            }
+          } catch {
+            // ignore
+          }
+        }
       } else {
         setStreak(emptyStreak());
       }

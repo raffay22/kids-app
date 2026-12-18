@@ -1,4 +1,4 @@
-import { resolveSentenceMedia } from "@/utils/sentenceMedia";
+import { resolveSentenceMedia, type SentenceVectorKey } from "@/utils/sentenceMedia";
 
 export type GrammarRole =
   | "subject"
@@ -65,6 +65,8 @@ export type SentenceRecord = {
   lottie_url?: string | null;
   imageSrc?: string | null;
   videoSrc?: string | null;
+  vectorKey?: SentenceVectorKey | null;
+  emoji?: string | null;
 };
 
 export const GRAMMAR_ROLE_META: Record<
@@ -267,6 +269,8 @@ export function makeSentence(opts: {
     is_active: true,
     imageSrc: media.imageSrc ?? null,
     videoSrc: media.videoSrc ?? null,
+    vectorKey: media.vectorKey ?? null,
+    emoji: media.emoji ?? null,
   };
 }
 

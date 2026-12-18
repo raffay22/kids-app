@@ -350,11 +350,19 @@ export default function DuolingoSentenceBuilder() {
 
   const media = useMemo(() => {
     if (!current) {
-      return { imageSrc: null as string | null, videoSrc: null as string | null, label: "" };
+      return {
+        imageSrc: null as string | null,
+        videoSrc: null as string | null,
+        vectorKey: null as SentenceRecord["vectorKey"],
+        emoji: null as string | null,
+        label: "",
+      };
     }
     return {
       imageSrc: current.imageSrc ?? null,
       videoSrc: current.videoSrc ?? null,
+      vectorKey: current.vectorKey ?? null,
+      emoji: current.emoji ?? null,
       label: current.target_vocabulary.word,
     };
   }, [current]);
@@ -529,6 +537,8 @@ export default function DuolingoSentenceBuilder() {
                 <SentenceMediaThumb
                   imageSrc={media.imageSrc}
                   videoSrc={media.videoSrc}
+                  vectorKey={media.vectorKey}
+                  emoji={media.emoji}
                   alt={media.label}
                 />
                 <div className="min-w-0 flex-1">
@@ -605,6 +615,8 @@ export default function DuolingoSentenceBuilder() {
                     <SentenceMediaThumb
                       imageSrc={media.imageSrc}
                       videoSrc={media.videoSrc}
+                      vectorKey={media.vectorKey}
+                      emoji={media.emoji}
                       alt={media.label}
                     />
                     <div>

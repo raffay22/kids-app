@@ -16,6 +16,8 @@ export type PronounFlashcard = {
   sentence: string;
   /** Cloud storage CDN WebP image URL from the `pronouns` bucket. */
   imageSrc: string;
+  /** Optional secondary comparison image URL for paired pronoun cards. */
+  secondaryImageSrc?: string;
 };
 
 export const PRONOUN_CARDS: PronounFlashcard[] = [

@@ -12,6 +12,11 @@ import {
   type BedtimeStory,
 } from "@/utils/bedtimeStories";
 import BedtimeYouTubePlayer from "@/components/BedtimeYouTubePlayer";
+import OnePageStoryPlayer from "@/components/stories/OnePageStoryPlayer";
+import {
+  getOnePageEnglishStory,
+  ONE_PAGE_ENGLISH_STORIES,
+} from "@/utils/onePageBedtimeStories";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { stopKidsSpeech } from "@/utils/speech";
@@ -22,7 +27,7 @@ type BedtimeStoryPlayerProps = {
   routeLabel: string;
 };
 
-export default function BedtimeStoryPlayer({ storyId, routeLabel }: BedtimeStoryPlayerProps) {
+export default function BedtimeStoryPlayer({ storyId }: BedtimeStoryPlayerProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { activeChild } = useActiveChild();
@@ -52,6 +57,8 @@ export default function BedtimeStoryPlayer({ storyId, routeLabel }: BedtimeStory
       cancelled = true;
     };
   }, []);
+
+  const onePageStory = getOnePageEnglishStory(storyId);
 
   const storyIndex = useMemo(
     () => allStories.findIndex((s) => s.story_id === storyId),
@@ -107,6 +114,30 @@ export default function BedtimeStoryPlayer({ storyId, routeLabel }: BedtimeStory
       video.removeEventListener("play", stopKidsSpeech);
     };
   }, [story?.video_url, ready]);
+
+  if (onePageStory) {
+    const opIdx = ONE_PAGE_ENGLISH_STORIES.findIndex((s) => s.story_id === storyId);
+    const nextOp =
+      opIdx >= 0 && opIdx + 1 < ONE_PAGE_ENGLISH_STORIES.length
+        ? ONE_PAGE_ENGLISH_STORIES[opIdx + 1]
+        : null;
+    return (
+      <OnePageStoryPlayer
+        story={onePageStory}
+        backHref="/games/stories/bedtime"
+        backLabel="All bedtime stories"
+        nextHref={nextOp ? `/games/stories/bedtime/${nextOp.story_id}` : null}
+        nextLabel={nextOp ? `Next: ${nextOp.title}` : null}
+        onComplete={() => {
+          void recordStoryCompleted(`bedtime:${onePageStory.story_id}`, {
+            userId: user?.id,
+            childId: activeChild?.id,
+            existingTrophies: activeChild?.unlocked_trophies,
+          });
+        }}
+      />
+    );
+  }
 
   if (!story && loadingStories) {
     return (
@@ -180,21 +211,8 @@ export default function BedtimeStoryPlayer({ storyId, routeLabel }: BedtimeStory
   }
 
   return (
-    <div className="space-y-5">
-      <section className="kid-card border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-sky-50 p-5">
-        <p className="flex items-center gap-1.5 text-sm font-bold uppercase text-indigo-600">
-          <Moon className="h-4 w-4" aria-hidden />
-          {routeLabel}
-        </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-800 sm:text-3xl">{story.title}</h1>
-        {story.moral ? (
-          <p className="mt-2 text-base font-medium text-slate-600">
-            Moral: {story.moral}
-          </p>
-        ) : null}
-      </section>
-
-      {/* Stories 1 to 18: Strict Child-Locked YouTube Player with End-Screen Suppression & 0.75x Speed */}
+    <div className="space-y-3 sm:mx-auto sm:max-w-3xl sm:space-y-4">
+      {/* Stories 1 to 18: Strict Child-Locked YouTube Player with End-Screen Suppression & 0.8x Speed */}
       {youtubeVideoId ? (
         <BedtimeYouTubePlayer
           videoId={youtubeVideoId}
@@ -210,7 +228,7 @@ export default function BedtimeStoryPlayer({ storyId, routeLabel }: BedtimeStory
         />
       ) : (
         /* Fallback video player */
-        <div className="kid-card overflow-hidden border-indigo-200 bg-slate-900 p-0 shadow-xl">
+        <div className="kid-card -mx-4 overflow-hidden rounded-none border-y-2 border-indigo-200 bg-slate-900 p-0 shadow-xl sm:mx-0 sm:rounded-3xl sm:border-4">
           <video
             ref={videoRef}
             src={story.video_url ?? undefined}
@@ -238,22 +256,22 @@ export default function BedtimeStoryPlayer({ storyId, routeLabel }: BedtimeStory
 
       <nav
         aria-label="Bedtime story navigation"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        className="grid grid-cols-2 gap-2 sm:gap-3"
       >
         <MotionPressable
           onClick={() => router.push("/games/stories/bedtime")}
           ariaLabel="Back to bedtime stories"
-          className="flex items-center justify-center gap-2 rounded-2xl border-b-4 border-slate-200 bg-white px-4 py-3 text-base font-bold text-slate-700 shadow-lg"
+          className="flex items-center justify-center gap-1.5 rounded-xl border-b-2 border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-md sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-4 sm:py-3 sm:text-base sm:shadow-lg"
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden />
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
           All bedtime stories
         </MotionPressable>
         <MotionPressable
           onClick={() => router.push("/")}
           ariaLabel="Go to homepage"
-          className="flex items-center justify-center gap-2 rounded-2xl border-b-4 border-indigo-300 bg-indigo-500 px-4 py-3 text-base font-bold text-white shadow-lg"
+          className="flex items-center justify-center gap-1.5 rounded-xl border-b-2 border-indigo-300 bg-indigo-500 px-3 py-2 text-xs font-bold text-white shadow-md sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-4 sm:py-3 sm:text-base sm:shadow-lg"
         >
-          <Home className="h-5 w-5" aria-hidden />
+          <Home className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
           Home
         </MotionPressable>
       </nav>

@@ -42,13 +42,14 @@ export default function StoryScene({
   const visualWord = getSceneVisualWord(scene);
   const lottieSrc = resolveLottieUrl(getSceneLottieUrl(scene));
   const videoRef = useRef<HTMLVideoElement>(null);
+  const wakeVideoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const holdTimerRef = useRef<number | null>(null);
   const holdStartRef = useRef<number | null>(null);
   const completedRef = useRef(false);
 
-  const [videoSrc, setVideoSrc] = useState(scene.video_url ?? null);
   const [waking, setWaking] = useState(false);
+  const [wakeReady, setWakeReady] = useState(false);
   const [actionDone, setActionDone] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [holdProgress, setHoldProgress] = useState(0);
@@ -62,9 +63,11 @@ export default function StoryScene({
   const successVideo = scene.wake_video_url;
   const targetColor = scene.puzzle?.target_color ?? scene.tap_target?.color;
 
+  const baseVideoUrl = scene.video_url ?? null;
+
   useEffect(() => {
-    setVideoSrc(scene.video_url ?? null);
     setWaking(false);
+    setWakeReady(false);
     setActionDone(false);
     setHint(null);
     setHoldProgress(0);
@@ -127,17 +130,17 @@ export default function StoryScene({
     return () => window.clearTimeout(t);
   }, [hasProducedMedia, autoPlayNarration, playNarration, scene.audio_url, scene.scene_number, sceneIndex, story.story_id]);
 
-  // Load/play only when playback has started (user tapped Play) or success reaction is playing.
+  // Load/play base video smoothly without ever unmounting it (prevents black flash on tap!).
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !videoSrc) return;
+    if (!video || !baseVideoUrl) return;
     stopKidsSpeech();
     const onPlay = () => stopKidsSpeech();
     video.addEventListener("play", onPlay);
     applyKidsMediaPlaybackRate(video);
-    if (hasStartedPlaying || waking) {
+    if (hasStartedPlaying && !waking && !actionDone) {
       void video.play().catch(() => undefined);
-    } else {
+    } else if (!hasStartedPlaying) {
       try {
         video.pause();
       } catch {
@@ -145,14 +148,29 @@ export default function StoryScene({
       }
     }
     return () => video.removeEventListener("play", onPlay);
-  }, [videoSrc, hasStartedPlaying, waking]);
+  }, [baseVideoUrl, hasStartedPlaying, waking, actionDone]);
 
-  // Keep loop off while the success reaction is playing so onEnded can fire.
+  // Play preloaded reaction video on top of the base frame when triggered — zero black screen!
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.loop = !(waking || actionDone);
-  }, [waking, actionDone, videoSrc]);
+    const wakeVideo = wakeVideoRef.current;
+    if (!wakeVideo || !successVideo || !waking) return;
+    stopKidsSpeech();
+    try {
+      wakeVideo.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    applyKidsMediaPlaybackRate(wakeVideo);
+    if (wakeVideo.readyState >= 2) {
+      setWakeReady(true);
+    }
+    void wakeVideo.play().catch(() => {
+      // If autoplay/playback fails, complete gracefully without freezing
+      setWaking(false);
+      setActionDone(true);
+      onSceneComplete?.();
+    });
+  }, [waking, successVideo, onSceneComplete]);
 
   const finishAction = useCallback(
     (_praise: string) => {
@@ -167,7 +185,6 @@ export default function StoryScene({
 
       if (successVideo) {
         setWaking(true);
-        setVideoSrc(successVideo);
       } else {
         setActionDone(true);
         onSceneComplete?.();
@@ -445,9 +462,9 @@ export default function StoryScene({
         />
       )}
 
-      {videoSrc ? (
+      {baseVideoUrl ? (
         <div
-          className={`relative -mx-2.5 w-[calc(100%+1.25rem)] overflow-hidden rounded-2xl bg-sky-900 shadow-lg sm:mx-auto sm:w-full sm:rounded-3xl ${
+          className={`relative -mx-2.5 w-[calc(100%+1.25rem)] overflow-hidden rounded-2xl bg-sky-100 shadow-lg sm:mx-auto sm:w-full sm:rounded-3xl ${
             isHoldBreath && !actionDone ? "touch-none select-none cursor-pointer" : ""
           }`}
           style={
@@ -460,23 +477,45 @@ export default function StoryScene({
           onPointerUp={isHoldBreath && hasStartedPlaying ? clearHold : undefined}
           onPointerCancel={isHoldBreath && hasStartedPlaying ? clearHold : undefined}
         >
+          {/* Base scene video stays mounted underneath so tapping NEVER flashes black */}
           <video
             ref={videoRef}
-            key={videoSrc}
-            src={videoSrc}
+            src={baseVideoUrl}
             className="aspect-video w-full object-cover"
             playsInline
             preload="auto"
             muted
             autoPlay={autoPlayNarration}
-            loop={!waking && !actionDone}
+            loop={!actionDone}
             onLoadedData={(e) => applyKidsMediaPlaybackRate(e.currentTarget)}
             onPlay={(e) => applyKidsMediaPlaybackRate(e.currentTarget)}
-            onEnded={handleSuccessVideoEnded}
-            onError={() => {
-              if (waking) handleSuccessVideoEnded();
-            }}
           />
+
+          {/* Preloaded reaction/wake video cross-fades cleanly over the base frame once decoded */}
+          {successVideo && (
+            <video
+              ref={wakeVideoRef}
+              src={successVideo}
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-150 ${
+                (waking || actionDone) && wakeReady ? "opacity-100" : "opacity-0"
+              }`}
+              playsInline
+              preload="auto"
+              muted
+              onCanPlay={(e) => {
+                applyKidsMediaPlaybackRate(e.currentTarget);
+                if (waking || actionDone) setWakeReady(true);
+              }}
+              onPlaying={(e) => {
+                applyKidsMediaPlaybackRate(e.currentTarget);
+                setWakeReady(true);
+              }}
+              onEnded={handleSuccessVideoEnded}
+              onError={() => {
+                if (waking) handleSuccessVideoEnded();
+              }}
+            />
+          )}
 
           {!hasStartedPlaying && (
             <button
@@ -615,7 +654,7 @@ export default function StoryScene({
         {scene.narrative_text}
       </p>
 
-      {!videoSrc && scene.audio_url ? (
+      {!baseVideoUrl && scene.audio_url ? (
         <MotionPressable
           onClick={playNarration}
           ariaLabel="Hear the story"

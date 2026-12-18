@@ -44,12 +44,11 @@ export default function OnboardingWizard({ onComplete, onSkip }: OnboardingWizar
   };
 
   const handleFinish = async () => {
-    if (!nickname.trim() || !avatarId) return;
     setLoading(true);
     try {
       await onComplete({
-        nickname: nickname.trim(),
-        avatarId,
+        nickname: nickname.trim() || "Explorer",
+        avatarId: avatarId || "cat-indigo",
         ageGroup,
         skipped: false,
       });

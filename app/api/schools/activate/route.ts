@@ -40,12 +40,33 @@ export async function POST(request: Request) {
       { onConflict: "id", ignoreDuplicates: true },
     );
 
-    // Check if user is already activated on a school to keep endpoint idempotent
+    // Check if user is already activated on a school to keep endpoint strictly idempotent
     const { data: existingProfile } = await supabase
       .from("profiles")
-      .select("school_id, school_code, school_monthly_price_pkr, subscription_status")
+      .select(
+        "school_id, school_code, school_monthly_price_pkr, subscription_status, subscription_expires_at",
+      )
       .eq("id", user.id)
       .maybeSingle();
+
+    if (existingProfile?.school_id) {
+      const expiresMs = existingProfile.subscription_expires_at
+        ? new Date(existingProfile.subscription_expires_at).getTime()
+        : null;
+      const notExpired = expiresMs === null || Number.isNaN(expiresMs) || expiresMs > Date.now();
+      const alreadyFreePro =
+        notExpired &&
+        (existingProfile.subscription_status === "pro" ||
+          existingProfile.school_monthly_price_pkr === 0);
+      return NextResponse.json({
+        ok: true,
+        alreadyActivated: true,
+        school_id: existingProfile.school_id,
+        school_code: existingProfile.school_code,
+        monthly_price_pkr: existingProfile.school_monthly_price_pkr ?? 0,
+        granted_basic_pro: alreadyFreePro,
+      });
+    }
 
     // Prefer RPC when migration is applied
     const { data: rpcData, error: rpcError } = await supabase.rpc(

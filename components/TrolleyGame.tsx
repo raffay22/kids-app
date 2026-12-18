@@ -1,10 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Home, Trophy } from "lucide-react";
 import AlphabetSelectorModal from "@/components/trolley/AlphabetSelectorModal";
-import SupermarketRide from "@/components/trolley/SupermarketRide";
+
+const SupermarketRide = dynamic(
+  () => import("@/components/trolley/SupermarketRide"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-[70vh] items-center justify-center rounded-3xl bg-slate-900 text-lg font-extrabold text-white">
+        Loading Supermarket Trolley… 🛒
+      </div>
+    ),
+  },
+);
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import {

@@ -73,3 +73,25 @@ next-env.d.ts
 /public/_tmp_sql/
 /scripts/__pycache__/
 /pdfssheetskids.md/
+
+# Heavy PDF Worksheets & Colour Board Sheets
+public/worksheets/
+public/colour-board-new-sheets/
+
+
+# Local AI Kids Videos
+ai-kids-videos/
+
+# Find-the-Differences Video Series
+deffrencesvideosseries/
+
+# Local Islamic Stories YouTube Exports
+Islamic YouTube videos/
+
+# Local One-Page Bedtime Stories YouTube Exports
+one-page-bedtime-stories-youtube/
+
+# Local task / scratch notes
+task-new.md
+story.md
+

@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
-import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 import { Sparkles, X } from "lucide-react";
+
+const DotLottieReact = dynamic(
+  () => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact),
+  { ssr: false },
+);
 import MotionPressable from "@/components/MotionPressable";
 import Particles from "@/components/scenes/Particles";
 import { TrophyScene } from "@/components/scenes/CoreScenes";

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail } from "lucide-react";
+import { CheckCircle2, Lock, Mail } from "lucide-react";
 import AuthCard from "@/components/auth/AuthCard";
 import FloatingInput from "@/components/auth/FloatingInput";
 import { useAuth } from "@/components/AuthProvider";
@@ -23,6 +23,34 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [isVerifiedBanner, setIsVerifiedBanner] = useState(false);
+  const [showPasswordTip, setShowPasswordTip] = useState(false);
+  const [redirectTo, setRedirectTo] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const prefillEmail = params.get("email")?.trim();
+      const verified = params.get("verified") === "true";
+      const fromSignup = params.get("from") === "signup";
+      const rawRedirect = params.get("redirect")?.trim();
+      if (rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")) {
+        setRedirectTo(rawRedirect);
+      }
+      if (prefillEmail) {
+        setEmail(prefillEmail);
+        setShowPasswordTip(true);
+      }
+      if (verified) {
+        setIsVerifiedBanner(true);
+        setShowPasswordTip(true);
+      } else if (fromSignup) {
+        setShowPasswordTip(true);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -79,7 +107,7 @@ export default function LoginPage() {
     }
 
     setLoading(false);
-    router.push("/");
+    router.push(redirectTo || "/");
     router.refresh();
   };
 
@@ -97,6 +125,25 @@ export default function LoginPage() {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {isVerifiedBanner ? (
+          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-emerald-300 bg-emerald-50 px-3.5 py-3 text-sm font-semibold text-emerald-900">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
+            <div>
+              <p className="font-bold">Email verified! Enter your password to start learning!</p>
+              <p dir="rtl" className="mt-0.5 text-xs font-medium text-emerald-800">
+                ای میل کی تصدیق ہو گئی! سیکھنا شروع کرنے کے لیے اپنا پاس ورڈ درج کریں۔
+              </p>
+            </div>
+          </div>
+        ) : showPasswordTip ? (
+          <div className="rounded-2xl border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-center text-sm font-semibold text-indigo-900">
+            <p>Enter your password to start learning!</p>
+            <p dir="rtl" className="mt-0.5 text-xs font-medium text-indigo-700">
+              سیکھنا شروع کرنے کے لیے اپنا پاس ورڈ درج کریں!
+            </p>
+          </div>
+        ) : null}
+
         <FloatingInput
           id="login-email"
           label="Parent Email"

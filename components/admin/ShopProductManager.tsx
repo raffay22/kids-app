@@ -106,7 +106,7 @@ export default function ShopProductManager() {
             <div>
               <p className="font-bold text-sm">⚠️ Supabase Table Missing: <code className="font-mono text-xs bg-amber-200/60 px-1 py-0.5 rounded">shop_products</code></p>
               <p className="text-xs text-amber-800 mt-1">
-                The database table for shop products hasn't been created yet in your Supabase project.
+                The database table for shop products hasn&apos;t been created yet in your Supabase project.
                 Run the script <code className="font-mono bg-amber-200/60 px-1 py-0.5 rounded">supabase/APPLY_ALL_ADMIN_MIGRATIONS.sql</code> in your Supabase SQL Editor to enable full shop management.
               </p>
             </div>

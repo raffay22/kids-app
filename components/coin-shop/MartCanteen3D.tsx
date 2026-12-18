@@ -286,7 +286,7 @@ export default function MartCanteen3D({
   return (
     <Canvas
       shadows
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 3.65, 5.95], fov: 48, near: 0.1, far: 80 }}
       gl={{
         antialias: true,

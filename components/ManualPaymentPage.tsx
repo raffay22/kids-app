@@ -13,6 +13,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { TIER_PRICING } from "@/lib/membership";
 import type { PaymentSettingsPayload } from "@/app/api/payment-settings/route";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -34,6 +35,7 @@ export default function ManualPaymentPage() {
 
   const [parentPhone, setParentPhone] = useState("");
   const [parentName, setParentName] = useState("");
+  const [selectedPlan, setSelectedPlan] = useState<"basic_pro" | "full_member">("basic_pro");
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -87,20 +89,22 @@ export default function ManualPaymentPage() {
     }
     const ext = (picked.name.split(".").pop() ?? "").toLowerCase();
     const validType =
-      ["image/png", "image/jpeg", "image/jpg"].includes(picked.type) ||
-      ["png", "jpg", "jpeg"].includes(ext);
+      ["image/png", "image/jpeg", "image/jpg", "image/webp", "application/pdf"].includes(
+        picked.type.toLowerCase(),
+      ) || ["png", "jpg", "jpeg", "webp", "pdf"].includes(ext);
     if (!validType) {
-      setError("Please select a valid image file (.png, .jpg, or .jpeg).");
+      setError("Please select a valid receipt file (PNG, JPG, JPEG, WebP, or PDF).");
       e.target.value = "";
       return;
     }
     if (picked.size > MAX_IMAGE_BYTES) {
-      setError("Receipt screenshot must be under 5 MB.");
+      setError("Receipt file must be under 5 MB.");
       e.target.value = "";
       return;
     }
     setFile(picked);
-    setPreviewUrl(URL.createObjectURL(picked));
+    const isPdfFile = ext === "pdf" || picked.type === "application/pdf";
+    setPreviewUrl(isPdfFile ? null : URL.createObjectURL(picked));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -120,13 +124,18 @@ export default function ManualPaymentPage() {
       return;
     }
 
+    const selectedAmountLabel =
+      selectedPlan === "full_member"
+        ? `${TIER_PRICING.full_member.label} · Rs. ${TIER_PRICING.full_member.pkr} / Month`
+        : `${TIER_PRICING.basic_pro.label} · ${settings.proPriceDisplay}`;
+
     setSubmitting(true);
     try {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("parentPhone", parentPhone.trim());
       fd.append("parentName", parentName.trim() || user.email || "Parent");
-      fd.append("amount", settings.proPriceDisplay);
+      fd.append("amount", selectedAmountLabel);
 
       const res = await fetch("/api/payment-submissions", {
         method: "POST",
@@ -303,17 +312,27 @@ export default function ManualPaymentPage() {
         >
           <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden />
           <h2 className="mt-3 text-xl font-extrabold text-emerald-900">
-            Payment proof submitted successfully! 🎉
+            Payment Proof Submitted Successfully! 🎉
           </h2>
           <p className="mt-2 text-sm font-semibold text-emerald-800">
-            We are reviewing your receipt and will activate your Pro plan within 24 hours.
+            Our billing team is verifying your transaction. Your Pro subscription will be
+            activated within 24 hours. Thank you for your patience!
+          </p>
+          <p className="mt-2 text-xs font-semibold text-slate-600">
+            Need urgent activation or have questions? Contact us at{" "}
+            <a
+              href="mailto:support@growvabusiness.com"
+              className="font-extrabold text-indigo-700 underline"
+            >
+              support@growvabusiness.com
+            </a>
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <Link
               href="/"
               className="rounded-2xl bg-emerald-600 px-5 py-2.5 text-sm font-extrabold text-white shadow hover:bg-emerald-700"
             >
-              Back to Home
+              Back to Learning
             </Link>
             <button
               type="button"
@@ -344,6 +363,46 @@ export default function ManualPaymentPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div>
+                <p className="text-xs font-bold uppercase text-slate-600">
+                  Select Plan *
+                </p>
+                <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan("basic_pro")}
+                    className={`rounded-2xl border-2 p-3 text-left transition ${
+                      selectedPlan === "basic_pro"
+                        ? "border-indigo-500 bg-indigo-50/70"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <p className="text-sm font-extrabold text-slate-800">
+                      {TIER_PRICING.basic_pro.label}
+                    </p>
+                    <p className="text-xs font-semibold text-indigo-700">
+                      {settings.proPriceDisplay}
+                    </p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlan("full_member")}
+                    className={`rounded-2xl border-2 p-3 text-left transition ${
+                      selectedPlan === "full_member"
+                        ? "border-violet-500 bg-violet-50/70"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                  >
+                    <p className="text-sm font-extrabold text-slate-800">
+                      {TIER_PRICING.full_member.label}
+                    </p>
+                    <p className="text-xs font-semibold text-violet-700">
+                      Rs. {TIER_PRICING.full_member.pkr} / Month · up to 6 profiles
+                    </p>
+                  </button>
+                </div>
+              </div>
+
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-xs font-bold uppercase text-slate-600">
                   Parent Name
@@ -374,19 +433,19 @@ export default function ManualPaymentPage() {
 
               <div>
                 <p className="text-xs font-bold uppercase text-slate-600">
-                  Receipt Image (.png, .jpg, .jpeg · max 5 MB) *
+                  Receipt File (PNG, JPG, JPEG, WebP, PDF · max 5 MB) *
                 </p>
                 <label className="mt-1.5 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 p-6 text-center transition hover:bg-indigo-50">
                   <Upload className="h-7 w-7 text-indigo-600" aria-hidden />
                   <span className="text-sm font-bold text-slate-700">
-                    {file ? file.name : "Tap to choose payment screenshot"}
+                    {file ? file.name : "Tap to choose payment screenshot or PDF"}
                   </span>
                   <span className="text-xs text-slate-500">
-                    PNG, JPG, or JPEG up to 5 MB
+                    PNG, JPG, JPEG, WebP, or PDF up to 5 MB
                   </span>
                   <input
                     type="file"
-                    accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                    accept=".png,.jpg,.jpeg,.webp,.pdf,image/png,image/jpeg,image/webp,application/pdf"
                     onChange={handleFileChange}
                     className="sr-only"
                   />

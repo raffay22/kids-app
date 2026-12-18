@@ -30,6 +30,14 @@ const ROUTE_LABELS: Record<string, string> = {
   "/upgrade": "Upgrade Plans",
   "/payment": "Manual Payment",
   "/checkout": "Checkout",
+  "/practice-sheets": "Digital Practice Sheets",
+  "/reading": "Picture Reading Hub",
+  "/shorts": "Learning Shorts",
+  "/islamic-stories": "Islamic Stories",
+  "/urdu-stories": "Urdu Bedtime Stories",
+  "/stickers": "Sticker Book",
+  "/parents-zone": "Parents Zone",
+  "/settings": "Parent Settings",
 };
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
@@ -72,48 +80,74 @@ export async function GET(request: Request) {
 
   const startDate = searchParams.get("startDate") || defaultStart;
   const endDate = searchParams.get("endDate") || defaultEnd;
+  const allTime = searchParams.get("allTime") === "1";
   const calendarDates = listCalendarDates(startDate, endDate);
   const totalDays = Math.max(1, calendarDates.length);
 
   const rangeStartIso = `${startDate}T00:00:00.000Z`;
   const rangeEndIso = `${endDate}T23:59:59.999Z`;
 
-  const { data, error } = await auth.supabase
-    .from("route_views")
-    .select("route_path, viewed_at")
-    .gte("viewed_at", rangeStartIso)
-    .lte("viewed_at", rangeEndIso)
-    .order("viewed_at", { ascending: true })
-    .limit(50000);
+  const PAGE_SIZE = 1000;
+  const MAX_PAGES = 50;
+  const rows: { route_path: string; viewed_at: string }[] = [];
+  let queryError: { message: string; code?: string } | null = null;
 
-  if (error) {
-    if (error.message.includes("schema cache") || error.code === "PGRST204") {
-      return NextResponse.json({
-        missingTable: true,
-        startDate,
-        endDate,
-        summary: {
-          totalViews: 0,
-          topRoute: "—",
-          topRouteName: "—",
-          topRouteViews: 0,
-          avgDailyViews: 0,
-          totalDays,
-        },
-        routes: [],
-        daily: calendarDates.map((d) => ({
-          date: d,
-          dayOfWeek: DAY_NAMES[new Date(`${d}T00:00:00.000Z`).getUTCDay()],
-          totalViews: 0,
-          byRoute: {},
-        })),
-        dailyRows: [],
-      });
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const from = page * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
+    let q = auth.supabase
+      .from("route_views")
+      .select("route_path, viewed_at")
+      .order("viewed_at", { ascending: true })
+      .range(from, to);
+
+    if (!allTime) {
+      q = q.gte("viewed_at", rangeStartIso).lte("viewed_at", rangeEndIso);
     }
-    return NextResponse.json({ error: error.message }, { status: 500 });
+
+    const { data, error } = await q;
+    if (error) {
+      queryError = error;
+      break;
+    }
+
+    const batch = (data ?? []) as { route_path: string; viewed_at: string }[];
+    rows.push(...batch);
+    if (batch.length < PAGE_SIZE) break;
   }
 
-  const rows = (data ?? []) as { route_path: string; viewed_at: string }[];
+  if (queryError) {
+    if (
+      queryError.message.includes("schema cache") ||
+      queryError.code === "PGRST204"
+    ) {
+      return NextResponse.json(
+        {
+          missingTable: true,
+          startDate,
+          endDate,
+          summary: {
+            totalViews: 0,
+            topRoute: "—",
+            topRouteName: "—",
+            topRouteViews: 0,
+            avgDailyViews: 0,
+            totalDays,
+          },
+          routes: [],
+          daily: calendarDates.map((d) => ({
+            date: d,
+            dayOfWeek: DAY_NAMES[new Date(`${d}T00:00:00.000Z`).getUTCDay()],
+            totalViews: 0,
+            byRoute: {},
+          })),
+          dailyRows: [],
+        },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    return NextResponse.json({ error: queryError.message }, { status: 500 });
+  }
   const routeTotals = new Map<string, number>();
   const dailyMap = new Map<string, { totalViews: number; byRoute: Record<string, number> }>();
 
@@ -187,20 +221,23 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({
-    missingTable: false,
-    startDate,
-    endDate,
-    summary: {
-      totalViews,
-      topRoute: top?.routePath ?? "—",
-      topRouteName: top?.featureName ?? "—",
-      topRouteViews: top?.totalViews ?? 0,
-      avgDailyViews: Number((totalViews / totalDays).toFixed(1)),
-      totalDays,
+  return NextResponse.json(
+    {
+      missingTable: false,
+      startDate,
+      endDate,
+      summary: {
+        totalViews,
+        topRoute: top?.routePath ?? "—",
+        topRouteName: top?.featureName ?? "—",
+        topRouteViews: top?.totalViews ?? 0,
+        avgDailyViews: Number((totalViews / totalDays).toFixed(1)),
+        totalDays,
+      },
+      routes,
+      daily,
+      dailyRows,
     },
-    routes,
-    daily,
-    dailyRows,
-  });
+    { headers: { "Cache-Control": "no-store" } },
+  );
 }

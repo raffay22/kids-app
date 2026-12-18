@@ -4,6 +4,18 @@ const path = require("path");
 const nextConfig = {
   serverExternalPackages: ["@opentelemetry/api"],
   transpilePackages: ["three", "@react-three/fiber", "@react-three/drei"],
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+      },
+      {
+        protocol: "https",
+        hostname: "rgacgfnsxkiolebdnqfj.supabase.co",
+      },
+    ],
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },

@@ -36,6 +36,14 @@ const AUTO_COMPLETE_PERCENT = 90; // auto-complete at 90% once the child reaches
 
 function playTraceTone() {
   try {
+    const rawSfx = window.localStorage.getItem("kids_app_sfx_volume");
+    const sfxPct = rawSfx == null ? 80 : Number(rawSfx);
+    const sfxScale = Number.isFinite(sfxPct)
+      ? Math.min(1, Math.max(0, sfxPct / 100))
+      : 0.8;
+    const scaled = 0.06 * sfxScale;
+    if (scaled <= 0.001) return;
+
     const AudioCtx =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
@@ -45,7 +53,7 @@ function playTraceTone() {
     const gain = ctx.createGain();
     osc.type = "sine";
     osc.frequency.value = 520 + Math.random() * 180;
-    gain.gain.value = 0.06;
+    gain.gain.value = scaled;
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();

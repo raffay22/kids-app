@@ -1,25 +1,13 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import {
+  DEFAULT_PAYMENT_SETTINGS,
+  type PaymentSettingsPayload,
+} from "@/lib/paymentSettings";
+
+export type { PaymentSettingsPayload };
 
 export const dynamic = "force-dynamic";
-
-export type PaymentSettingsPayload = {
-  bankName: string;
-  accountTitle: string;
-  accountNumber: string;
-  jazzcashNumber: string;
-  easypaisaNumber: string;
-  proPriceDisplay: string;
-};
-
-export const DEFAULT_PAYMENT_SETTINGS: PaymentSettingsPayload = {
-  bankName: "Meezan Bank",
-  accountTitle: "Growva Business",
-  accountNumber: "",
-  jazzcashNumber: "",
-  easypaisaNumber: "",
-  proPriceDisplay: "Rs. 1,500 / Month",
-};
 
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -38,7 +38,7 @@ export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
 
   return (
     <>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2.5">
         {CATEGORIES.map((category) => {
           const style = CATEGORY_STYLES[category];
           const isActive = active === category;
@@ -60,9 +60,9 @@ export default function CategoryTabs({ active, onChange }: CategoryTabsProps) {
                 onChange(category);
               }}
               aria-pressed={isActive}
-              className={`flex items-center gap-2 rounded-3xl border-4 border-b-8 px-5 py-3 text-base font-bold shadow-xl transition-colors active:translate-y-0.5 ${
+              className={`flex items-center gap-1.5 rounded-2xl border-2 border-b-4 px-3 py-1.5 text-xs font-bold shadow-md transition-colors active:translate-y-0.5 sm:gap-2 sm:rounded-3xl sm:border-4 sm:border-b-8 sm:px-5 sm:py-3 sm:text-base sm:shadow-xl ${
                 isActive
-                  ? `${style.tab} ring-4 ring-indigo-300 ring-offset-2`
+                  ? `${style.tab} ring-2 ring-indigo-300 ring-offset-1 sm:ring-4 sm:ring-offset-2`
                   : isLocked
                     ? "border-amber-200 bg-amber-50/70 text-slate-700 hover:bg-amber-50"
                     : "border-white bg-white/80 text-slate-600 hover:bg-white"

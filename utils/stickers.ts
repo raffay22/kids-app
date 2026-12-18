@@ -961,6 +961,13 @@ export async function savePlacedStickers(
 export function playStickerRewardChime(): void {
   if (typeof window === "undefined") return;
   try {
+    const rawSfx = window.localStorage.getItem("kids_app_sfx_volume");
+    const sfxPct = rawSfx == null ? 80 : Number(rawSfx);
+    const sfxScale = Number.isFinite(sfxPct)
+      ? Math.min(1, Math.max(0, sfxPct / 100))
+      : 0.8;
+    if (sfxScale <= 0.001) return;
+
     const Ctor =
       window.AudioContext ||
       (window as unknown as { webkitAudioContext: typeof AudioContext })
@@ -978,12 +985,14 @@ export function playStickerRewardChime(): void {
     ];
 
     for (const n of notes) {
+      const scaledVol = n.vol * sfxScale;
+      if (scaledVol <= 0.001) continue;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "triangle";
       osc.frequency.value = n.freq;
       gain.gain.setValueAtTime(0, ctx.currentTime + n.t);
-      gain.gain.linearRampToValueAtTime(n.vol, ctx.currentTime + n.t + 0.02);
+      gain.gain.linearRampToValueAtTime(scaledVol, ctx.currentTime + n.t + 0.02);
       gain.gain.exponentialRampToValueAtTime(
         0.001,
         ctx.currentTime + n.t + n.dur,

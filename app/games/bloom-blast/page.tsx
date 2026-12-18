@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function BloomBlastPage() {
   return (
     <ProGameGuard gameTitle="Bloom Blast">
-      <div className="min-h-[70vh] rounded-[2rem] bg-gradient-to-b from-lime-100 via-emerald-50 to-sky-100 p-3 sm:p-5">
+      <div className="min-h-[100dvh] rounded-none bg-gradient-to-b from-lime-100 via-emerald-50 to-sky-100 p-1 sm:min-h-[70vh] sm:rounded-[2rem] sm:p-5">
         <BloomBlastGame />
       </div>
     </ProGameGuard>

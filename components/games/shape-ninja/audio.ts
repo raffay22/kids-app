@@ -1,5 +1,7 @@
 /** Snappy Web Audio "BOOM" for Bloom Blast (no MP3). */
 
+import { getSfxVolumeScale } from "@/utils/parentAudioPrefs";
+
 let ctx: AudioContext | null = null;
 
 function getCtx(): AudioContext | null {
@@ -27,12 +29,14 @@ function tone(
   volume = 0.22,
   type: OscillatorType = "sine",
 ) {
+  const scaled = volume * getSfxVolumeScale();
+  if (scaled <= 0.001) return;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
   osc.type = type;
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0.0001, audio.currentTime + start);
-  gain.gain.linearRampToValueAtTime(volume, audio.currentTime + start + 0.01);
+  gain.gain.linearRampToValueAtTime(scaled, audio.currentTime + start + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + start + duration);
   osc.connect(gain);
   gain.connect(audio.destination);

@@ -16,11 +16,12 @@ import {
   Volume2,
 } from "lucide-react";
 import {
-  ALL_PRACTICE_SHEETS,
   PRACTICE_LEVELS,
+  TOTAL_PRACTICE_SHEETS_COUNT,
+  getCachedPracticeSheetsByLevel,
   getPracticeLevelMeta,
-  getPracticeSheetsByLevel,
   loadCompletedSheetIds,
+  loadPracticeSheetsByLevel,
   saveCompletedSheetIds,
   type PracticeLevel,
   type PracticeMode,
@@ -34,9 +35,18 @@ import CanvasPenTool, {
 import MultipleChoiceSheet from "@/components/practice-sheets/MultipleChoiceSheet";
 import FingerLineMatcher from "@/components/practice-sheets/FingerLineMatcher";
 import DirectWriteSheet from "@/components/practice-sheets/DirectWriteSheet";
-import { speakEnglish, stopKidsSpeech } from "@/utils/speech";
+import { speakPracticeText, stopKidsSpeech } from "@/utils/speech";
+import { useAuth } from "@/components/AuthProvider";
+import { useActiveChild } from "@/hooks/useActiveChild";
+import { logProgress } from "@/utils/logProgress";
+import { getParentLanguage } from "@/utils/parentAudioPrefs";
 import { burstConfetti, playDing, starShower } from "@/utils/celebrate";
 import { triggerHaptic } from "@/utils/haptics";
+
+const URDU_FONT_STYLE = {
+  fontFamily:
+    '"Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif, sans-serif',
+} as const;
 
 type HubStep = "levels" | "browser" | "player";
 
@@ -56,8 +66,12 @@ const MODE_LABELS: Record<PracticeMode, { label: string; pillClass: string }> = 
 };
 
 export default function PracticeHub() {
+  const { user } = useAuth();
+  const { activeChild } = useActiveChild();
   const [step, setStep] = useState<HubStep>("levels");
   const [level, setLevel] = useState<PracticeLevel>(1);
+  const [levelSheets, setLevelSheets] = useState<PracticeSheet[]>([]);
+  const [loadingLevel, setLoadingLevel] = useState(false);
   const [subjectFilter, setSubjectFilter] = useState<"All" | PracticeSubject>("All");
   const [modeFilter, setModeFilter] = useState<"All" | PracticeMode>("All");
   const [activeSheetId, setActiveSheetId] = useState<string | null>(null);
@@ -69,12 +83,39 @@ export default function PracticeHub() {
 
   useEffect(() => {
     setCompletedIds(loadCompletedSheetIds());
+    if (getParentLanguage() === "ur") {
+      setSubjectFilter("Urdu");
+    }
     return () => {
       stopKidsSpeech();
     };
   }, []);
 
-  const levelSheets = useMemo(() => getPracticeSheetsByLevel(level), [level]);
+  useEffect(() => {
+    if (step === "levels") return;
+    const cached = getCachedPracticeSheetsByLevel(level);
+    if (cached.length > 0) {
+      setLevelSheets(cached);
+      setLoadingLevel(false);
+      return;
+    }
+    let cancelled = false;
+    setLoadingLevel(true);
+    void loadPracticeSheetsByLevel(level)
+      .then((sheets) => {
+        if (!cancelled) {
+          setLevelSheets(sheets);
+          setLoadingLevel(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingLevel(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [level, step]);
+
   const levelMeta = getPracticeLevelMeta(level);
 
   const filteredSheets = useMemo(
@@ -124,6 +165,16 @@ export default function PracticeHub() {
       ({ recordPracticeSheetCompletedForSticker }) =>
         recordPracticeSheetCompletedForSticker(),
     );
+    if (user && activeChild && activeChild.parent_user_id !== "guest") {
+      void logProgress({
+        user_id: user.id,
+        child_id: activeChild.id,
+        feature_route: "/practice-sheets",
+        attempt_type: "tap",
+        target_word: `${activeSheet.subject}:${activeSheet.id}`,
+        is_correct: true,
+      });
+    }
     // STRICT RULE: Zero automatic TTS — only gentle celebratory sound + visual stars!
   };
 
@@ -158,7 +209,7 @@ export default function PracticeHub() {
                 Digital Practice Sheets ✏️
               </h1>
               <p className="mt-1 text-base text-slate-600">
-                Solve {ALL_PRACTICE_SHEETS.length} interactive homeschool sheets online — zero printer needed!
+                Solve {TOTAL_PRACTICE_SHEETS_COUNT} interactive homeschool sheets online — zero printer needed!
               </p>
             </div>
           </div>
@@ -166,17 +217,20 @@ export default function PracticeHub() {
           <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-amber-200 bg-white/90 px-4 py-2.5 shadow-sm">
             <Star className="h-6 w-6 fill-amber-400 text-amber-500" aria-hidden />
             <span className="text-base font-extrabold text-slate-800">
-              {completedIds.size} / {ALL_PRACTICE_SHEETS.length}
+              {completedIds.size} / {TOTAL_PRACTICE_SHEETS_COUNT}
             </span>
             <span className="text-sm font-medium text-slate-500">Solved</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {PRACTICE_LEVELS.map((meta, idx) => {
-            const sheets = getPracticeSheetsByLevel(meta.level);
-            const doneCount = sheets.filter((s) => completedIds.has(s.id)).length;
-            const pct = Math.round((doneCount / sheets.length) * 100);
+            const prefix = `ps-l${meta.level}-`;
+            let doneCount = 0;
+            completedIds.forEach((id) => {
+              if (id.startsWith(prefix)) doneCount += 1;
+            });
+            const pct = Math.round((doneCount / meta.sheetCount) * 100);
 
             return (
               <motion.button
@@ -190,6 +244,9 @@ export default function PracticeHub() {
                 onClick={() => {
                   triggerHaptic(30);
                   stopKidsSpeech();
+                  const cached = getCachedPracticeSheetsByLevel(meta.level);
+                  setLevelSheets(cached);
+                  setLoadingLevel(cached.length === 0);
                   setLevel(meta.level);
                   setSubjectFilter("All");
                   setModeFilter("All");
@@ -210,7 +267,7 @@ export default function PracticeHub() {
                         className="h-3.5 w-3.5 fill-amber-400 text-amber-500"
                         aria-hidden
                       />
-                      {doneCount}/{sheets.length}
+                      {doneCount}/{meta.sheetCount}
                     </span>
                   </div>
 
@@ -237,7 +294,7 @@ export default function PracticeHub() {
                   <div
                     className={`flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3 text-base font-extrabold shadow-md ${meta.buttonBg}`}
                   >
-                    <span>Open {sheets.length} Sheets</span>
+                    <span>Open {meta.sheetCount} Sheets</span>
                     <ArrowRight
                       className="h-5 w-5 transition-transform group-hover:translate-x-1"
                       aria-hidden
@@ -252,11 +309,21 @@ export default function PracticeHub() {
     );
   }
 
+  if (loadingLevel || levelSheets.length === 0) {
+    return (
+      <div className="flex min-h-[18rem] items-center justify-center rounded-3xl border-4 border-white/90 bg-white/80 p-8 text-center shadow-lg">
+        <p className="text-lg font-extrabold text-slate-700">
+          Loading Level {level} practice sheets...
+        </p>
+      </div>
+    );
+  }
+
   // ==================== STEP 2: SHEET BROWSER GRID ====================
   if (step === "browser") {
     const doneInLevel = levelSheets.filter((s) => completedIds.has(s.id)).length;
     const availableModes: Array<"All" | PracticeMode> =
-      level === 3
+      level >= 3
         ? ["All", "direct_write", "multiple_choice", "finger_match"]
         : ["All", "multiple_choice", "finger_match"];
 
@@ -306,7 +373,7 @@ export default function PracticeHub() {
         {/* Subject & Interaction Mode Filters */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-white bg-white/85 p-3.5 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
-            {(["All", "English", "Math", "World & Logic"] as const).map((subj) => (
+            {(["All", "English", "Math", "World & Logic", "Urdu"] as const).map((subj) => (
               <button
                 key={subj}
                 type="button"
@@ -320,7 +387,11 @@ export default function PracticeHub() {
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                 }`}
               >
-                {subj === "All" ? "All Subjects" : subj}
+                {subj === "All"
+                  ? "All Subjects"
+                  : subj === "Urdu"
+                    ? "Urdu (اردو)"
+                    : subj}
               </button>
             ))}
           </div>
@@ -351,6 +422,7 @@ export default function PracticeHub() {
           {filteredSheets.map((sheet) => {
             const isDone = completedIds.has(sheet.id);
             const modeMeta = MODE_LABELS[sheet.mode];
+            const isUrduCard = sheet.subject === "Urdu";
 
             return (
               <motion.button
@@ -371,15 +443,23 @@ export default function PracticeHub() {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-2xl shadow-xs">
                       {sheet.emoji}
                     </div>
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
-                        Sheet #{sheet.sheetNumber} • {sheet.subject}
+                        Sheet #{sheet.sheetNumber} •{" "}
+                        {isUrduCard ? "Urdu (اردو)" : sheet.subject}
                       </span>
-                      <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-slate-800 sm:text-lg">
+                      <h3
+                        dir={isUrduCard ? "rtl" : undefined}
+                        lang={isUrduCard ? "ur" : undefined}
+                        style={isUrduCard ? URDU_FONT_STYLE : undefined}
+                        className={`line-clamp-2 text-base font-extrabold text-slate-800 sm:text-lg ${
+                          isUrduCard ? "text-right leading-loose" : "leading-snug"
+                        }`}
+                      >
                         {sheet.title}
                       </h3>
                     </div>
@@ -420,6 +500,7 @@ export default function PracticeHub() {
 
   // ==================== STEP 3: INTERACTIVE SHEET PLAYER ====================
   const modeMeta = MODE_LABELS[activeSheet.mode];
+  const isUrduSheet = activeSheet.subject === "Urdu";
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
@@ -467,7 +548,10 @@ export default function PracticeHub() {
             type="button"
             onClick={() => {
               triggerHaptic(20);
-              speakEnglish(`${activeSheet.title}. ${activeSheet.instruction}`);
+              speakPracticeText(
+                `${activeSheet.title}. ${activeSheet.instruction}`,
+                isUrduSheet
+              );
             }}
             className="inline-flex min-h-[2.9rem] items-center gap-2 rounded-2xl bg-sky-500 px-4 py-2 text-sm font-extrabold text-white shadow hover:bg-sky-600"
           >
@@ -533,7 +617,14 @@ export default function PracticeHub() {
           </div>
 
           <div className="rounded-full border-2 border-slate-800 bg-amber-100/90 px-6 py-2 text-center shadow-xs">
-            <h1 className="text-lg font-extrabold text-slate-900 sm:text-2xl">
+            <h1
+              dir={isUrduSheet ? "rtl" : undefined}
+              lang={isUrduSheet ? "ur" : undefined}
+              style={isUrduSheet ? URDU_FONT_STYLE : undefined}
+              className={`text-lg font-extrabold text-slate-900 sm:text-2xl ${
+                isUrduSheet ? "leading-loose" : ""
+              }`}
+            >
               {activeSheet.emoji} {activeSheet.title}
             </h1>
           </div>
@@ -552,8 +643,19 @@ export default function PracticeHub() {
         </div>
 
         {/* Instruction Box with Independent Hear Button */}
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-700 bg-slate-50 px-4 py-3">
-          <p className="text-sm font-extrabold text-slate-800 sm:text-base">
+        <div
+          className={`mb-5 flex items-center justify-between gap-3 rounded-2xl border-2 border-slate-700 bg-slate-50 px-4 py-3 ${
+            isUrduSheet ? "flex-row-reverse" : ""
+          }`}
+        >
+          <p
+            dir={isUrduSheet ? "rtl" : undefined}
+            lang={isUrduSheet ? "ur" : undefined}
+            style={isUrduSheet ? URDU_FONT_STYLE : undefined}
+            className={`text-sm font-extrabold text-slate-800 sm:text-base ${
+              isUrduSheet ? "flex-1 text-right leading-loose" : ""
+            }`}
+          >
             📌 {activeSheet.instruction}
           </p>
           <button
@@ -561,7 +663,7 @@ export default function PracticeHub() {
             aria-label="Hear worksheet instruction"
             onClick={() => {
               triggerHaptic(15);
-              speakEnglish(activeSheet.instruction);
+              speakPracticeText(activeSheet.instruction, isUrduSheet);
             }}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500 text-white shadow-xs hover:bg-sky-600"
           >
@@ -575,6 +677,7 @@ export default function PracticeHub() {
             questions={activeSheet.mcqQuestions}
             wordBank={activeSheet.wordBank}
             passage={activeSheet.passage}
+            isUrdu={isUrduSheet}
             resetSignal={resetSignal}
             onAllCompleted={handleSheetCompleted}
           />
@@ -583,6 +686,7 @@ export default function PracticeHub() {
         {activeSheet.mode === "finger_match" && activeSheet.matchPairs && (
           <FingerLineMatcher
             pairs={activeSheet.matchPairs}
+            isUrdu={isUrduSheet}
             resetSignal={resetSignal}
             onAllCompleted={handleSheetCompleted}
           />
@@ -592,6 +696,7 @@ export default function PracticeHub() {
           <DirectWriteSheet
             questions={activeSheet.writeQuestions}
             passage={activeSheet.passage}
+            isUrdu={isUrduSheet}
             resetSignal={resetSignal}
             onAllCompleted={handleSheetCompleted}
           />

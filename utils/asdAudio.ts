@@ -1,6 +1,12 @@
 /** Shared haptic + Web Audio tap tones for ASD PECS activities. */
 
 import { triggerHaptic } from "@/utils/haptics";
+import {
+  BGM_VOLUME_KEY,
+  PARENT_PREFS_CHANGE_EVENT,
+  getBgmVolumeScale,
+  getSfxVolumeScale,
+} from "@/utils/parentAudioPrefs";
 
 let audioCtx: AudioContext | null = null;
 
@@ -17,6 +23,8 @@ function getCtx(): AudioContext | null {
 
 /** Soft C-major blip (Web Audio oscillator). */
 export function playTapTone(freq = 523.25, durationMs = 120): void {
+  const peak = 0.12 * getSfxVolumeScale();
+  if (peak <= 0.001) return;
   const ctx = getCtx();
   if (!ctx) return;
   void ctx.resume().catch(() => undefined);
@@ -30,7 +38,7 @@ export function playTapTone(freq = 523.25, durationMs = 120): void {
   gain.connect(ctx.destination);
 
   const now = ctx.currentTime;
-  gain.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(peak, now + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000);
   osc.start(now);
   osc.stop(now + durationMs / 1000 + 0.02);
@@ -48,9 +56,26 @@ export type AmbientKind = "rain" | "ocean" | "wind";
 
 type AmbientHandles = {
   stop: () => void;
+  updateMasterVolume: (scale: number) => void;
 };
 
 const activeAmbients = new Set<AmbientHandles>();
+let ambientListenerAttached = false;
+
+function ensureAmbientVolumeListener(): void {
+  if (typeof window === "undefined" || ambientListenerAttached) return;
+  ambientListenerAttached = true;
+
+  const syncAll = () => {
+    const scale = getBgmVolumeScale();
+    activeAmbients.forEach((h) => h.updateMasterVolume(scale));
+  };
+
+  window.addEventListener(PARENT_PREFS_CHANGE_EVENT, syncAll);
+  window.addEventListener("storage", (event) => {
+    if (!event.key || event.key === BGM_VOLUME_KEY) syncAll();
+  });
+}
 
 function stopAllAmbients(): void {
   activeAmbients.forEach((handle) => {
@@ -83,6 +108,7 @@ export function toggleAmbientSound(kind: AmbientKind | null): AmbientKind | null
   stopAllAmbients();
   if (kind == null) return null;
 
+  ensureAmbientVolumeListener();
   const ctx = getCtx();
   if (!ctx) return null;
   void ctx.resume().catch(() => undefined);
@@ -93,7 +119,9 @@ export function toggleAmbientSound(kind: AmbientKind | null): AmbientKind | null
 
   const filter = ctx.createBiquadFilter();
   const gain = ctx.createGain();
+  const masterGain = ctx.createGain();
   gain.gain.value = 0.0001;
+  masterGain.gain.value = getBgmVolumeScale();
 
   // Louder, clearer ambient levels (still soft for sensory calm).
   if (kind === "rain") {
@@ -123,11 +151,19 @@ export function toggleAmbientSound(kind: AmbientKind | null): AmbientKind | null
 
   source.connect(filter);
   filter.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(masterGain);
+  masterGain.connect(ctx.destination);
   source.start();
   lfo.start();
 
   const handle: AmbientHandles = {
+    updateMasterVolume: (scale: number) => {
+      try {
+        masterGain.gain.setTargetAtTime(scale, ctx.currentTime, 0.05);
+      } catch {
+        // ignore
+      }
+    },
     stop: () => {
       try {
         const now = ctx.currentTime;
@@ -148,6 +184,7 @@ export function toggleAmbientSound(kind: AmbientKind | null): AmbientKind | null
         source.disconnect();
         filter.disconnect();
         gain.disconnect();
+        masterGain.disconnect();
       } catch {
         // ignore
       }

@@ -3,11 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Volume2 } from "lucide-react";
 import type { MatchPair } from "@/utils/practiceSheetsData";
-import { speakEnglish } from "@/utils/speech";
+import { speakPracticeText } from "@/utils/speech";
 import { triggerHaptic } from "@/utils/haptics";
+
+const URDU_FONT_STYLE = {
+  fontFamily:
+    '"Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif, sans-serif',
+} as const;
 
 interface FingerLineMatcherProps {
   pairs: MatchPair[];
+  isUrdu?: boolean;
   resetSignal: number;
   onAllCompleted: () => void;
 }
@@ -35,6 +41,7 @@ function deterministicShuffle<T extends { id: string }>(items: T[]): T[] {
 
 export default function FingerLineMatcher({
   pairs,
+  isUrdu = false,
   resetSignal,
   onAllCompleted,
 }: FingerLineMatcherProps) {
@@ -210,7 +217,7 @@ export default function FingerLineMatcher({
           const t = e.changedTouches[0];
           if (t) finishAt(t.clientX, t.clientY);
         }}
-        className={`relative select-none rounded-3xl border-2 border-slate-200 bg-white/95 p-3 sm:p-6 ${
+        className={`relative select-none overflow-hidden rounded-3xl border-2 border-slate-200 bg-white/95 p-2 sm:p-6 ${
           activeLeftId ? "touch-none" : ""
         }`}
       >
@@ -255,7 +262,10 @@ export default function FingerLineMatcher({
           )}
         </svg>
 
-        <div className="relative z-20 grid grid-cols-[1fr_2.5rem_1fr] items-center gap-y-3.5 sm:grid-cols-[1fr_6rem_1fr] sm:gap-y-4">
+        <div
+          dir="ltr"
+          className="relative z-20 grid w-full grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] items-center gap-y-3 sm:grid-cols-[minmax(0,1fr)_6rem_minmax(0,1fr)] sm:gap-y-4"
+        >
           {pairs.map((leftItem, idx) => {
             const rightItem = rightItems[idx];
             const leftDone = matchedIds.includes(leftItem.id);
@@ -276,7 +286,7 @@ export default function FingerLineMatcher({
                     const t = e.touches[0];
                     if (t) startFromLeft(leftItem.id, t.clientX, t.clientY);
                   }}
-                  className={`flex min-h-[3.75rem] cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 px-3 py-2.5 transition sm:px-4 ${
+                  className={`flex min-h-[3.5rem] min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-2xl border-2 px-2 py-2 transition sm:min-h-[3.75rem] sm:gap-2 sm:px-4 sm:py-2.5 ${
                     leftDone
                       ? "border-emerald-400 bg-emerald-50 text-emerald-900"
                       : isLeftSelected
@@ -284,7 +294,7 @@ export default function FingerLineMatcher({
                         : "border-slate-200 bg-slate-50/80 hover:border-sky-300 hover:bg-white"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
                     <button
                       type="button"
                       aria-label={`Hear ${leftItem.leftLabel}`}
@@ -293,21 +303,28 @@ export default function FingerLineMatcher({
                       onClick={(e) => {
                         e.stopPropagation();
                         triggerHaptic(15);
-                        speakEnglish(leftItem.leftAudio);
+                        speakPracticeText(leftItem.leftAudio, isUrdu);
                       }}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-sky-600 shadow-sm hover:bg-sky-50"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-sky-600 shadow-sm hover:bg-sky-50 sm:h-8 sm:w-8"
                     >
-                      <Volume2 className="h-4 w-4" aria-hidden />
+                      <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
                     </button>
-                    <span className="text-xs font-extrabold text-slate-400 sm:text-sm">
+                    <span className="hidden text-xs font-extrabold text-slate-400 sm:inline sm:text-sm">
                       {letter})
                     </span>
                     {leftItem.leftVisual && (
-                      <span className="text-xl sm:text-2xl" aria-hidden>
+                      <span className="shrink-0 text-base sm:text-2xl" aria-hidden>
                         {leftItem.leftVisual}
                       </span>
                     )}
-                    <span className="text-sm font-extrabold text-slate-800 sm:text-lg">
+                    <span
+                      dir={isUrdu ? "rtl" : undefined}
+                      lang={isUrdu ? "ur" : undefined}
+                      style={isUrdu ? URDU_FONT_STYLE : undefined}
+                      className={`min-w-0 break-words text-xs font-extrabold text-slate-800 sm:text-lg ${
+                        isUrdu ? "leading-loose" : "leading-tight"
+                      }`}
+                    >
                       {leftItem.leftLabel}
                     </span>
                   </div>
@@ -316,7 +333,7 @@ export default function FingerLineMatcher({
                     ref={(el) => {
                       leftDotRefs.current[leftItem.id] = el;
                     }}
-                    className={`h-5 w-5 shrink-0 rounded-full border-4 transition ${
+                    className={`h-4 w-4 shrink-0 rounded-full border-[3px] transition sm:h-5 sm:w-5 sm:border-4 ${
                       leftDone
                         ? "border-emerald-200 bg-emerald-500"
                         : isLeftSelected
@@ -333,7 +350,7 @@ export default function FingerLineMatcher({
                 <div
                   data-right-id={rightItem.id}
                   onClick={() => handleRightTap(rightItem.id)}
-                  className={`flex min-h-[3.75rem] cursor-pointer items-center justify-between gap-2 rounded-2xl border-2 px-3 py-2.5 transition sm:px-4 ${
+                  className={`flex min-h-[3.5rem] min-w-0 cursor-pointer items-center justify-between gap-1.5 rounded-2xl border-2 px-2 py-2 transition sm:min-h-[3.75rem] sm:gap-2 sm:px-4 sm:py-2.5 ${
                     rightDone
                       ? "border-emerald-400 bg-emerald-50 text-emerald-900"
                       : isRightWrong
@@ -347,7 +364,7 @@ export default function FingerLineMatcher({
                     ref={(el) => {
                       rightDotRefs.current[rightItem.id] = el;
                     }}
-                    className={`h-5 w-5 shrink-0 rounded-full border-4 transition ${
+                    className={`h-4 w-4 shrink-0 rounded-full border-[3px] transition sm:h-5 sm:w-5 sm:border-4 ${
                       rightDone
                         ? "border-emerald-200 bg-emerald-500"
                         : isRightHover
@@ -356,12 +373,19 @@ export default function FingerLineMatcher({
                     }`}
                   />
 
-                  <div className="flex flex-1 items-center justify-end gap-2 text-right">
-                    <span className="text-sm font-extrabold text-slate-800 sm:text-lg">
+                  <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right sm:gap-2">
+                    <span
+                      dir={isUrdu ? "rtl" : undefined}
+                      lang={isUrdu ? "ur" : undefined}
+                      style={isUrdu ? URDU_FONT_STYLE : undefined}
+                      className={`min-w-0 break-words text-xs font-extrabold text-slate-800 sm:text-lg ${
+                        isUrdu ? "leading-loose" : "leading-tight"
+                      }`}
+                    >
                       {rightItem.rightLabel}
                     </span>
                     {rightItem.rightVisual && (
-                      <span className="text-xl sm:text-2xl" aria-hidden>
+                      <span className="shrink-0 text-base sm:text-2xl" aria-hidden>
                         {rightItem.rightVisual}
                       </span>
                     )}
@@ -373,11 +397,11 @@ export default function FingerLineMatcher({
                       onClick={(e) => {
                         e.stopPropagation();
                         triggerHaptic(15);
-                        speakEnglish(rightItem.rightAudio);
+                        speakPracticeText(rightItem.rightAudio, isUrdu);
                       }}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-sky-600 shadow-sm hover:bg-sky-50"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-sky-600 shadow-sm hover:bg-sky-50 sm:h-8 sm:w-8"
                     >
-                      <Volume2 className="h-4 w-4" aria-hidden />
+                      <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden />
                     </button>
                   </div>
                 </div>

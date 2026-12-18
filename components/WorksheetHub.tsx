@@ -1,70 +1,90 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  CheckCircle2,
+  Crown,
   Download,
+  Eye,
   FileText,
   Lock,
   ShoppingBag,
+  Sparkles,
   X,
 } from "lucide-react";
-import ParentalGate from "@/components/ParentalGate";
 import ProUpgradeModal from "@/components/ProUpgradeModal";
 import { useAuth } from "@/components/AuthProvider";
-import { useProAccess } from "@/hooks/useProAccess";
 import {
   getMembershipTier,
   getMonthlyPdfCredits,
+  type MembershipTier,
 } from "@/lib/membership";
 import {
   PRINTABLE_AGE_FILTERS,
   PRINTABLE_CATEGORY_FILTERS,
   STATIC_PRINTABLE_WORKSHEETS,
+  toPublicWorksheetPreview,
   type PrintableAgeGroup,
   type PrintableCategory,
   type PrintableWorksheet,
 } from "@/utils/printableWorksheets";
 
-const UNLOCKED_KEY = "kids-app-worksheet-unlocked-v1";
-
-function loadUnlocked(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(UNLOCKED_KEY) ?? "[]") as string[];
-  } catch {
-    return [];
-  }
-}
-
-function saveUnlocked(ids: string[]) {
-  localStorage.setItem(UNLOCKED_KEY, JSON.stringify(ids));
-}
+type QuotaState = {
+  tier: MembershipTier;
+  limit: number;
+  used: number;
+  remaining: number;
+  unlockedIds: string[];
+};
 
 /**
- * Prompt I + age/category taxonomy — DB first, static fallback.
+ * Public worksheet previews for all visitors + tier-gated signed PDF downloads
+ * (Free = 0/mo, Basic Pro = 1/mo, Full Membership = 6/mo).
  */
 export default function WorksheetHub() {
-  const { profile } = useAuth();
-  const { isPro } = useProAccess();
+  const { user, profile } = useAuth();
   const [proModalOpen, setProModalOpen] = useState(false);
-  const [unlockedGate, setUnlockedGate] = useState(false);
-  const [gateOpen, setGateOpen] = useState(true);
   const [ageFilter, setAgeFilter] = useState<"all" | PrintableAgeGroup>("all");
   const [categoryFilter, setCategoryFilter] = useState<"all" | PrintableCategory>(
     "all",
   );
   const [preview, setPreview] = useState<PrintableWorksheet | null>(null);
-  const [unlockedIds, setUnlockedIds] = useState<string[]>([]);
-  const [creditsLeft, setCreditsLeft] = useState(() => getMonthlyPdfCredits(profile));
+  const [quota, setQuota] = useState<QuotaState>(() => {
+    const tier = getMembershipTier(profile);
+    const limit = getMonthlyPdfCredits(profile);
+    return { tier, limit, used: 0, remaining: limit, unlockedIds: [] };
+  });
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [rows, setRows] = useState<PrintableWorksheet[]>(STATIC_PRINTABLE_WORKSHEETS);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [rows, setRows] = useState<PrintableWorksheet[]>(() =>
+    STATIC_PRINTABLE_WORKSHEETS.map(toPublicWorksheetPreview),
+  );
   const [source, setSource] = useState<"db" | "static">("static");
   const [loadingSheets, setLoadingSheets] = useState(true);
 
-  useEffect(() => {
-    setUnlockedIds(loadUnlocked());
+  const loadQuota = useCallback(async () => {
+    try {
+      const res = await fetch("/api/worksheets/download", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      setQuota({
+        tier: (data.tier as MembershipTier) ?? "free",
+        limit: Number(data.limit ?? 0),
+        used: Number(data.used ?? 0),
+        remaining: Number(data.remaining ?? 0),
+        unlockedIds: Array.isArray(data.unlockedIds) ? (data.unlockedIds as string[]) : [],
+      });
+    } catch {
+      // keep fallback quota
+    }
   }, []);
+
+  useEffect(() => {
+    void loadQuota();
+  }, [loadQuota, user?.id, profile?.subscription_status, profile?.family_pack, profile?.subscription_expires_at]);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,71 +118,74 @@ export default function WorksheetHub() {
     [rows, ageFilter, categoryFilter],
   );
 
-  const claimOrBuy = (bundle: PrintableWorksheet) => {
-    if (!isPro) {
+  const handleDownload = async (bundle: PrintableWorksheet) => {
+    setErrorMsg(null);
+    setMsg(null);
+
+    if (!user || quota.tier === "free" || quota.limit <= 0) {
       setProModalOpen(true);
       return;
     }
-    const tier = getMembershipTier(profile);
-    const price = bundle.price_pkr ?? 150;
-    const already = unlockedIds.includes(bundle.id);
-    if (already) {
-      window.open(bundle.pdfUrl, "_blank");
+
+    const alreadyUnlocked = quota.unlockedIds.includes(bundle.id);
+    if (!alreadyUnlocked && quota.remaining <= 0) {
+      setErrorMsg(
+        quota.tier === "basic_pro"
+          ? "You have used your 1/1 monthly PDF download. Upgrade to Full Membership for 6 PDFs/month!"
+          : `You have used all ${quota.limit}/${quota.limit} PDF downloads for this month.`,
+      );
+      if (quota.tier === "basic_pro") setProModalOpen(true);
       return;
     }
 
-    if (tier === "full_member" || tier === "basic_pro") {
-      if (creditsLeft <= 0) {
-        setMsg("No PDF credits left this month — buy for PKR 150 or upgrade.");
+    setDownloadingId(bundle.id);
+    try {
+      const res = await fetch("/api/worksheets/download", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ worksheetId: bundle.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data.code === "UPGRADE_REQUIRED" || data.code === "AUTH_REQUIRED") {
+          setProModalOpen(true);
+        }
+        setErrorMsg(data.error ?? "Could not start PDF download.");
         return;
       }
-      const nextCredits = Math.max(0, creditsLeft - 1);
-      setCreditsLeft(nextCredits);
-      const next = [...unlockedIds, bundle.id];
-      setUnlockedIds(next);
-      saveUnlocked(next);
-      setMsg(`Claimed ${bundle.title} · ${nextCredits} credit(s) left`);
-      window.open(bundle.pdfUrl, "_blank");
-      return;
-    }
 
-    const next = [...unlockedIds, bundle.id];
-    setUnlockedIds(next);
-    saveUnlocked(next);
-    setMsg(`Unlocked ${bundle.title} — PKR ${price} (download started)`);
-    window.open(bundle.pdfUrl, "_blank");
+      setQuota({
+        tier: (data.tier as MembershipTier) ?? quota.tier,
+        limit: Number(data.limit ?? quota.limit),
+        used: Number(data.used ?? quota.used),
+        remaining: Number(data.remaining ?? quota.remaining),
+        unlockedIds: Array.isArray(data.unlockedIds)
+          ? (data.unlockedIds as string[])
+          : quota.unlockedIds,
+      });
+
+      setMsg(
+        data.alreadyUnlocked
+          ? `Re-opened "${bundle.title}" (no extra credit used · ${data.remaining}/${data.limit} left this month).`
+          : `Unlocked "${bundle.title}"! ${data.remaining}/${data.limit} left this month.`,
+      );
+
+      if (data.signedUrl) {
+        window.open(data.signedUrl as string, "_blank", "noopener,noreferrer");
+      }
+    } catch {
+      setErrorMsg("Network error while preparing your PDF download.");
+    } finally {
+      setDownloadingId(null);
+    }
   };
 
-  if (!unlockedGate) {
-    return (
-      <div className="mx-auto max-w-lg space-y-4 rounded-3xl border-4 border-white bg-white/95 p-6 text-center shadow-xl">
-        <Lock className="mx-auto h-10 w-10 text-indigo-500" aria-hidden />
-        <h1 className="text-2xl font-extrabold text-slate-800">
-          Activity Sheets Hub
-        </h1>
-        <p className="text-sm font-medium text-slate-600">
-          Grown-ups only — unlock to browse printable PDF worksheet bundles.
-        </p>
-        <button
-          type="button"
-          onClick={() => setGateOpen(true)}
-          className="rounded-2xl border-b-4 border-indigo-700 bg-indigo-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg"
-        >
-          Unlock Worksheets
-        </button>
-        <ParentalGate
-          open={gateOpen}
-          onClose={() => setGateOpen(false)}
-          onSuccess={() => {
-            setUnlockedGate(true);
-            setGateOpen(false);
-            setUnlockedIds(loadUnlocked());
-          }}
-          title="Parent Check — Worksheets"
-        />
-      </div>
-    );
-  }
+  const creditPillText =
+    quota.tier === "full_member"
+      ? `${quota.remaining}/6 left this month · Full Membership`
+      : quota.tier === "basic_pro"
+        ? `${quota.remaining}/1 left this month · Basic Pro`
+        : "Upgrade to download PDFs (Pro = 1/mo, Full = 6/mo)";
 
   return (
     <div className="space-y-5 pb-8">
@@ -184,16 +207,32 @@ export default function WorksheetHub() {
       </div>
 
       <section className="rounded-3xl border-4 border-amber-100 bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 shadow-xl">
-        <h1 className="text-2xl font-extrabold text-slate-800 sm:text-3xl">
-          Activity Sheets Hub
-        </h1>
-        <p className="mt-1 text-sm font-medium text-slate-600">
-          Browse by age (2–4 / 4–6 / 6–9) and category. Source:{" "}
-          {source === "db" ? "Supabase catalog" : "offline fallback packs"}.
-        </p>
-        <p className="mt-2 text-xs font-bold text-amber-800">
-          PDF credits left this month: {creditsLeft}
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-extrabold text-slate-800 sm:text-3xl">
+              Activity Sheets Hub
+            </h1>
+            <p className="mt-1 text-sm font-medium text-slate-600">
+              Browse worksheet previews freely by age (2–4 / 4–6 / 6–9). Source:{" "}
+              {source === "db" ? "Supabase catalog" : "offline preview catalog"}.
+            </p>
+          </div>
+          {quota.tier === "free" ? (
+            <button
+              type="button"
+              onClick={() => setProModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-2 text-xs font-extrabold text-white shadow-md hover:opacity-95"
+            >
+              <Crown className="h-3.5 w-3.5" aria-hidden />
+              {creditPillText}
+            </button>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-extrabold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+              {creditPillText}
+            </span>
+          )}
+        </div>
       </section>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Age groups">
@@ -239,6 +278,11 @@ export default function WorksheetHub() {
           {msg}
         </p>
       )}
+      {errorMsg && (
+        <p className="rounded-2xl bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700" role="alert">
+          {errorMsg}
+        </p>
+      )}
 
       {loadingSheets ? (
         <ul className="grid gap-3 sm:grid-cols-2" aria-label="Loading worksheets">
@@ -259,66 +303,87 @@ export default function WorksheetHub() {
           ))}
         </ul>
       ) : (
-      <ul className="grid gap-3 sm:grid-cols-2">
-        {bundles.map((bundle) => {
-          const owned = unlockedIds.includes(bundle.id);
-          return (
-            <li
-              key={bundle.id}
-              className="rounded-3xl border-4 border-white bg-white/95 p-4 shadow-lg"
-            >
-              <div className="flex items-start gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-                  <FileText className="h-6 w-6" aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">
-                    Ages {bundle.age_group} · {bundle.category}
-                  </p>
-                  <h2 className="text-base font-extrabold text-slate-800">
-                    {bundle.title}
-                  </h2>
-                  <p className="text-xs font-medium text-slate-500">
-                    {bundle.total_pages} pages · {bundle.description}
-                  </p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {bundles.map((bundle) => {
+            const owned = quota.unlockedIds.includes(bundle.id);
+            const busy = downloadingId === bundle.id;
+            const isPaid = Boolean(user && quota.tier !== "free" && quota.limit > 0);
+            return (
+              <li
+                key={bundle.id}
+                className="rounded-3xl border-4 border-white bg-white/95 p-4 shadow-lg"
+              >
+                <div className="flex items-start gap-3">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                    <FileText className="h-6 w-6" aria-hidden />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-400">
+                      Ages {bundle.age_group} · {bundle.category} · {bundle.file_size ?? "PDF"}
+                    </p>
+                    <h2 className="text-base font-extrabold text-slate-800">
+                      {bundle.title}
+                    </h2>
+                    <p className="text-xs font-medium text-slate-500">
+                      {bundle.total_pages} pages · {bundle.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPreview(bundle)}
-                  className="rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700"
-                >
-                  Preview
-                </button>
-                <button
-                  type="button"
-                  onClick={() => claimOrBuy(bundle)}
-                  className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-extrabold text-white ${
-                    owned ? "bg-emerald-500" : "bg-indigo-500"
-                  }`}
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden />
-                  {!isPro
-                    ? "🔒 Unlock Pro to Download"
-                    : owned
-                      ? "✓ Unlocked / Download"
-                      : getMembershipTier(profile) !== "free"
-                        ? `Claim with 1 Credit (${creditsLeft} left)`
-                        : `Buy Bundle — PKR ${bundle.price_pkr ?? 150}`}
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPreview(bundle)}
+                    className="inline-flex items-center gap-1 rounded-xl border-2 border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                  >
+                    <Eye className="h-3.5 w-3.5" aria-hidden />
+                    Preview
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleDownload(bundle)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-extrabold text-white disabled:opacity-60 ${
+                      !isPaid
+                        ? "bg-amber-500 hover:bg-amber-600"
+                        : owned
+                          ? "bg-emerald-600 hover:bg-emerald-700"
+                          : "bg-indigo-600 hover:bg-indigo-700"
+                    }`}
+                  >
+                    {!isPaid ? (
+                      <>
+                        <Lock className="h-3.5 w-3.5" aria-hidden />
+                        Upgrade to Download
+                      </>
+                    ) : owned ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                        {busy ? "Preparing…" : "Unlocked · Download PDF"}
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-3.5 w-3.5" aria-hidden />
+                        {busy
+                          ? "Generating Link…"
+                          : quota.remaining > 0
+                            ? `Download PDF (${quota.remaining}/${quota.limit} left)`
+                            : `0/${quota.limit} Left This Month`}
+                      </>
+                    )}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       {preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
           <div
             role="dialog"
-            aria-modal
+            aria-modal="true"
+            aria-label={`${preview.title} preview`}
             className="relative max-h-[90vh] w-full max-w-lg overflow-hidden rounded-3xl border-4 border-white bg-white shadow-2xl"
           >
             <button
@@ -332,38 +397,54 @@ export default function WorksheetHub() {
             <div className="border-b border-slate-100 p-4 pr-12">
               <h3 className="font-extrabold text-slate-800">{preview.title}</h3>
               <p className="text-xs font-medium text-slate-500">
-                Watermarked preview · ages {preview.age_group}
+                Public preview · Ages {preview.age_group} · {preview.total_pages} printable pages
               </p>
             </div>
-            <div className="relative max-h-[60vh] overflow-auto bg-slate-100 p-3">
-              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-                <span className="rotate-[-18deg] text-4xl font-black uppercase tracking-widest text-slate-400/40">
-                  Preview
+            <div className="relative overflow-hidden bg-gradient-to-br from-amber-50 via-white to-indigo-50 p-6">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <span className="-rotate-12 select-none text-4xl font-black uppercase tracking-widest text-slate-300/60">
+                  Growva Preview
                 </span>
               </div>
-              <iframe
-                title={`${preview.title} preview`}
-                src={`${preview.pdfUrl}#toolbar=0`}
-                className="h-[55vh] w-full rounded-xl border border-slate-200 bg-white"
-              />
+              <div className="relative z-10 space-y-3 rounded-2xl border-2 border-dashed border-amber-300 bg-white/90 p-5 text-center shadow-sm">
+                <FileText className="mx-auto h-10 w-10 text-amber-500" aria-hidden />
+                <p className="text-base font-extrabold text-slate-800">{preview.title}</p>
+                <p className="text-xs font-medium text-slate-600">
+                  {preview.description || "Structured printable activity workbook for home and classroom practice."}
+                </p>
+                <div className="flex flex-wrap justify-center gap-2 pt-1 text-[11px] font-bold text-indigo-700">
+                  <span className="rounded-full bg-indigo-50 px-2.5 py-1">Ages {preview.age_group}</span>
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 capitalize">{preview.category}</span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1">{preview.total_pages} Pages</span>
+                </div>
+              </div>
             </div>
-            <div className="p-3">
+            <div className="space-y-2 p-4">
+              <p className="text-center text-xs font-semibold text-slate-500">
+                {creditPillText}
+              </p>
               <button
                 type="button"
-                onClick={() => claimOrBuy(preview)}
-                className="w-full rounded-2xl bg-indigo-500 py-3 text-sm font-extrabold text-white"
+                disabled={downloadingId === preview.id}
+                onClick={() => void handleDownload(preview)}
+                className="w-full rounded-2xl bg-indigo-600 py-3 text-sm font-extrabold text-white shadow hover:bg-indigo-700 disabled:opacity-60"
               >
-                Download PDF
+                {!user || quota.tier === "free" || quota.limit <= 0
+                  ? "Upgrade to Download Full PDF"
+                  : quota.unlockedIds.includes(preview.id)
+                    ? "Download Unlocked PDF (0 extra credits)"
+                    : `Download Full PDF (${quota.remaining}/${quota.limit} left)`}
               </button>
             </div>
           </div>
         </div>
       )}
+
       <ProUpgradeModal
         open={proModalOpen}
         onClose={() => setProModalOpen(false)}
-        title="Unlock Pro Printable Worksheets"
-        description="All printable PDF workbooks and activity bundles require Growva Junior Pro. Upgrade to download and print unlimited activity sheets!"
+        title="Unlock Printable PDF Downloads"
+        description="Worksheet previews are free for everyone! Upgrade to Basic Pro (1 PDF download/month) or Full Membership (6 PDF downloads/month) to download full printable workbooks."
       />
     </div>
   );

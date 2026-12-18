@@ -10,6 +10,7 @@ const BYPASS_ROUTES = [
   "/signup",
   "/sign-up",
   "/forgot-password",
+  "/reset-password",
   "/onboarding",
   "/terms",
   "/privacy",

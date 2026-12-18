@@ -1,8 +1,8 @@
 "use client";
 
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import type { GrovyMood } from "@/utils/grovy";
 import type { PlacedItemEntry } from "@/utils/rooms/storage";
@@ -28,6 +28,96 @@ function itemToWorldXZ(x: number, y: number): [number, number] {
   const wx = (x - 0.5) * 7.6;
   const wz = -2.25 + ((y - 0.52) / 0.36) * 4.4;
   return [wx, wz];
+}
+
+/**
+ * Draws a crisp, word-wrapped speech bubble onto an offscreen 2D canvas
+ * so Grovy's 3D bubble avoids drei <Html> nested React roots & DOM unmount races.
+ */
+function drawSpeechBubble(canvas: HTMLCanvasElement, text: string) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const measureAndWrap = (fontSize: number, maxTextW: number) => {
+    ctx.font = `800 ${fontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    const words = text.trim().split(/\s+/);
+    const lines: string[] = [];
+    let current = "";
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxTextW) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  };
+
+  let fontSize = 34;
+  const padX = 42;
+  const maxBoxW = w - 48;
+  let lines = measureAndWrap(fontSize, maxBoxW - padX * 2);
+  if (lines.length > 2) {
+    fontSize = 28;
+    lines = measureAndWrap(fontSize, maxBoxW - padX * 2).slice(0, 3);
+  }
+
+  let widestLine = 0;
+  ctx.font = `800 ${fontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  for (const line of lines) {
+    widestLine = Math.max(widestLine, ctx.measureText(line).width);
+  }
+
+  const lineHeight = fontSize * 1.24;
+  const boxW = Math.max(240, Math.min(maxBoxW, widestLine + padX * 2));
+  const boxH = Math.max(82, lines.length * lineHeight + 38);
+  const bx = (w - boxW) / 2;
+  const by = Math.max(12, h - 38 - boxH);
+  const radius = Math.min(34, boxH / 2);
+
+  // Bubble shape + pointer tail with soft shadow
+  ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+  ctx.shadowBlur = 16;
+  ctx.shadowOffsetY = 6;
+  ctx.beginPath();
+  ctx.moveTo(bx + radius, by);
+  ctx.lineTo(bx + boxW - radius, by);
+  ctx.quadraticCurveTo(bx + boxW, by, bx + boxW, by + radius);
+  ctx.lineTo(bx + boxW, by + boxH - radius);
+  ctx.quadraticCurveTo(bx + boxW, by + boxH, bx + boxW - radius, by + boxH);
+  ctx.lineTo(w / 2 + 16, by + boxH);
+  ctx.lineTo(w / 2, by + boxH + 18);
+  ctx.lineTo(w / 2 - 16, by + boxH);
+  ctx.lineTo(bx + radius, by + boxH);
+  ctx.quadraticCurveTo(bx, by + boxH, bx, by + boxH - radius);
+  ctx.lineTo(bx, by + radius);
+  ctx.quadraticCurveTo(bx, by, bx + radius, by);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.97)";
+  ctx.fill();
+  ctx.restore();
+
+  // Warm amber border matching Grovy's UI palette
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = "#fcd34d";
+  ctx.stroke();
+
+  // Centered bold text
+  ctx.fillStyle = "#1e293b";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const startY = by + boxH / 2 - ((lines.length - 1) * lineHeight) / 2;
+  lines.forEach((line, idx) => {
+    ctx.fillText(line, w / 2, startY + idx * lineHeight);
+  });
 }
 
 /**
@@ -88,6 +178,7 @@ const GrovyLion3D = memo(function GrovyLion3D({
   const flLegRef = useRef<THREE.Group>(null);
   const frLegRef = useRef<THREE.Group>(null);
   const blLegRef = useRef<THREE.Group>(null);
+  const [bubbleTexture, setBubbleTexture] = useState<THREE.CanvasTexture | null>(null);
   const brLegRef = useRef<THREE.Group>(null);
 
   // Live kinematic state (pure refs -> 60fps, zero React re-renders!)
@@ -287,6 +378,25 @@ const GrovyLion3D = memo(function GrovyLion3D({
   });
 
   const sleeping = isNight || mood === "sleep";
+  const bubbleText = speechText ?? (sleeping ? "Zzz... 🌙" : null);
+
+  useEffect(() => {
+    if (!bubbleText || typeof document === "undefined") {
+      setBubbleTexture(null);
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 240;
+    drawSpeechBubble(canvas, bubbleText);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    setBubbleTexture(tex);
+    return () => {
+      tex.dispose();
+    };
+  }, [bubbleText]);
 
   return (
     <group ref={moverRef} position={[2.6, 0, 1.35]}>
@@ -624,13 +734,21 @@ const GrovyLion3D = memo(function GrovyLion3D({
         </group>
       </group>
 
-      {/* Speech Bubble floating cleanly above Grovy */}
-      {(speechText || sleeping) && (
-        <Html position={[0, 1.18, 0]} center distanceFactor={8} zIndexRange={[20, 0]}>
-          <div className="pointer-events-none min-w-[140px] max-w-[210px] rounded-2xl border-2 border-amber-300 bg-white/95 px-3 py-1.5 text-center text-xs font-extrabold text-slate-800 shadow-xl">
-            {speechText ?? "Zzz... 🌙"}
-          </div>
-        </Html>
+      {/* Speech Bubble floating cleanly above Grovy (pure Three.js Sprite — zero nested React roots) */}
+      {bubbleTexture && (
+        <sprite
+          position={[0, 1.24, 0]}
+          scale={[2.35, 0.88, 1]}
+          renderOrder={12}
+          raycast={() => null}
+        >
+          <spriteMaterial
+            map={bubbleTexture}
+            transparent
+            depthWrite={false}
+            depthTest={false}
+          />
+        </sprite>
       )}
     </group>
   );

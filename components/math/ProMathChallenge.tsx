@@ -9,7 +9,7 @@ import { MATH_FRUITS, type ProPuzzle } from "@/utils/mathLab";
 type ProMathChallengeProps = {
   puzzle: ProPuzzle;
   locked: boolean;
-  onSolve: (choice: number) => void;
+  onSolve: (choice: number | string) => void;
   onMiss: (coach?: string) => void;
 };
 
@@ -25,7 +25,7 @@ function BigNumber({
   value,
   label,
 }: {
-  value: number | null;
+  value: number | string | null;
   label?: string;
 }) {
   return (
@@ -48,32 +48,29 @@ export default function ProMathChallenge({
   onSolve,
   onMiss,
 }: ProMathChallengeProps) {
-  const [celebrateChoice, setCelebrateChoice] = useState<number | null>(null);
-  const [wiggleChoice, setWiggleChoice] = useState<number | null>(null);
+  const [celebrateChoice, setCelebrateChoice] = useState<number | string | null>(
+    null,
+  );
+  const [wiggleChoice, setWiggleChoice] = useState<number | string | null>(null);
+  const [showHint, setShowHint] = useState(false);
 
   useEffect(() => {
     setCelebrateChoice(null);
     setWiggleChoice(null);
+    setShowHint(false);
   }, [puzzle.id]);
 
-  const onPick = (value: number) => {
+  const onPick = (value: number | string) => {
     if (locked) return;
-    if (value === puzzle.answer) {
+    if (String(value) === String(puzzle.answer)) {
       setCelebrateChoice(value);
       onSolve(value);
       return;
     }
     setWiggleChoice(value);
+    setShowHint(true);
     window.setTimeout(() => setWiggleChoice(null), 400);
-    const tip =
-      puzzle.kind === "multiply"
-        ? "Count each row in the array, then try again!"
-        : puzzle.kind === "missingFactor"
-          ? "Think: how many groups make that total?"
-          : puzzle.kind === "hardSub"
-            ? "Start big, take away carefully!"
-            : "Add the two numbers step by step!";
-    onMiss(tip);
+    onMiss(puzzle.hintText ?? "Look closely at the numbers and try again!");
   };
 
   const fruit = MATH_FRUITS[puzzle.fruit];
@@ -84,7 +81,7 @@ export default function ProMathChallenge({
     <div className="space-y-5">
       <div className="rounded-[1.75rem] border-4 border-white bg-white/90 p-4 shadow-[0_15px_30px_rgba(0,0,0,0.1)] backdrop-blur-xl sm:p-6">
         <p className="mb-1 text-center text-sm font-extrabold uppercase tracking-wide text-violet-700">
-          Pro challenge · 7–8 · {puzzle.kind}
+          Pro challenge · 7–8 · {puzzle.categoryLabel}
         </p>
         <p className="mb-4 text-center text-lg font-extrabold text-slate-800 sm:text-xl">
           {puzzle.prompt}
@@ -94,17 +91,30 @@ export default function ProMathChallenge({
           <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
             <BigNumber value={puzzle.left} label="start" />
             <OpBadge>{puzzle.kind === "hardAdd" ? "+" : "−"}</OpBadge>
-            <BigNumber value={puzzle.right} label={puzzle.kind === "hardAdd" ? "add" : "take away"} />
+            <BigNumber
+              value={puzzle.right}
+              label={puzzle.kind === "hardAdd" ? "add" : "take away"}
+            />
             <OpBadge>=</OpBadge>
             <BigNumber value={celebrateChoice} label="?" />
           </div>
         )}
 
+        {puzzle.kind === "divide" && (
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
+            <BigNumber value={puzzle.left} label="total" />
+            <OpBadge>÷</OpBadge>
+            <BigNumber value={puzzle.right} label="groups" />
+            <OpBadge>=</OpBadge>
+            <BigNumber value={celebrateChoice} label="each" />
+          </div>
+        )}
+
         {puzzle.kind === "missingFactor" && (
           <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
-            <BigNumber value={puzzle.left} />
-            <OpBadge>×</OpBadge>
             <BigNumber value={celebrateChoice} label="?" />
+            <OpBadge>×</OpBadge>
+            <BigNumber value={puzzle.left} />
             <OpBadge>=</OpBadge>
             <BigNumber value={puzzle.right} label="total" />
           </div>
@@ -117,6 +127,99 @@ export default function ProMathChallenge({
             <BigNumber value={puzzle.right} label="in each" />
             <OpBadge>=</OpBadge>
             <BigNumber value={celebrateChoice} label="?" />
+          </div>
+        )}
+
+        {(puzzle.kind === "missingEquation" ||
+          puzzle.kind === "rounding" ||
+          puzzle.kind === "timeMoney") &&
+          puzzle.displayEquation && (
+            <div className="mx-auto mb-3 max-w-md rounded-2xl border-2 border-violet-200 bg-violet-50/90 px-4 py-3 text-center">
+              <p className="text-2xl font-black tracking-wide text-violet-900 sm:text-3xl">
+                {celebrateChoice != null && puzzle.kind === "missingEquation"
+                  ? puzzle.displayEquation.replace("__", String(celebrateChoice))
+                  : puzzle.displayEquation}
+              </p>
+            </div>
+          )}
+
+        {puzzle.kind === "factFamily" && puzzle.triangle && (
+          <div className="mx-auto mb-3 flex max-w-xs flex-col items-center gap-2 rounded-2xl border-2 border-violet-200 bg-gradient-to-b from-violet-50 to-indigo-50 p-4">
+            <BigNumber
+              value={
+                puzzle.triangle.missing === "top"
+                  ? celebrateChoice
+                  : puzzle.triangle.top
+              }
+              label="product"
+            />
+            <p className="text-xs font-extrabold uppercase tracking-wider text-violet-600">
+              × and ÷ Family
+            </p>
+            <div className="flex items-center gap-6">
+              <BigNumber value={puzzle.triangle.left} label="factor" />
+              <BigNumber
+                value={
+                  puzzle.triangle.missing === "right"
+                    ? celebrateChoice
+                    : puzzle.triangle.right
+                }
+                label="factor"
+              />
+            </div>
+          </div>
+        )}
+
+        {puzzle.kind === "fraction" && puzzle.fractionVisual && (
+          <div className="mx-auto mb-3 max-w-sm space-y-2 rounded-2xl border-2 border-violet-200 bg-violet-50/80 p-4">
+            <div className="flex gap-1.5">
+              {Array.from({ length: puzzle.fractionVisual.denominator }, (_, idx) => {
+                const filled = idx < puzzle.fractionVisual!.numerator;
+                return (
+                  <div
+                    key={idx}
+                    className={`h-12 flex-1 rounded-xl border-2 transition-colors ${
+                      filled
+                        ? "border-violet-600 bg-gradient-to-b from-violet-400 to-indigo-500 shadow-inner"
+                        : "border-violet-200 bg-white"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+            <p className="text-center text-xs font-bold text-violet-700">
+              {puzzle.fractionVisual.numerator} shaded out of{" "}
+              {puzzle.fractionVisual.denominator} equal slices
+            </p>
+          </div>
+        )}
+
+        {puzzle.kind === "placeValue" && puzzle.placeHighlight && (
+          <div className="mb-3 flex items-center justify-center gap-3">
+            {puzzle.placeHighlight.numberStr.split("").map((ch, idx) => {
+              const active = idx === puzzle.placeHighlight!.digitIndex;
+              return (
+                <div
+                  key={`${ch}-${idx}`}
+                  className={`flex h-16 w-14 items-center justify-center rounded-2xl border-4 text-3xl font-black shadow-md ${
+                    active
+                      ? "border-amber-400 bg-gradient-to-b from-amber-200 to-yellow-300 text-amber-950 scale-110"
+                      : "border-white bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {ch}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {puzzle.kind === "wordProblem" && (
+          <div className="mx-auto mb-2 flex max-w-sm items-center justify-center gap-2 rounded-2xl bg-amber-50/80 px-4 py-2 text-sm font-bold text-amber-900">
+            <span className="text-2xl" aria-hidden>
+              {fruit.emoji}
+            </span>
+            <span>Read carefully, pick the matching card!</span>
           </div>
         )}
 
@@ -174,6 +277,12 @@ export default function ProMathChallenge({
               </div>
             </div>
           )}
+
+        {showHint && puzzle.hintText && (
+          <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-center text-xs font-bold text-amber-900">
+            💡 Tip: {puzzle.hintText}
+          </p>
+        )}
       </div>
 
       <div>
@@ -181,15 +290,15 @@ export default function ProMathChallenge({
           Pick the answer
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
-          {puzzle.choices.map((n) => (
+          {puzzle.choices.map((val) => (
             <NumberCard
-              key={`${puzzle.id}-${n}`}
-              value={n}
+              key={`${puzzle.id}-${val}`}
+              value={val}
               locked={locked}
-              celebrate={celebrateChoice === n}
-              wiggle={wiggleChoice === n}
-              wrongFlash={wiggleChoice === n}
-              onPick={() => onPick(n)}
+              celebrate={celebrateChoice === val}
+              wiggle={wiggleChoice === val}
+              wrongFlash={wiggleChoice === val}
+              onPick={() => onPick(val)}
             />
           ))}
         </div>

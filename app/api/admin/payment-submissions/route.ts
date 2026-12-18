@@ -19,5 +19,23 @@ export async function GET() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  return NextResponse.json({ submissions: data ?? [] });
+  const rows = data ?? [];
+  const signedRows = await Promise.all(
+    rows.map(async (row) => {
+      if (!row.receipt_path) return row;
+      try {
+        const { data: signed } = await auth.supabase.storage
+          .from("payment_receipts")
+          .createSignedUrl(row.receipt_path, 3600);
+        if (signed?.signedUrl) {
+          return { ...row, receipt_url: signed.signedUrl };
+        }
+      } catch {
+        // Keep stored URL if signed URL generation fails
+      }
+      return row;
+    }),
+  );
+
+  return NextResponse.json({ submissions: signedRows });
 }

@@ -27,6 +27,8 @@ import {
 } from "@/components/games/bloom-blast/levelsConfig";
 import { playBloomBoom, playBloomCancel } from "@/components/games/bloom-blast/audio";
 import {
+  formatBloomPraiseLine,
+  nextBloomPraise,
   speakBloomBoom,
   stopBloomSpeech,
 } from "@/components/games/bloom-blast/speech";
@@ -382,17 +384,19 @@ export default function BloomBoard({
         }
       }
       // L1 = shape only · L3 = colour only · L2 keeps adjective+shape
-      const boomLabel =
+      const matchLabel =
         boomVoiceLabel(level, speakKind).trim() || speakKind.shapeName;
+      const praiseWord = nextBloomPraise();
+      const spokenFeedback = formatBloomPraiseLine(matchLabel, praiseWord);
 
       setShattering(keys);
       spawnShards(cells, speakKind.glow);
       playBloomBoom();
       stopBloomSpeech();
-      speakBloomBoom(boomLabel);
+      speakBloomBoom(matchLabel, praiseWord);
       triggerHaptic(28);
       onMatch(
-        { ...speakKind, speakLabel: boomLabel },
+        { ...speakKind, speakLabel: spokenFeedback },
         cells.length,
       );
 
@@ -586,7 +590,7 @@ export default function BloomBoard({
   return (
     <div
       ref={boardRef}
-      className="relative touch-none select-none rounded-[1.75rem] border border-amber-900/20 bg-gradient-to-b from-lime-100/90 via-emerald-50 to-amber-50 p-2 shadow-inner sm:p-3"
+      className={`relative touch-none select-none rounded-2xl border border-amber-900/20 bg-gradient-to-b ${level.bgTheme ?? "from-lime-100/90 via-emerald-50 to-amber-50"} p-1 shadow-inner sm:rounded-[1.75rem] sm:p-3`}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
@@ -599,11 +603,11 @@ export default function BloomBoard({
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-[1.75rem] ring-4 ring-amber-800/25"
+        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-amber-800/20 sm:rounded-[1.75rem] sm:ring-4 sm:ring-amber-800/25"
       />
 
       <div
-        className="relative grid gap-1.5 sm:gap-2"
+        className="relative grid gap-1 sm:gap-2"
         style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}
       >
         {board.map((row, r) =>
@@ -661,12 +665,13 @@ export default function BloomBoard({
                     : "Drag onto a neighbor to swap."
                 }`}
               >
-                <span className="relative flex h-full w-full items-center justify-center pb-3">
+                <span className="relative flex h-full w-full items-center justify-center pb-2 sm:pb-3">
                   <ShapeGlyph
                     shape={piece.kind.shape}
                     fill={piece.kind.fill}
                     glow={piece.kind.glow}
                     size={piece.kind.size}
+                    emoji={piece.kind.emoji}
                     sizeLabel={
                       level.challenge.type === "size"
                         ? level.challenge.sizeLabel
@@ -698,7 +703,7 @@ export default function BloomBoard({
                   {level.group === 3 &&
                     (level.id === 15 || level.id === 16) &&
                     piece.kind.displayWord && (
-                    <span className="pointer-events-none absolute inset-x-0.5 top-1/2 -translate-y-1/2 truncate text-center text-[0.6rem] font-black leading-tight tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] sm:text-[0.7rem]">
+                    <span className="pointer-events-none absolute inset-x-0.5 top-1/2 -translate-y-1/2 truncate text-center text-xs font-black leading-tight tracking-wide text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] sm:text-[0.7rem]">
                       {piece.kind.displayWord}
                     </span>
                   )}
@@ -732,6 +737,7 @@ export default function BloomBoard({
             fill={drag.piece.kind.fill}
             glow={drag.piece.kind.glow}
             size={drag.piece.kind.size}
+            emoji={drag.piece.kind.emoji}
             sizeLabel={
               level.challenge.type === "size"
                 ? level.challenge.sizeLabel

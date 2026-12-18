@@ -14,6 +14,9 @@ type AuthContextValue = {
   signOut: () => Promise<void>;
 };
 
+const PROFILE_SELECT_COLUMNS =
+  "id, parent_email, child_nickname, target_age_group, avatar_id, subscription_status, subscription_expires_at, is_pro, is_admin, family_pack, tos_accepted_at, country, school_code, school_id, school_monthly_price_pkr, stars, unlocked_trophies, unlocked_badges, unlocked_toys, reduce_motion, created_at, updated_at";
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 function mapProfile(
@@ -31,7 +34,8 @@ function mapProfile(
     avatar_id: (row.avatar_id as string) ?? null,
     subscription_status: (row.subscription_status as Profile["subscription_status"]) ?? "free",
     subscription_expires_at: (row.subscription_expires_at as string) ?? null,
-    is_admin: flagged || isAdminEmail(parentEmail) || isAdminEmail(authEmail),
+    is_pro: Boolean(row.is_pro),
+    is_admin: flagged || isAdminEmail(authEmail),
     family_pack: Boolean(row.family_pack),
     tos_accepted_at: (row.tos_accepted_at as string) ?? null,
     country: (row.country as string) ?? authCountry ?? null,
@@ -81,7 +85,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
 
       const fetchRow = async () =>
-        client.from("profiles").select("*").eq("id", userId).maybeSingle();
+        client
+          .from("profiles")
+          .select(PROFILE_SELECT_COLUMNS)
+          .eq("id", userId)
+          .maybeSingle();
 
       let { data, error } = await fetchRow();
 
@@ -147,6 +155,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!supabase) return;
 
     const init = async () => {
+      if (typeof window !== "undefined" && window.location.pathname !== "/reset-password") {
+        const params = new URLSearchParams(window.location.search);
+        const hasCode = Boolean(params.get("code"));
+        const isRecoveryParam =
+          window.location.hash.includes("type=recovery") ||
+          params.get("type") === "recovery";
+        let pendingReset = false;
+        try {
+          pendingReset = window.localStorage.getItem("pending_password_reset") === "1";
+        } catch {
+          pendingReset = false;
+        }
+
+        if (isRecoveryParam || (hasCode && pendingReset)) {
+          window.location.replace(
+            `/reset-password${window.location.search}${window.location.hash}`,
+          );
+          return;
+        }
+      }
+
       const { data } = await supabase.auth.getUser();
       setUser(data.user ?? null);
       if (data.user) {
@@ -171,9 +200,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     init();
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, session) => {
       const nextUser = session?.user ?? null;
       setUser(nextUser);
+
+      // Always route password recovery links to the Set New Password screen (never dashboard)
+      if (
+        event === "PASSWORD_RECOVERY" &&
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/reset-password"
+      ) {
+        window.location.replace("/reset-password");
+        return;
+      }
+
       if (nextUser) {
         const metaCountry =
           typeof nextUser.user_metadata?.country === "string"

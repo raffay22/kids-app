@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/utils/supabase/admin";
-import { DEFAULT_PAYMENT_SETTINGS } from "@/app/api/payment-settings/route";
+import { DEFAULT_PAYMENT_SETTINGS } from "@/lib/paymentSettings";
 
 export const dynamic = "force-dynamic";
 

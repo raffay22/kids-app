@@ -408,7 +408,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
       <div className="space-y-4">
         {/* Level Selector Bar for Leveled Categories (Pronouns & Adjectives: Basic, Advanced, Pro) */}
         {isLeveledCategory && (
-          <div className="kid-card flex flex-col gap-2.5 border-indigo-200 bg-white/95 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="kid-card flex flex-col gap-2 border-indigo-200 bg-white/95 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2.5 sm:p-4">
             <div>
               <p className="text-xs font-black uppercase tracking-wider text-indigo-600">
                 {isPronoun ? "Pronouns Level" : "Adjectives Level"} · Step-by-Step Learning
@@ -429,7 +429,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
                       triggerHaptic(25);
                       setLevel(tab.id);
                     }}
-                    className={`flex flex-col items-start rounded-2xl border-2 border-b-4 px-4 py-2 text-left transition ${
+                    className={`flex flex-col items-start rounded-xl border-2 border-b-4 px-2.5 py-1.5 text-left transition sm:rounded-2xl sm:px-4 sm:py-2 ${
                       isActive
                         ? `${tab.badgeClass} ring-2 ring-indigo-400 ring-offset-1`
                         : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-white"
@@ -447,7 +447,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
         {/* Prompt card */}
         <motion.div
           key={card.id}
-          className={`kid-card flex flex-col items-center p-8 ${style.card}`}
+          className={`kid-card flex flex-col items-center p-4 sm:p-8 ${style.card}`}
           initial={{ opacity: 0, y: 12, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={springTransition}
@@ -540,7 +540,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
                   ? "Hear the sentence"
                   : "Hear the word only"
             }
-            className="mt-4 flex items-center gap-2 rounded-2xl border-b-4 border-white/60 bg-white/90 px-5 py-2.5 text-base font-semibold text-slate-700 shadow-lg active:translate-y-0.5"
+            className="mt-2.5 flex items-center gap-1.5 rounded-xl border-b-2 border-white/60 bg-white/90 px-3.5 py-1.5 text-sm font-semibold text-slate-700 shadow-md active:translate-y-0.5 sm:mt-4 sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-5 sm:py-2.5 sm:text-base sm:shadow-lg"
           >
             <Volume2 className="h-5 w-5" aria-hidden />
             Hear it
@@ -561,7 +561,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
         </div>
 
         {/* Answer grid */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           {choices.map((choice) => {
             const isSelected = selected === choice;
             return (
@@ -583,7 +583,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
                   setSelected(choice);
                   setFeedback(null);
                 }}
-                className={`rounded-3xl border-4 border-b-8 p-5 text-xl font-bold shadow-xl transition-colors ${
+                className={`rounded-2xl border-2 border-b-4 px-3 py-2.5 text-base font-bold shadow-md transition-colors sm:rounded-3xl sm:border-4 sm:border-b-8 sm:p-5 sm:text-xl sm:shadow-xl ${
                   isSelected
                     ? "border-indigo-500 bg-white ring-4 ring-indigo-300"
                     : `${style.card} hover:bg-white/90`
@@ -609,7 +609,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
             transition={springTransition}
             disabled={!selected}
             onClick={() => void handleConfirm()}
-            className="btn-3d-success flex flex-1 items-center justify-center gap-2 py-4 text-lg disabled:opacity-50"
+            className="btn-3d-success flex flex-1 items-center justify-center gap-2 py-2.5 text-sm sm:py-4 sm:text-lg disabled:opacity-50"
           >
             <CheckCircle2 className="h-5 w-5" aria-hidden />
             Confirm Choice
@@ -619,7 +619,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
             <MotionPressable
               onClick={() => void handleSpeech()}
               ariaLabel="Speak your answer"
-              className="btn-3d-white flex items-center justify-center gap-2 px-6 py-4 text-lg text-indigo-700"
+              className="btn-3d-white flex items-center justify-center gap-2 px-4 py-2.5 text-sm text-indigo-700 sm:px-6 sm:py-4 sm:text-lg"
             >
               <Mic className={`h-6 w-6 ${isListening ? "animate-pulse text-rose-500" : ""}`} aria-hidden />
               {isInitializingVosk ? "Initializing voice model…" : "Speak"}

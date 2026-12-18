@@ -3,9 +3,8 @@
 import { motion } from "framer-motion";
 import { ArrowRight, BookOpen, Star } from "lucide-react";
 import {
-  ALL_READING_TOPICS,
   READING_LEVELS,
-  getTopicsByLevel,
+  TOTAL_READING_TOPICS_COUNT,
   type ReadingLevel,
 } from "@/utils/readingTopics";
 import { triggerHaptic } from "@/utils/haptics";
@@ -43,7 +42,7 @@ export default function ReadingLevelSelector({
         <div className="inline-flex items-center gap-2 rounded-2xl border-2 border-amber-200 bg-white/90 px-4 py-2.5 shadow-sm">
           <Star className="h-6 w-6 fill-amber-400 text-amber-500" aria-hidden />
           <span className="text-base font-extrabold text-slate-800">
-            {totalCompleted} / {ALL_READING_TOPICS.length}
+            {totalCompleted} / {TOTAL_READING_TOPICS_COUNT}
           </span>
           <span className="text-sm font-medium text-slate-500">Read</span>
         </div>
@@ -51,9 +50,12 @@ export default function ReadingLevelSelector({
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {READING_LEVELS.map((meta, idx) => {
-          const levelTopics = getTopicsByLevel(meta.level);
-          const doneCount = levelTopics.filter((t) => completedIds.has(t.id)).length;
-          const pct = Math.round((doneCount / levelTopics.length) * 100);
+          const prefix = `l${meta.level}-`;
+          let doneCount = 0;
+          completedIds.forEach((id) => {
+            if (id.startsWith(prefix)) doneCount += 1;
+          });
+          const pct = Math.round((doneCount / meta.topicCount) * 100);
 
           return (
             <motion.button
@@ -81,7 +83,7 @@ export default function ReadingLevelSelector({
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-3 py-1 text-xs font-bold text-slate-700 shadow-sm">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden />
-                    {doneCount}/{levelTopics.length}
+                    {doneCount}/{meta.topicCount}
                   </span>
                 </div>
 

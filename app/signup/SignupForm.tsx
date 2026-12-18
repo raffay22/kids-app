@@ -24,6 +24,11 @@ export default function SignupForm() {
   const { user, refreshProfile } = useAuth();
   const searchParams = useSearchParams();
   const schoolToken = searchParams.get("school_token")?.trim() || "";
+  const rawRedirect = searchParams.get("redirect")?.trim() || "";
+  const safeRedirect =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
+      ? rawRedirect
+      : "";
 
   const supabase = useMemo(() => {
     try {
@@ -39,6 +44,8 @@ export default function SignupForm() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [emailConfirmationSent, setEmailConfirmationSent] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendFeedback, setResendFeedback] = useState<string | null>(null);
   const [school, setSchool] = useState<SchoolPreview | null>(null);
   const [schoolError, setSchoolError] = useState<string | null>(null);
 
@@ -121,15 +128,26 @@ export default function SignupForm() {
       }
     }
 
+    const trimmedEmail = email.trim();
+    const nextLoginParams = new URLSearchParams({
+      verified: "true",
+      email: trimmedEmail,
+    });
+    if (schoolToken) {
+      nextLoginParams.set("school_token", schoolToken);
+    }
+    if (safeRedirect) {
+      nextLoginParams.set("redirect", safeRedirect);
+    }
     const emailRedirectTo =
       typeof window !== "undefined"
-        ? `${window.location.origin}/login${
-            schoolToken ? `?school_token=${encodeURIComponent(schoolToken)}` : ""
-          }`
+        ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+            `/login?${nextLoginParams.toString()}`,
+          )}`
         : undefined;
 
     const { data, error: authError } = await supabase.auth.signUp({
-      email,
+      email: trimmedEmail,
       password,
       options: {
         emailRedirectTo,
@@ -238,63 +256,165 @@ export default function SignupForm() {
     }
 
     setLoading(false);
-    router.push("/onboarding");
+    router.push(safeRedirect || "/onboarding");
     router.refresh();
   };
 
   if (emailConfirmationSent) {
+    const trimmedEmail = email.trim();
+    const loginParams = new URLSearchParams({
+      email: trimmedEmail,
+      from: "signup",
+    });
+    if (schoolToken) {
+      loginParams.set("school_token", schoolToken);
+    }
+    if (safeRedirect) {
+      loginParams.set("redirect", safeRedirect);
+    }
+    const loginHref = `/login?${loginParams.toString()}`;
+
+    const handleResendLink = async () => {
+      if (!supabase || resending || !trimmedEmail) return;
+      setResending(true);
+      setResendFeedback(null);
+      try {
+        const resendNextParams = new URLSearchParams({
+          verified: "true",
+          email: trimmedEmail,
+        });
+        if (schoolToken) {
+          resendNextParams.set("school_token", schoolToken);
+        }
+        const redirectUrl =
+          typeof window !== "undefined"
+            ? `${window.location.origin}/auth/callback?next=${encodeURIComponent(
+                `/login?${resendNextParams.toString()}`,
+              )}`
+            : undefined;
+        const { error: resendErr } = await supabase.auth.resend({
+          type: "signup",
+          email: trimmedEmail,
+          options: { emailRedirectTo: redirectUrl },
+        });
+        if (resendErr) {
+          setResendFeedback(resendErr.message);
+        } else {
+          setResendFeedback("Verification link resent! Please check your inbox & spam folder.");
+        }
+      } catch {
+        setResendFeedback("Could not resend right now. Please try again in a moment.");
+      } finally {
+        setResending(false);
+      }
+    };
+
     return (
       <AuthCard
-        title="Check Your Email"
-        subtitle="Verification link sent!"
-        footer={
-          <>
-            Already confirmed?{" "}
-            <Link
-              href={
-                schoolToken
-                  ? `/login?school_token=${encodeURIComponent(schoolToken)}`
-                  : "/login"
-              }
-              className="font-semibold text-indigo-600 hover:underline"
-            >
-              Sign in
-            </Link>
-          </>
-        }
+        title="Check Your Email! 📩"
+        subtitle="اپنا ای میل چیک کریں! · Verification link sent"
+        maxWidthClass="max-w-2xl"
       >
-        <div className="space-y-4 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <Mail className="h-8 w-8" />
-          </div>
-
-          {/* Green Confirmation Alert Card */}
-          <div className="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-4 text-emerald-950 shadow-sm text-left">
-            <p className="text-sm sm:text-base font-bold leading-relaxed text-emerald-900">
-              📩 We have sent a verification link to your email! Please check your inbox (and spam folder) to activate your account.
+        <div className="space-y-5">
+          {/* Animated Mail Delivery Header */}
+          <div className="flex flex-col items-center justify-center gap-2 text-center">
+            <div className="inline-flex items-center gap-3 rounded-full border-2 border-emerald-200 bg-gradient-to-r from-emerald-50 via-white to-indigo-50 px-5 py-2.5 shadow-sm">
+              <span className="animate-bounce text-2xl sm:text-3xl" aria-hidden>
+                ✉️
+              </span>
+              <span className="text-lg font-black text-emerald-500" aria-hidden>
+                ➔
+              </span>
+              <span className="animate-pulse text-2xl sm:text-3xl" aria-hidden>
+                📬
+              </span>
+            </div>
+            <p className="mt-1 rounded-xl border border-slate-200 bg-slate-100/90 px-4 py-2 font-mono text-sm font-extrabold text-slate-900 break-all">
+              {trimmedEmail}
             </p>
           </div>
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Verification link sent to:
-          </p>
-          <p className="rounded-xl bg-slate-100 px-3 py-2.5 font-mono text-sm font-bold text-slate-900 break-all">
-            {email}
-          </p>
-          <p className="text-sm text-slate-600">
-            Please click the link in your email to activate your account. Once verified, you can sign in to set up your child&apos;s learning profile!
-          </p>
-          <div className="pt-2">
-            <Link
-              href={
-                schoolToken
-                  ? `/login?school_token=${encodeURIComponent(schoolToken)}`
-                  : "/login"
-              }
-              className="inline-flex w-full items-center justify-center rounded-2xl bg-indigo-600 py-3 text-base font-bold text-white shadow-md transition hover:bg-indigo-700"
+          {/* Bilingual Confirmation Instructions (Side-by-Side on Desktop, Stacked on Mobile) */}
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            {/* English Column */}
+            <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-50/90 p-4 text-left text-emerald-950 shadow-sm">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+                🇬🇧 English
+              </p>
+              <h2 className="mt-1 text-base font-extrabold text-emerald-900">
+                Check Your Email! 📩
+              </h2>
+              <p className="mt-1.5 text-sm text-emerald-900/90">
+                We have sent a verification link to:{" "}
+                <strong className="break-all font-bold text-slate-900">{trimmedEmail}</strong>
+              </p>
+              <p className="mt-3 text-xs font-extrabold uppercase tracking-wide text-emerald-800">
+                Important Next Steps:
+              </p>
+              <ol className="mt-1.5 list-decimal space-y-1.5 pl-4 text-sm font-medium leading-relaxed text-emerald-950">
+                <li>Open your email inbox and tap the confirmation link.</li>
+                <li>
+                  <strong>Come back to this screen</strong> and tap the button below to log in with
+                  your email and password.
+                </li>
+              </ol>
+            </div>
+
+            {/* Urdu Column */}
+            <div
+              dir="rtl"
+              className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/90 p-4 text-right text-indigo-950 shadow-sm"
             >
-              Go to Sign In
+              <p className="text-xs font-extrabold text-indigo-700">🇵🇰 اردو (Urdu)</p>
+              <h2 className="mt-1 text-base font-extrabold text-indigo-900">
+                اپنا ای میل چیک کریں! 📩
+              </h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-indigo-900/90">
+                ہم نے آپ کے ای میل ایڈریس پر تصدیقی لنک بھیج دیا ہے:{" "}
+                <strong dir="ltr" className="inline-block break-all font-mono text-xs font-bold text-slate-900">
+                  {trimmedEmail}
+                </strong>
+              </p>
+              <p className="mt-3 text-xs font-extrabold text-indigo-800">ضروری اگلے اقدامات:</p>
+              <ol className="mt-1.5 space-y-1.5 text-sm font-medium leading-relaxed text-indigo-950">
+                <li>۱. اپنا ای میل ان باکس کھول کر تصدیقی لنک پر کلک کریں۔</li>
+                <li>
+                  ۲. <strong>واپس اسی اسکرین پر آئیں</strong> اور نیچے دیے گئے بٹن پر کلک کر کے
+                  اپنے ای میل اور پاس ورڈ سے لاگ ان کریں۔
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          {/* Prominent Failsafe Sign-In Button */}
+          <div className="pt-1">
+            <Link
+              href={loginHref}
+              className="flex w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-3.5 text-center text-white shadow-lg transition hover:opacity-95 active:scale-[0.99]"
+            >
+              <span className="text-base font-extrabold">Already Confirmed? Go to Sign In</span>
+              <span dir="rtl" className="text-sm font-bold text-indigo-100">
+                میں نے تصدیق کر لی ہے، لاگ ان کریں
+              </span>
             </Link>
+          </div>
+
+          {/* Secondary Resend Helper */}
+          <div className="text-center text-xs text-slate-600">
+            <span>Didn&apos;t get the email? Check Spam folder or </span>
+            <button
+              type="button"
+              onClick={() => void handleResendLink()}
+              disabled={resending}
+              className="font-bold text-indigo-600 underline-offset-2 hover:underline disabled:opacity-50"
+            >
+              {resending ? "Resending…" : "Resend Link"}
+            </button>
+            {resendFeedback && (
+              <p className="mt-2 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                {resendFeedback}
+              </p>
+            )}
           </div>
         </div>
       </AuthCard>

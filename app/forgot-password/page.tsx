@@ -31,7 +31,13 @@ export default function ForgotPasswordPage() {
     setError(null);
     setMessage(null);
 
-    const redirectTo = `${window.location.origin}/login`;
+    // Use clean /reset-password path (no query string) so Supabase Redirect URLs match reliably
+    const redirectTo = `${window.location.origin}/reset-password`;
+    try {
+      window.localStorage.setItem("pending_password_reset", "1");
+    } catch {
+      /* ignore */
+    }
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo,
     });

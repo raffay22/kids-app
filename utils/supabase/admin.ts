@@ -15,20 +15,15 @@ export async function requireAdmin() {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("is_admin, parent_email")
+    .select("is_admin")
     .eq("id", user.id)
     .maybeSingle();
 
-  const allowlisted =
-    isAdminEmail(user.email) || isAdminEmail(profile?.parent_email ?? null);
+  // Only trust verified Supabase Auth user.email (never user-editable profiles.parent_email)
+  const allowlisted = Boolean(user.email_confirmed_at) && isAdminEmail(user.email);
 
   if (profileError || (!profile?.is_admin && !allowlisted)) {
     return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
-  }
-
-  // Keep DB flag in sync when an allowlisted admin signs in
-  if (allowlisted && profile && !profile.is_admin) {
-    await supabase.from("profiles").update({ is_admin: true }).eq("id", user.id);
   }
 
   return { supabase, user };

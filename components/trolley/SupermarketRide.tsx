@@ -385,7 +385,7 @@ export default function SupermarketRide({
         </p>
       )}
 
-      <div className="relative h-[68vh] min-h-[420px] w-full">
+      <div className="relative h-[52vh] min-h-[300px] w-full sm:h-[68vh] sm:min-h-[420px]">
         <AisleWorld
           letters={letters}
           itemsBySection={itemsBySection}
@@ -404,16 +404,9 @@ export default function SupermarketRide({
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-4 py-3">
-        <button
-          type="button"
-          onClick={() => router.push("/")}
-          className="inline-flex items-center gap-1 rounded-2xl px-3 py-3 text-sm font-extrabold text-slate-600"
-        >
-          <Home className="h-4 w-4" aria-hidden />
-          Home
-        </button>
-        <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-col gap-2 bg-white px-3 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-3">
+        {/* Walk Back & Walk Forward — FIRST right under the trolley screen, side-by-side in one line */}
+        <div className="grid w-full grid-cols-2 gap-2 sm:order-2 sm:flex sm:w-auto sm:items-center sm:justify-center sm:gap-2">
           <button
             type="button"
             onPointerDown={() => {
@@ -425,7 +418,10 @@ export default function SupermarketRide({
             onPointerLeave={() => {
               travelRef.current = 0;
             }}
-            className="inline-flex items-center justify-center rounded-3xl border-b-8 border-sky-800 bg-sky-500 px-5 py-4 text-base font-black text-white"
+            onPointerCancel={() => {
+              travelRef.current = 0;
+            }}
+            className="inline-flex w-full items-center justify-center rounded-2xl border-b-4 border-sky-800 bg-sky-500 px-3 py-2.5 text-sm font-black text-white active:translate-y-0.5 sm:w-auto sm:rounded-3xl sm:border-b-8 sm:px-5 sm:py-4 sm:text-base"
           >
             Walk Back
           </button>
@@ -440,21 +436,36 @@ export default function SupermarketRide({
             onPointerLeave={() => {
               travelRef.current = 0;
             }}
-            className="inline-flex min-w-44 items-center justify-center gap-2 rounded-3xl border-b-8 border-emerald-800 bg-emerald-500 px-6 py-4 text-lg font-black text-white"
+            onPointerCancel={() => {
+              travelRef.current = 0;
+            }}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-2xl border-b-4 border-emerald-800 bg-emerald-500 px-3 py-2.5 text-sm font-black text-white active:translate-y-0.5 sm:w-auto sm:min-w-44 sm:gap-2 sm:rounded-3xl sm:border-b-8 sm:px-6 sm:py-4 sm:text-lg"
           >
             {rowUnlocked ? (
               "Walk Forward"
             ) : (
               <>
-                <Lock className="h-5 w-5" aria-hidden />
+                <Lock className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
                 Walk · {targetCount}/{TARGETS_PER_ROW}
               </>
             )}
           </button>
         </div>
-        <p className="max-w-[12rem] text-right text-xs font-bold text-slate-500">
-          Hold Walk Back to return to foods you passed.
-        </p>
+
+        {/* Home button placed AFTER Walk & Walk Back on mobile so kids never tap Home by mistake */}
+        <div className="flex items-center justify-between gap-2 sm:contents">
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            className="inline-flex items-center gap-1 rounded-2xl px-2.5 py-1.5 text-xs font-extrabold text-slate-600 hover:bg-slate-100 sm:order-1 sm:px-3 sm:py-3 sm:text-sm"
+          >
+            <Home className="h-4 w-4" aria-hidden />
+            Home
+          </button>
+          <p className="text-right text-[11px] font-bold text-slate-500 sm:order-3 sm:max-w-[12rem] sm:text-xs">
+            Hold Walk Back to return to foods you passed.
+          </p>
+        </div>
       </div>
     </div>
   );

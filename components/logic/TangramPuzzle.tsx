@@ -37,7 +37,7 @@ export default function TangramPuzzleBoard({
   onSolve,
   onMiss,
 }: TangramPuzzleProps) {
-  const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const slotRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const solvedRef = useRef(false);
   const [selected, setSelected] = useState<TangramShapeId | null>(null);
   const [pieces, setPieces] = useState<PieceState[]>([]);

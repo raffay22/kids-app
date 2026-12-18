@@ -5,49 +5,22 @@ import { useRouter } from "next/navigation";
 import {
   Moon,
   RotateCcw,
-  Sparkles,
+  RotateCw,
   ChevronRight,
   BookOpen,
   Play,
   Pause,
+  Maximize2,
+  Minimize2,
 } from "lucide-react";
 import MotionPressable from "@/components/MotionPressable";
 import type { BedtimeStory } from "@/utils/bedtimeStories";
 import { triggerHaptic } from "@/utils/haptics";
 import { stopKidsSpeech } from "@/utils/speech";
-
-interface YTPlayerInstance {
-  playVideo: () => void;
-  pauseVideo: () => void;
-  seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
-  getDuration: () => number;
-  getCurrentTime: () => number;
-  setPlaybackRate: (rate: number) => void;
-  getAvailablePlaybackRates: () => number[];
-  destroy: () => void;
-}
-
-interface YTPlayerEvent {
-  target: YTPlayerInstance;
-  data: number;
-}
+import type { YTPlayerEvent, YTPlayerInstance } from "@/types/youtube";
 
 declare global {
   interface Window {
-    YT: {
-      Player: new (
-        elementOrId: HTMLElement | string,
-        options: {
-          videoId: string;
-          playerVars?: Record<string, unknown>;
-          events?: {
-            onReady?: (event: YTPlayerEvent) => void;
-            onStateChange?: (event: YTPlayerEvent) => void;
-          };
-        },
-      ) => YTPlayerInstance;
-    };
-    onYouTubeIframeAPIReady: (() => void) | undefined;
     __ytApiLoadingPromise?: Promise<void>;
   }
 }
@@ -108,6 +81,7 @@ export default function BedtimeYouTubePlayer({
   onStoryComplete,
 }: BedtimeYouTubePlayerProps) {
   const router = useRouter();
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const playerContainerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -118,10 +92,104 @@ export default function BedtimeYouTubePlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [isEndedEarly, setIsEndedEarly] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPortraitViewport, setIsPortraitViewport] = useState(false);
   const completedFiredRef = useRef(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentRate, setCurrentRate] = useState<number>(TARGET_PLAYBACK_RATE);
+
+  const isRotatedLandscape = isFullscreen && isPortraitViewport;
+
+  useEffect(() => {
+    const syncOrientation = () => {
+      if (typeof window === "undefined") return;
+      setIsPortraitViewport(window.innerHeight > window.innerWidth);
+    };
+    syncOrientation();
+    window.addEventListener("resize", syncOrientation);
+    window.addEventListener("orientationchange", syncOrientation);
+    return () => {
+      window.removeEventListener("resize", syncOrientation);
+      window.removeEventListener("orientationchange", syncOrientation);
+    };
+  }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null };
+      const fsEl = document.fullscreenElement || doc.webkitFullscreenElement || null;
+      const active = Boolean(fsEl && wrapperRef.current && fsEl === wrapperRef.current);
+      setIsFullscreen(active);
+      if (!active) {
+        try {
+          window.screen?.orientation?.unlock?.();
+        } catch {
+          // ignore
+        }
+      }
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    document.addEventListener("webkitfullscreenchange", syncFullscreen);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreen);
+      try {
+        window.screen?.orientation?.unlock?.();
+      } catch {
+        // ignore
+      }
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    triggerHaptic(20);
+    const el = wrapperRef.current as
+      | (HTMLDivElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+    const tryLockLandscape = async () => {
+      try {
+        const orientation = window.screen?.orientation as
+          | (ScreenOrientation & { lock?: (mode: string) => Promise<void> })
+          | undefined;
+        await orientation?.lock?.("landscape");
+      } catch {
+        // iOS / desktop / emulator lock not supported — CSS rotation fallback handles portrait viewports
+      }
+    };
+    try {
+      const activeFs = document.fullscreenElement || doc.webkitFullscreenElement;
+      if (activeFs || isFullscreen) {
+        try {
+          window.screen?.orientation?.unlock?.();
+        } catch {
+          // ignore
+        }
+        if (document.exitFullscreen && document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (doc.webkitExitFullscreen && doc.webkitFullscreenElement) {
+          await doc.webkitExitFullscreen();
+        } else {
+          setIsFullscreen(false);
+        }
+      } else if (el?.requestFullscreen) {
+        await el.requestFullscreen();
+        await tryLockLandscape();
+      } else if (el?.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        await tryLockLandscape();
+      } else {
+        setIsFullscreen((v) => !v);
+        await tryLockLandscape();
+      }
+    } catch {
+      setIsFullscreen((v) => !v);
+    }
+  };
 
   useEffect(() => {
     completedFiredRef.current = false;
@@ -145,7 +213,7 @@ export default function BedtimeYouTubePlayer({
           ? FALLBACK_PLAYBACK_RATE
           : TARGET_PLAYBACK_RATE;
 
-      player.setPlaybackRate(rateToApply);
+      player.setPlaybackRate?.(rateToApply);
       setCurrentRate(rateToApply);
     } catch {
       // ignore
@@ -191,6 +259,11 @@ export default function BedtimeYouTubePlayer({
     handleSeek(currentTime - 10);
   };
 
+  const handleForward10 = () => {
+    triggerHaptic(15);
+    handleSeek(currentTime + 10);
+  };
+
   const handleReplay = () => {
     triggerHaptic(25);
     setIsEndedEarly(false);
@@ -220,10 +293,12 @@ export default function BedtimeYouTubePlayer({
 
       const targetEl =
         playerContainerRef.current || document.getElementById(elementId);
-      if (!targetEl) return;
+      if (!targetEl || !window.YT?.Player) return;
 
       try {
         playerRef.current = new window.YT.Player(targetEl, {
+          width: "100%",
+          height: "100%",
           videoId,
           playerVars: {
             autoplay: 0,
@@ -347,39 +422,64 @@ export default function BedtimeYouTubePlayer({
       : 0;
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border-4 border-indigo-200 bg-slate-950 shadow-2xl">
-      {/* 16:9 Video Canvas Frame */}
-      <div className="relative aspect-video w-full overflow-hidden bg-black select-none">
+    <div
+      ref={wrapperRef}
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-50 overflow-hidden bg-black"
+          : "relative -mx-4 overflow-hidden rounded-none border-y-2 border-indigo-200 bg-slate-950 shadow-2xl sm:mx-0 sm:rounded-[2rem] sm:border-4"
+      }
+    >
+      <div
+        style={
+          isRotatedLandscape
+            ? {
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                width: "100dvh",
+                height: "100dvw",
+                transform: "translate(-50%, -50%) rotate(90deg)",
+              }
+            : undefined
+        }
+        className={
+          isRotatedLandscape
+            ? "relative flex flex-col overflow-hidden bg-black"
+            : isFullscreen
+              ? "relative flex h-full w-full flex-col overflow-hidden bg-black"
+              : "w-full"
+        }
+      >
+        {/* 16:9 Video Canvas Frame */}
+        <div
+          className={
+            isFullscreen
+              ? "relative h-full w-full flex-1 overflow-hidden bg-black select-none"
+              : "relative aspect-video w-full overflow-hidden bg-black select-none"
+          }
+        >
         {/* =================================================================== */}
         {/* IMPENETRABLE CHILD LOCK: `pointer-events-none` on YouTube iframe    */}
         {/* It is physically impossible to click ANY YouTube link, logo, or UI */}
         {/* =================================================================== */}
-        <div
-          ref={playerContainerRef}
-          id={elementId}
-          className="pointer-events-none h-full w-full"
-        />
+        <div className="pointer-events-none absolute inset-0 h-full w-full [&>iframe]:absolute [&>iframe]:inset-0 [&>iframe]:h-full [&>iframe]:w-full">
+          <div
+            ref={playerContainerRef}
+            id={elementId}
+            className="h-full w-full"
+          />
+        </div>
 
         {/* =================================================================== */}
         {/* CUSTOM TOUCH & CLICK SHIELD: captures all taps safely in our app    */}
+        {/* (No center yellow play button overlay so story art stays unobstructed) */}
         {/* =================================================================== */}
         <div
           onClick={togglePlayPause}
-          className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center bg-transparent pointer-events-auto"
+          className="absolute inset-0 z-20 cursor-pointer bg-transparent pointer-events-auto"
           aria-label={isPlaying ? "Pause bedtime story" : "Play bedtime story"}
-        >
-          {/* Big Center Play Button when paused */}
-          {(!isPlaying || !hasStarted) && !isEndedEarly && (
-            <div className="flex flex-col items-center justify-center gap-2">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-amber-300 bg-amber-400 text-slate-900 shadow-2xl transition-transform hover:scale-105 active:scale-95">
-                <Play className="ml-1 h-10 w-10 fill-slate-900" />
-              </div>
-              <p className="rounded-full bg-slate-900/85 px-4 py-1.5 text-sm font-bold text-white shadow-md backdrop-blur-sm">
-                {hasStarted ? "Paused · Tap to Play" : "Tap to Watch Story 🌙"}
-              </p>
-            </div>
-          )}
-        </div>
+        />
 
         {/* Loading overlay (fades out quickly) */}
         {!isReady && !hasStarted && (
@@ -412,13 +512,13 @@ export default function BedtimeYouTubePlayer({
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3">
               <MotionPressable
                 onClick={handleReplay}
                 ariaLabel="Watch story again"
-                className="flex items-center gap-2 rounded-2xl border-b-4 border-amber-600 bg-amber-400 px-5 py-3 text-base font-black text-slate-900 shadow-lg active:translate-y-0.5"
+                className="flex items-center gap-1.5 rounded-xl border-b-2 border-amber-600 bg-amber-400 px-3.5 py-2 text-xs font-black text-slate-900 shadow-lg active:translate-y-0.5 sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-5 sm:py-3 sm:text-base"
               >
-                <RotateCcw className="h-5 w-5" />
+                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
                 Watch Again
               </MotionPressable>
 
@@ -429,10 +529,10 @@ export default function BedtimeYouTubePlayer({
                     router.push(`/games/stories/bedtime/${nextStoryId}`);
                   }}
                   ariaLabel="Play next bedtime story"
-                  className="flex items-center gap-2 rounded-2xl border-b-4 border-indigo-700 bg-indigo-600 px-5 py-3 text-base font-black text-white shadow-lg active:translate-y-0.5"
+                  className="flex items-center gap-1.5 rounded-xl border-b-2 border-indigo-700 bg-indigo-600 px-3.5 py-2 text-xs font-black text-white shadow-lg active:translate-y-0.5 sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-5 sm:py-3 sm:text-base"
                 >
                   <span>Next Story</span>
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
                 </MotionPressable>
               ) : (
                 <MotionPressable
@@ -441,9 +541,9 @@ export default function BedtimeYouTubePlayer({
                     router.push("/games/stories/bedtime");
                   }}
                   ariaLabel="All bedtime stories"
-                  className="flex items-center gap-2 rounded-2xl border-b-4 border-slate-700 bg-slate-800 px-5 py-3 text-base font-bold text-white shadow-lg"
+                  className="flex items-center gap-1.5 rounded-xl border-b-2 border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-bold text-white shadow-lg sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-5 sm:py-3 sm:text-base"
                 >
-                  <BookOpen className="h-5 w-5" />
+                  <BookOpen className="h-4 w-4 sm:h-5 sm:w-5" />
                   All Stories
                 </MotionPressable>
               )}
@@ -455,7 +555,13 @@ export default function BedtimeYouTubePlayer({
       {/* =================================================================== */}
       {/* 100% IN-APP CHILD-FRIENDLY CONTROLS (Safe & Simple for Toddlers)     */}
       {/* =================================================================== */}
-      <div className="border-t border-indigo-900 bg-slate-900 p-3 sm:px-5">
+      <div
+        className={
+          isFullscreen
+            ? "absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-4 pb-2.5 pt-6"
+            : "border-t border-indigo-900 bg-slate-900 p-3 sm:px-5"
+        }
+      >
         {/* Visual Progress Bar */}
         <div className="flex items-center gap-3">
           <span className="text-xs font-mono font-bold text-indigo-300">
@@ -464,8 +570,15 @@ export default function BedtimeYouTubePlayer({
           <div
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
-              const clickX = e.clientX - rect.left;
-              const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+              const ratio = isRotatedLandscape
+                ? Math.max(
+                    0,
+                    Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)),
+                  )
+                : Math.max(
+                    0,
+                    Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)),
+                  );
               handleSeek(ratio * effectiveDuration);
             }}
             className="relative h-3 flex-1 cursor-pointer overflow-hidden rounded-full bg-slate-800"
@@ -480,13 +593,13 @@ export default function BedtimeYouTubePlayer({
           </span>
         </div>
 
-        {/* Buttons Row */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        {/* Buttons Row (Clean Play/Pause + -10s / +10s — Calm Pace & Child Lock badges removed) */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 sm:mt-3 sm:gap-3">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={togglePlayPause}
-              className="flex h-11 items-center gap-2 rounded-2xl border-b-2 border-indigo-700 bg-indigo-600 px-4 text-sm font-bold text-white shadow transition hover:bg-indigo-500 active:translate-y-0.5"
+              className="flex h-9 items-center gap-1.5 rounded-xl border-b-2 border-indigo-700 bg-indigo-600 px-3.5 text-xs font-bold text-white shadow transition hover:bg-indigo-500 active:translate-y-0.5 sm:h-11 sm:gap-2 sm:rounded-2xl sm:px-4 sm:text-sm"
             >
               {isPlaying ? (
                 <>
@@ -505,25 +618,39 @@ export default function BedtimeYouTubePlayer({
               type="button"
               onClick={handleRewind10}
               title="Rewind 10 seconds"
-              className="flex h-11 items-center gap-1.5 rounded-2xl border-b-2 border-slate-700 bg-slate-800 px-3 text-sm font-semibold text-slate-200 transition hover:bg-slate-700"
+              className="flex h-9 items-center gap-1 rounded-xl border-b-2 border-slate-700 bg-slate-800 px-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 sm:h-11 sm:gap-1.5 sm:rounded-2xl sm:px-3 sm:text-sm"
             >
-              <RotateCcw className="h-4 w-4" />
-              <span>10s</span>
+              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>-10s</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleForward10}
+              title="Forward 10 seconds"
+              className="flex h-9 items-center gap-1 rounded-xl border-b-2 border-slate-700 bg-slate-800 px-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 sm:h-11 sm:gap-1.5 sm:rounded-2xl sm:px-3 sm:text-sm"
+            >
+              <RotateCw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>+10s</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1.5 rounded-full bg-indigo-950/80 px-3 py-1.5 text-xs font-bold text-indigo-200 border border-indigo-800">
-              <Moon className="h-3.5 w-3.5 fill-indigo-400 text-indigo-400" />
-              <span>Calm Pace ({currentRate}x)</span>
-            </span>
-
-            <span className="flex items-center gap-1 rounded-full bg-emerald-950/80 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 border border-emerald-500/40">
-              <Sparkles className="h-3 w-3" />
-              Child Lock Shield
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={() => void toggleFullscreen()}
+            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            className="flex h-9 items-center gap-1.5 rounded-xl border-b-2 border-slate-700 bg-slate-800 px-3 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 sm:h-11 sm:rounded-2xl sm:px-3.5 sm:text-sm"
+          >
+            {isFullscreen ? (
+              <Minimize2 className="h-4 w-4" aria-hidden />
+            ) : (
+              <Maximize2 className="h-4 w-4" aria-hidden />
+            )}
+            <span>{isFullscreen ? "Exit" : "Full"}</span>
+          </button>
         </div>
+      </div>
       </div>
     </div>
   );

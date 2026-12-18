@@ -1,15 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentType, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import {
   BookOpen,
   BookOpenText,
   Brain,
+  Clapperboard,
   Coins,
   FileText,
-  Gamepad2,
   Grid,
   Home,
   MessageCircleCode,
@@ -19,24 +18,50 @@ import {
   ShoppingBag,
   Sparkles,
   Volume2,
-  type LucideIcon,
 } from "lucide-react";
 
 import { useSensoryPrefs } from "@/hooks/useSensoryPrefs";
+import { useParentAudioPrefs } from "@/utils/parentAudioPrefs";
 import {
   ASD_PECS_HUB_CARD,
   ASD_SENSORY_ACTIVITIES,
 } from "@/utils/asdSensory";
 import { triggerHaptic } from "@/utils/haptics";
 import { isHomeFeatureEnabled } from "@/utils/rooms/featureFlag";
+import DailyReminderBanner from "@/components/DailyReminderBanner";
 import PWAInstallBanner from "@/components/PWAInstallBanner";
+
+/** Crisp Lucide-style mosque silhouette icon for the Islamic Stories card. */
+function MosqueIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M3 21h18" />
+      <path d="M4 21V10l1.5-2L7 10v11" />
+      <path d="M5.5 6.5V8" />
+      <path d="M17 21V10l1.5-2L20 10v11" />
+      <path d="M18.5 6.5V8" />
+      <path d="M7 13h10" />
+      <path d="M8.5 13c0-3 1.8-4.8 3.5-6 1.7 1.2 3.5 3 3.5 6" />
+      <path d="M12 4.5V7" />
+      <path d="M10.5 21v-3.5a1.5 1.5 0 0 1 3 0V21" />
+    </svg>
+  );
+}
 
 type FeatureCard = {
   id: string;
   name: string;
   tagline?: string;
   href: string;
-  icon: LucideIcon;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   accentClass: string;
   iconWrapClass: string;
   ringClass: string;
@@ -106,6 +131,36 @@ const FEATURES: FeatureCard[] = [
     icon: Moon,
     accentClass: "from-indigo-50/80 to-sky-100/60",
     iconWrapClass: "bg-indigo-500 text-white shadow-indigo-300/50",
+    ringClass: "ring-indigo-300/70",
+  },
+  {
+    id: "urdu-bedtime",
+    name: "Urdu Bedtime Stories",
+    tagline: "اردو کہانیاں · 9 cozy moral tales!",
+    href: "/urdu-stories",
+    icon: Moon,
+    accentClass: "from-emerald-50/90 to-teal-100/70",
+    iconWrapClass: "bg-emerald-600 text-white shadow-emerald-300/50",
+    ringClass: "ring-emerald-300/70",
+  },
+  {
+    id: "islamic-stories",
+    name: "Islamic Stories 🕌",
+    tagline: "Quranic & Seerah stories in Urdu & English!",
+    href: "/islamic-stories",
+    icon: MosqueIcon,
+    accentClass: "from-emerald-50/90 to-amber-100/70",
+    iconWrapClass: "bg-emerald-700 text-amber-100 shadow-emerald-300/50",
+    ringClass: "ring-amber-300/80",
+  },
+  {
+    id: "learning-shorts",
+    name: "Learning Shorts",
+    tagline: "Watch short, fun educational videos!",
+    href: "/shorts",
+    icon: Clapperboard,
+    accentClass: "from-fuchsia-50/90 to-indigo-100/70",
+    iconWrapClass: "bg-indigo-600 text-white shadow-indigo-300/50",
     ringClass: "ring-indigo-300/70",
   },
   {
@@ -182,13 +237,13 @@ const FEATURES: FeatureCard[] = [
 // Temporarily hidden from the dashboard UI until pending work is complete
 const TEMPORARILY_HIDDEN_CARD_IDS = new Set(["parent-shop", "worksheets", "coin-shop"]);
 
-const springTransition = { type: "spring" as const, stiffness: 420, damping: 24 };
-
 export default function HomeDashboard() {
   const router = useRouter();
   const [navigatingId, setNavigatingId] = useState<string | null>(null);
   const lockRef = useRef(false);
   const { prefs } = useSensoryPrefs();
+  const { language: parentLang } = useParentAudioPrefs();
+  const isUrduMode = parentLang === "ur";
   const onlyAsd = prefs.onlyAsdPecsMode;
   const showAsdHub = prefs.asdPecsMode && !onlyAsd;
 
@@ -242,6 +297,15 @@ export default function HomeDashboard() {
         <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">
           {onlyAsd ? "Sensory activities" : "What shall we learn today?"}
         </h1>
+        {isUrduMode && !onlyAsd && (
+          <p
+            dir="rtl"
+            lang="ur"
+            className="mt-1 text-base font-bold text-emerald-700"
+          >
+            آج ہم کیا سیکھیں گے؟ اردو اور انگریزی دونوں سرگرمیاں دستیاب ہیں
+          </p>
+        )}
         <p className="mt-1 text-base text-slate-600">
           {onlyAsd
             ? "Distraction-free therapy — only the 7 ASD PECS sensory tools."
@@ -250,6 +314,7 @@ export default function HomeDashboard() {
       </section>
 
       <PWAInstallBanner />
+      {!onlyAsd && <DailyReminderBanner />}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
         {dashboardCards.map((feature) => {
@@ -257,16 +322,13 @@ export default function HomeDashboard() {
           const busy = navigatingId === feature.id;
 
           return (
-            <motion.button
+            <button
               key={feature.id}
               type="button"
               disabled={navigatingId != null}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.9 }}
-              transition={springTransition}
               onClick={() => openFeature(feature)}
               aria-label={`Open ${feature.name}`}
-              className={`relative flex min-h-[9.5rem] flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl border-4 border-white/90 bg-white/80 bg-gradient-to-br p-4 text-center shadow-2xl backdrop-blur-xl ring-2 sm:min-h-[11rem] sm:p-5 disabled:cursor-wait ${feature.accentClass} ${feature.ringClass} ${
+              className={`relative flex min-h-[9.5rem] flex-col items-center justify-center gap-3 overflow-hidden rounded-3xl border-4 border-white/90 bg-white/80 bg-gradient-to-br p-4 text-center shadow-2xl backdrop-blur-xl ring-2 transition-transform duration-150 hover:scale-[1.03] active:scale-95 sm:min-h-[11rem] sm:p-5 disabled:cursor-wait ${feature.accentClass} ${feature.ringClass} ${
                 busy ? "opacity-90" : ""
               }`}
             >
@@ -283,7 +345,7 @@ export default function HomeDashboard() {
                   {feature.tagline}
                 </span>
               )}
-            </motion.button>
+            </button>
           );
         })}
       </div>

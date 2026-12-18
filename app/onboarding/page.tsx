@@ -13,7 +13,7 @@ import type { AgeGroup } from "@/types/database";
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, refreshProfile } = useAuth();
   const { children: existingChildren, refreshChildren } = useActiveChild();
   const supabase = useMemo(() => {
     try {
@@ -87,28 +87,56 @@ export default function OnboardingPage() {
     }
 
     try {
-      // Ensure parent profile row exists before inserting into children (prevents FK errors)
-      await supabase.from("profiles").upsert(
+      const cleanNickname = payload.nickname.trim() || "Explorer";
+      const cleanAvatarId = payload.avatarId || "cat-indigo";
+      const now = new Date().toISOString();
+
+      // Ensure parent profile row exists & sync child summary fields safely
+      const { error: profErr } = await supabase.from("profiles").upsert(
         {
           id: user.id,
           parent_email: user.email ?? null,
+          child_nickname: cleanNickname,
+          updated_at: now,
         },
         { onConflict: "id" },
       );
+      if (profErr) {
+        await supabase.from("profiles").upsert(
+          {
+            id: user.id,
+            parent_email: user.email ?? null,
+          },
+          { onConflict: "id" },
+        );
+      }
 
-      // If a child already exists, mark it completed instead of creating duplicates on skip
-      if (existingChildren.length > 0 && payload.nickname === "Explorer") {
+      let savedChildId: string | null = null;
+
+      // Update an existing incomplete/default child row instead of creating duplicates,
+      // otherwise insert a brand-new child profile.
+      if (
+        existingChildren.length > 0 &&
+        (!existingChildren[0].onboarding_completed || cleanNickname === "Explorer")
+      ) {
+        const targetChild = existingChildren[0];
         await supabase
           .from("children")
-          .update({ onboarding_completed: true })
-          .eq("id", existingChildren[0].id);
+          .update({
+            nickname: cleanNickname,
+            avatar_id: cleanAvatarId,
+            age_group: payload.ageGroup,
+            onboarding_completed: true,
+          })
+          .eq("id", targetChild.id);
+        savedChildId = targetChild.id;
       } else {
         const { data: inserted } = await supabase
           .from("children")
           .insert({
             parent_user_id: user.id,
-            nickname: payload.nickname,
-            avatar_id: payload.avatarId,
+            nickname: cleanNickname,
+            avatar_id: cleanAvatarId,
             age_group: payload.ageGroup,
             onboarding_completed: true,
           })
@@ -116,11 +144,20 @@ export default function OnboardingPage() {
           .single();
 
         if (inserted?.id) {
-          await mergeGuestProgressToAccount(supabase, user.id, inserted.id as string);
+          savedChildId = inserted.id as string;
+          await mergeGuestProgressToAccount(supabase, user.id, savedChildId);
         }
       }
 
-      await refreshChildren();
+      if (savedChildId && typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem("kids_active_child_id", savedChildId);
+        } catch {
+          // ignore
+        }
+      }
+
+      await Promise.all([refreshChildren(), refreshProfile()]);
     } catch {
       // Never block navigation or crash if Supabase insert/refresh fails transiently
     }

@@ -4,7 +4,7 @@
 
 * **Visual Prompt (3D Cinematic):** `Bright colorful 3D kingdom garden, soft pastel sunlight, a cute little 3D Prince Leo with a shiny golden crown skipping happily, warm Sumi-kids 3D aesthetic, 60fps, high detail`
 * **Scene Action:** Prince Leo royal garden mein apni chamakti hui crown pehen kar khushi se skip karte hue chal raha hai.
-* **ElevenLabs Voiceover:** *"Once upon a time, in a bright sunny kingdom, lived sweet little Prince Leo who loved his shiny crown!"*
+* * Voiceover:** *"Once upon a time, in a bright sunny kingdom, lived sweet little Prince Leo who loved his shiny crown!"*
 
 ---
 
@@ -12,7 +12,7 @@
 
 * **Visual Prompt (3D Cinematic):** `Cute 3D little toddler girl sitting under a giant flower tree crying softly, Prince Leo approaching with a caring gentle expression, vibrant kids palette`
 * **Scene Action:** Leo ek choti bachi ko darakht ke niche udaas baithe dekhta hai. Bachi ro rahi hai kyunke uska khilona bird gum ho gaya hai.
-* **ElevenLabs Voiceover:** *"One day, Leo saw a little girl crying under a tree. 'Oh no! I lost my favorite blue toy bird!' she sobbed."*
+* ** Voiceover:** *"One day, Leo saw a little girl crying under a tree. 'Oh no! I lost my favorite blue toy bird!' she sobbed."*
 
 ---
 
@@ -28,7 +28,7 @@
 
 * **Visual Prompt (3D Cinematic):** `Prince Leo gently placing a shiny golden star crown on the little girl's head, both smiling happily, warm magical glow around them`
 * **Scene Action:** Bachi khush ho jaati hai. Leo apna star crown us ke sath share karta hai aur dono muskura uthte hain.
-* **ElevenLabs Voiceover:** *"The little girl smiled brightly! Leo placed a shiny golden star on her head so they could both shine together."*
+* ** Voiceover:** *"The little girl smiled brightly! Leo placed a shiny golden star on her head so they could both shine together."*
 
 ---
 
@@ -36,7 +36,7 @@
 
 * **Visual Prompt (3D Cinematic):** `Prince Leo and the little girl holding hands, waving happily at the camera, glowing golden star particles floating in bright sunny air`
 * **Scene Action:** Dono khushi se haath pakad kar camera ki taraf wave karte hain.
-* **ElevenLabs Voiceover:** *"Remember, little friends: A kind heart is the brightest crown you can ever wear!"*
+*  Voiceover:** *"Remember, little friends: A kind heart is the brightest crown you can ever wear!"*
 
 
 
@@ -56,7 +56,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute fluffy 3D Barnaby Bear walking along a cozy forest path holding a bright red 3D polka-dot umbrella, soft raindrops falling, warm lighting, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Barnaby Bear forest path par apna red polka-dot umbrella pakad kar khushi se march kar raha hai jabki halki baarish ho rahi hai.
-* **ElevenLabs Voiceover:** *"On a soft rainy morning, Barnaby Bear walked through the woods holding his cozy red polka-dot umbrella!"*
+* * Voiceover:** *"On a soft rainy morning, Barnaby Bear walked through the woods holding his cozy red polka-dot umbrella!"*
 
 ---
 
@@ -64,7 +64,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `A tiny 3D rabbit and little bluebird shivering under a wet green leaf, Barnaby Bear looking over with a gentle, caring face, bright kids palette`
 * **Scene Action:** Barnaby dekhta hai ke Rabbit aur Bluebird ek chhote se patte ke neeche baarish se bachne ki koshish kar rahe hain aur shivering kar rahe hain.
-* **ElevenLabs Voiceover:** *"Suddenly, he saw Little Rabbit and Bluebird shivering under a tiny wet leaf. 'Oh dear, you are getting soaked!' cried Barnaby."*
+* * Voiceover:** *"Suddenly, he saw Little Rabbit and Bluebird shivering under a tiny wet leaf. 'Oh dear, you are getting soaked!' cried Barnaby."*
 
 ---
 
@@ -72,7 +72,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Barnaby Bear holding the big red umbrella over the rabbit and bird, golden sparkle particles glowing around them, all smiling warmly under the umbrella`
 * **Scene Action:** Barnaby aage badhta hai aur apna bada umbrella dono dost ke upar kar deta hai. Sab baarish se bach jaate hain aur khush hote hain.
-* **ElevenLabs Voiceover:** *"Barnaby rushed over and held his big umbrella right over them! 'Come under! There is plenty of room for all of us!'"*
+* * Voiceover:** *"Barnaby rushed over and held his big umbrella right over them! 'Come under! There is plenty of room for all of us!'"*
 
 ---
 
@@ -80,7 +80,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Barnaby Bear, Little Rabbit, and Bluebird walking side by side under the red umbrella, laughing, colorful rainbow appearing in the sunny sky behind them`
 * **Scene Action:** Teeno dost ek saath umbrella ke neeche chalte hain aur aasmaan mein ek pyara sa rainbow nikal aata hai.
-* **ElevenLabs Voiceover:** *"Together, the three friends walked happily through the forest while a bright rainbow filled the sky!"*
+* * Voiceover:** *"Together, the three friends walked happily through the forest while a bright rainbow filled the sky!"*
 
 ---
 
@@ -88,11 +88,11 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Barnaby Bear and his friends waving happily at the camera under the red umbrella, glowing golden star particles, text overlay 'Moral of the Video'`
 * **Scene Action:** Sab dost camera ki taraf wave karte hain aur screen par magical star sparkles aate hain.
-* **ElevenLabs Voiceover:** **"Moral of the video: Sharing with friends makes even the rainiest day bright and sunny!"**
+* * Voiceover:** **"Moral of the video: Sharing with friends makes even the rainiest day bright and sunny!"**
 
 ---
 
-### 🎙️ ElevenLabs Merged Script (Story 2)
+### 🎙️ Merged Script (Story 2)
 
 &gt; **"On a soft rainy morning, Barnaby Bear walked through the woods holding his cozy red polka-dot umbrella! Suddenly, he saw Little Rabbit and Bluebird shivering under a tiny wet leaf. 'Oh dear, you are getting soaked!' cried Barnaby. Barnaby rushed over and held his big umbrella right over them! 'Come under! There is plenty of room for all of us!' Together, the three friends walked happily through the forest while a bright rainbow filled the sky! Moral of the video: Sharing with friends makes even the rainiest day bright and sunny!"**
 
@@ -110,7 +110,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Playful cute 3D Milo the monkey swinging on jungle vines, golden sunshine streaming through green leaves, cheerful Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Milo the monkey jungle ki vines par swings leta hua khushi se jump kar raha hai.
-* **ElevenLabs Voiceover:** *"Milo the playful monkey loved swinging high in the jungle trees every single morning!"*
+* **Voiceover:** *"Milo the playful monkey loved swinging high in the jungle trees every single morning!"*
 
 ---
 
@@ -979,7 +979,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute fluffy white 3D Oliver Bunny hopping happily across a sunny green meadow park, bright colorful flowers blooming, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Oliver Bunny park mein khushi se hop kar raha hai aur titliyon ke piche bhaag raha hai.
-* **ElevenLabs Voiceover:** *"Little Oliver Bunny loved hopping fast through the big sunny park, wiggling his fluffy tail!"*
+* ** Voiceover:** *"Little Oliver Bunny loved hopping fast through the big sunny park, wiggling his fluffy tail!"*
 
 ---
 
@@ -987,7 +987,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Mother Bunny standing near the walking path, calling out with a warm smile, Oliver pausing and turning his big bunny ears`
 * **Scene Action:** Oliver aage jaane lagta hai toh Mamma Bunny usse paas rehne ko bolti hain. Oliver ruk kar apne lambe kaan khade karta hai.
-* **ElevenLabs Voiceover:** *"When he hopped near the tall bushes, Mamma Bunny called out softly: 'Oliver, stay close to Mamma, please!'"*
+* ** Voiceover:** *"When he hopped near the tall bushes, Mamma Bunny called out softly: 'Oliver, stay close to Mamma, please!'"*
 
 ---
 
@@ -995,7 +995,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Oliver Bunny turning around instantly, hopping back to Mom with a happy smile, golden sparkle trails around his feet`
 * **Scene Action:** Oliver bina kisi zidd ke turant Mamma ki taraf wapas hop karta hai.
-* **ElevenLabs Voiceover:** *"Oliver used his big listening ears! He stopped, turned around, and hopped right back into Mamma's safe arms."*
+* **Voiceover:** *"Oliver used his big listening ears! He stopped, turned around, and hopped right back into Mamma's safe arms."*
 
 ---
 
@@ -1003,7 +1003,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Mother Bunny hugging Oliver tight, handing him a juicy red strawberry, sparkling heart light around them`
 * **Scene Action:** Mamma Bunny usse gale lagati hain aur uski achhi aadat par ek meethi strawberry deti hain.
-* **ElevenLabs Voiceover:** *"Mamma hugged Oliver tight. 'Good listening, little bunny!' Listening kept Oliver safe and happy!"*
+* **Voiceover:** *"Mamma hugged Oliver tight. 'Good listening, little bunny!' Listening kept Oliver safe and happy!"*
 
 ---
 
@@ -1011,11 +1011,11 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Oliver Bunny wiggling his ears and waving happily at the camera, glowing golden star particles, text overlay 'Moral of the Video'`
 * **Scene Action:** Oliver apne kaan wiggle karta hai aur camera ki taraf wave karta hai.
-* **ElevenLabs Voiceover:** **"Moral of the video: Using your listening ears keeps you safe and close to those who love you!"**
+* **:** **"Moral of the video: Using your listening ears keeps you safe and close to those who love you!"**
 
 ---
 
-### 🎙️ ElevenLabs Merged Script (Story 19)
+### 🎙️  Merged Script (Story 19)
 
 &gt; **"Little Oliver Bunny loved hopping fast through the big sunny park, wiggling his fluffy tail! When he hopped near the tall bushes, Mamma Bunny called out softly: 'Oliver, stay close to Mamma, please!' Oliver used his big listening ears! He stopped, turned around, and hopped right back into Mamma's safe arms. Mamma hugged Oliver tight. 'Good listening, little bunny!' Listening kept Oliver safe and happy! Moral of the video: Using your listening ears keeps you safe and close to those who love you!"**
 
@@ -1033,7 +1033,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute fluffy orange 3D Pip the Fox wearing a cozy blue wool hat, standing on a soft snowy forest hill as gentle snowflakes fall, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Pip the Fox snowy forest mein khada hoke aasmaan se girte hue snowflakes ko dekh raha hai.
-* **ElevenLabs Voiceover:** *"On a quiet winter evening, little Pip the Fox stepped outside as soft white snow began to dance from the sky!"*
+* ** Voiceover:** *"On a quiet winter evening, little Pip the Fox stepped outside as soft white snow began to dance from the sky!"*
 
 ---
 
@@ -1041,7 +1041,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `A large magical golden snowflake sparkling bright, floating down slowly toward Pip's nose, soft ambient glow`
 * **Scene Action:** Aasmaan se ek bada chamakta hua golden snowflake Pip ki naak ki taraf float karta hua aata hai.
-* **ElevenLabs Voiceover:** *"Twinkle, twinkle! One special golden snowflake floated down, sparkling like a tiny star in the moonlight!"*
+* ** Voiceover:** *"Twinkle, twinkle! One special golden snowflake floated down, sparkling like a tiny star in the moonlight!"*
 
 ---
 
@@ -1049,7 +1049,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Pip Fox catching the golden snowflake gently on his nose, twirling around happily in a ring of sparkling gold dust`
 * **Scene Action:** Pip us snowflake ko apni nose par catch karta hai aur khushi se gol gol ghoomta hai.
-* **ElevenLabs Voiceover:** *"Pip caught the warm golden snowflake right on his nose! It giggled and lit up the whole snowy forest with magic."*
+* ** Voiceover:** *"Pip caught the warm golden snowflake right on his nose! It giggled and lit up the whole snowy forest with magic."*
 
 ---
 
@@ -1057,7 +1057,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `The snowy trees lighting up with gentle pastel gold and blue starlight, Pip laughing and jumping softly in the snow`
 * **Scene Action:** Poora snowy forest peyron aur taaron ki roshni se chamak uthta hai.
-* **ElevenLabs Voiceover:** *"The whole forest became a sparkling winter wonderland full of cozy lights and peaceful joy."*
+* **Voiceover:** *"The whole forest became a sparkling winter wonderland full of cozy lights and peaceful joy."*
 
 ---
 
@@ -1065,7 +1065,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Pip Fox waving warmly at the camera, golden snow sparkles floating around, text overlay 'Winter Magic'`
 * **Scene Action:** Pip camera par wave karta hai aur snowy sparkles floating karte hain.
-* **ElevenLabs Voiceover:** **"Winter is full of magical surprises when you pause to look closely!"**
+* **Voiceover:** **"Winter is full of magical surprises when you pause to look closely!"**
 
 ---
 
@@ -1087,7 +1087,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute little 3D Toby Tiger sniffing bright yellow flowers in a sunny garden, tickly flower pollen floating in the air, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Toby Tiger garden mein phoolon ki khushboo le raha hai aur uski naak mein tickling hoti hai.
-* **ElevenLabs Voiceover:** *"Toby the little tiger was sniffing sweet yellow flowers when suddenly—tickle, tickle went his nose!"*
+* ** Voiceover:** *"Toby the little tiger was sniffing sweet yellow flowers when suddenly—tickle, tickle went his nose!"*
 
 ---
 
@@ -1095,7 +1095,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Toby quickly lifting his elbow to cover his nose, taking a big breath, funny cute expression`
 * **Scene Action:** Sneeze aate hi Toby bhagne ya khule mein chinkne ke bajaye apni elbow aage kar ke naak dhak leta hai.
-* **ElevenLabs Voiceover:** *"Toby remembered the healthy habit! He quickly covered his nose with his elbow and went—Ah-CHOO!"*
+* **Voiceover:** *"Toby remembered the healthy habit! He quickly covered his nose with his elbow and went—Ah-CHOO!"*
 
 ---
 
@@ -1103,7 +1103,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Glowing rainbow soap bubbles bursting out from Toby's elbow area, floating cleanly across the garden into the air`
 * **Scene Action:** Toby ki covered chink se magical rainbow bubbles nikal kar hawa mein saaf suthre tarike se udte hain.
-* **ElevenLabs Voiceover:** *"Pop, pop, pop! Because Toby covered his sneeze, shiny rainbow bubbles floated safely into the sunny sky!"*
+* * Voiceover:** *"Pop, pop, pop! Because Toby covered his sneeze, shiny rainbow bubbles floated safely into the sunny sky!"*
 
 ---
 
@@ -1111,7 +1111,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Toby's animal friends clapping and popping the safe bubbles, laughing together in the fresh garden air`
 * **Scene Action:** Dost khushi se taaliyaan bajate hain kyunke koi germs nahi faile aur sab healthy rahe.
-* **ElevenLabs Voiceover:** *"His friends cheered, 'Thank you for covering your sneeze, Toby!' Everyone stayed safe, clean, and healthy."*
+* **Voiceover:** *"His friends cheered, 'Thank you for covering your sneeze, Toby!' Everyone stayed safe, clean, and healthy."*
 
 ---
 
@@ -1119,11 +1119,11 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Toby Tiger showing his elbow cover motion and winking at the camera, glowing water drop sparkles, text overlay 'Moral of the Video'`
 * **Scene Action:** Toby camera par dobara elbow cover ka gesture dikha kar wink karta hai.
-* **ElevenLabs Voiceover:** **"Moral of the video: Covering your coughs and sneezes with your elbow keeps germs away and friends healthy!"**
+* *Voiceover:** **"Moral of the video: Covering your coughs and sneezes with your elbow keeps germs away and friends healthy!"**
 
 ---
 
-### 🎙️ ElevenLabs Merged Script (Story 21)
+### 🎙️ Merged Script (Story 21)
 
 &gt; **"Toby the little tiger was sniffing sweet yellow flowers when suddenly—tickle, tickle went his nose! Toby remembered the healthy habit! He quickly covered his nose with his elbow and went—Ah-CHOO! Pop, pop, pop! Because Toby covered his sneeze, shiny rainbow bubbles floated safely into the sunny sky! His friends cheered, 'Thank you for covering your sneeze, Toby!' Everyone stayed safe, clean, and healthy. Moral of the video: Covering your coughs and sneezes with your elbow keeps germs away and friends healthy!"**
 
@@ -1141,7 +1141,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute little 3D Kiki Kangaroo playing tag with a little bluebird and rabbit in a grassy meadow, sunny day, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Kiki Kangaroo apne chote doston ke saath meadow mein tag game khel rahi hai.
-* **ElevenLabs Voiceover:** *"Kiki the little kangaroo loved playing tag with her small forest friends in the sunny green meadow!"*
+* ** Voiceover:** *"Kiki the little kangaroo loved playing tag with her small forest friends in the sunny green meadow!"*
 
 ---
 
@@ -1149,7 +1149,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Kiki tapping a little bluebird a bit too hard, the bluebird stumbling softly, Kiki pausing with a sad surprised face`
 * **Scene Action:** Kiki excitement mein bluebird ko thoda tez push kar deti hai jisse bird ruk jati hai. Kiki ko فوراً ehsaas hota hai.
-* **ElevenLabs Voiceover:** *"Oops! In her excitement, Kiki pushed Little Bird a bit too hard. Little Bird gasped, 'Ouch, that hurt!'"*
+* ** Voiceover:** *"Oops! In her excitement, Kiki pushed Little Bird a bit too hard. Little Bird gasped, 'Ouch, that hurt!'"*
 
 ---
 
@@ -1157,7 +1157,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Kiki softly stroking the bluebird's head with gentle warm paws, golden heart sparkles glowing softly around her hands`
 * **Scene Action:** Kiki "I am sorry" bolti hai aur apne soft haathon se bird ke sar ko pyaar se Sehlaati hai.
-* **ElevenLabs Voiceover:** *"Kiki paused and whispered, 'I'm sorry! Hands are for gentle pats, not pushing.' She stroked Little Bird softly."*
+* ** Voiceover:** *"Kiki paused and whispered, 'I'm sorry! Hands are for gentle pats, not pushing.' She stroked Little Bird softly."*
 
 ---
 
@@ -1165,7 +1165,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Kiki giving gentle high-fives to Rabbit and hugging Little Bird softly, bright cheerful sunshine`
 * **Scene Action:** Sab dost wapas muskura uthte hain aur gentle high-fives karke dubara khelne lagte hain.
-* **ElevenLabs Voiceover:** *"Little Bird chirped happily! Kiki used her paws for gentle high-fives and soft hugs from then on."*
+* ** Voiceover:** *"Little Bird chirped happily! Kiki used her paws for gentle high-fives and soft hugs from then on."*
 
 ---
 
@@ -1173,11 +1173,11 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Kiki Kangaroo holding out gentle hands with heart sparkles floating, waving at the camera, text overlay 'Moral of the Video'`
 * **Scene Action:** Kiki camera ki taraf apne gentle hands dikhati hai aur wave karti hai.
-* **ElevenLabs Voiceover:** **"Moral of the video: Gentle hands are for helping, patting, and hugging—never for pushing!"**
+* ** Voiceover:** **"Moral of the video: Gentle hands are for helping, patting, and hugging—never for pushing!"**
 
 ---
 
-### 🎙️ ElevenLabs Merged Script (Story 22)
+### 🎙️ Merged Script (Story 22)
 
 &gt; **"Kiki the little kangaroo loved playing tag with her small forest friends in the sunny green meadow! Oops! In her excitement, Kiki pushed Little Bird a bit too hard. Little Bird gasped, 'Ouch, that hurt!' Kiki paused and whispered, 'I'm sorry! Hands are for gentle pats, not pushing.' She stroked Little Bird softly. Little Bird chirped happily! Kiki used her paws for gentle high-fives and soft hugs from then on. Moral of the video: Gentle hands are for helping, patting, and hugging—never for pushing!"**
 
@@ -1195,7 +1195,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute fluffy 3D Sammy Squirrel holding a tiny smooth brown seed in his paws, sitting on rich brown garden soil, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Sammy Squirrel mitti par baith kar ek chota sa seed dhyan se dekh raha hai.
-* **ElevenLabs Voiceover:** *"Sammy the squirrel found a tiny brown seed in the garden soil and wondered what magical plant lay inside!"*
+* ** Voiceover:** *"Sammy the squirrel found a tiny brown seed in the garden soil and wondered what magical plant lay inside!"*
 
 ---
 
@@ -1203,7 +1203,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Sammy digging a small hole, dropping the seed, and sprinkling fresh water from a tiny blue watering can, bright morning sun`
 * **Scene Action:** Sammy mitti mein chota gaddha khod kar seed daalta hai aur watering can se paani deta hai.
-* **ElevenLabs Voiceover:** *"Sammy tucked the seed into the warm soil and gave it fresh water every single morning with love."*
+* * Voiceover:** *"Sammy tucked the seed into the warm soil and gave it fresh water every single morning with love."*
 
 ---
 
@@ -1211,7 +1211,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `A tiny bright green sprout popping out of the soil, growing fast with sparkling green light into a tall green stem`
 * **Scene Action:** Sooraj ki roshni mein mitti se ek pyara sa green sprout bahar nikalta hai aur bada hone lagta hai.
-* **ElevenLabs Voiceover:** *"Pop! A tiny green leaf peeked out! Day by day, under the warm yellow sun, the little sprout grew taller!"*
+* *Voiceover:** *"Pop! A tiny green leaf peeked out! Day by day, under the warm yellow sun, the little sprout grew taller!"*
 
 ---
 
@@ -1219,7 +1219,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `A giant bright yellow sunflower blooming wide with a smiling center face, glowing gold sparkles, Sammy dancing excitedly`
 * **Scene Action:** Ek bada chamakta hua yellow sunflower khil jata hai aur Sammy khushi se uske paas naachta hai.
-* **ElevenLabs Voiceover:** *"Hooray! A magnificent golden sunflower bloomed bright, smiling down at Sammy for taking such great care!"*
+* * Voiceover:** *"Hooray! A magnificent golden sunflower bloomed bright, smiling down at Sammy for taking such great care!"*
 
 ---
 
@@ -1227,11 +1227,11 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Sammy Squirrel hugging the sunflower stem and waving at the camera, leaf sparkles floating, text overlay 'Moral of the Video'`
 * **Scene Action:** Sammy sunflower stem ko hug karke camera par wave karta hai.
-* **ElevenLabs Voiceover:** **"Moral of the video: Caring for living things with love and patience makes beautiful things grow!"**
+* *Voiceover:** **"Moral of the video: Caring for living things with love and patience makes beautiful things grow!"**
 
 ---
 
-### 🎙️ ElevenLabs Merged Script (Story 23)
+### 🎙️  Merged Script (Story 23)
 
 &gt; **"Sammy the squirrel found a tiny brown seed in the garden soil and wondered what magical plant lay inside! Sammy tucked the seed into the warm soil and gave it fresh water every single morning with love. Pop! A tiny green leaf peeked out! Day by day, under the warm yellow sun, the little sprout grew taller! Hooray! A magnificent golden sunflower bloomed bright, smiling down at Sammy for taking such great care! Moral of the video: Caring for living things with love and patience makes beautiful things grow!"**
 
@@ -1249,15 +1249,14 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Cute tiny 3D Luna the Unicorn with a sparkling golden horn standing on a fluffy white cloud next to a bright 7-color rainbow slide, Sumi-kids 3D aesthetic, 60fps`
 * **Scene Action:** Luna Unicorn aasmaan mein fluffy white cloud ke upar chamakti hui 7-color rainbow slide ke paas khadi hai.
-* **ElevenLabs Voiceover:** *"High up in the sky, sweet little Luna the Unicorn stepped onto a giant glowing rainbow slide!"*
+* ** Voiceover:** *"High up in the sky, sweet little Luna the Unicorn stepped onto a giant glowing rainbow slide!"*
 
 ---
 
 #### **Scene 2: Sliding Down the Colors** *(Duration: 6 sec)*
 
 * **Visual Prompt (3D Cinematic):** `Luna sliding smoothly down the red, yellow, and blue rainbow paths, collecting floating color gems, sparkling star trails`
-* **Scene Action:** Luna khushi se rainbow ke upar se slide karti hai aur raste mein float karne wale color gems collect karti hai.
-* **ElevenLabs Voiceover:** *"Wheeeee! Down she glided across red, yellow, and violet streams of pure sparkling starlight!"*
+* **Scene Action:** Luna khushi se rainbow ke upar se slide karti hai aur raste mein float karne wa Voiceover:** *"Wheeeee! Down she glided across red, yellow, and violet streams of pure sparkling starlight!"*
 
 ---
 
@@ -1265,7 +1264,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Luna landing softly into a fluffy lavender cloud pillow, rainbow star bubbles bursting everywhere with cheerful sounds`
 * **Scene Action:** Slide ke end par Luna ek soft lavender cloud pillow par land karti hai aur rainbow bubbles chaaro taraf udne lagte hain.
-* **ElevenLabs Voiceover:** *"Soft plop! She landed into a cozy pillow of lavender clouds, surrounded by giggling rainbow bubbles."*
+*  Voiceover:** *"Soft plop! She landed into a cozy pillow of lavender clouds, surrounded by giggling rainbow bubbles."*
 
 ---
 
@@ -1273,7 +1272,7 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Luna prancing happily as her starlight horn lights up the dreamy sky with soft glowing pastel colors`
 * **Scene Action:** Luna ki horn se naye pastel colors nikal kar poore sky ko khubsurat bana dete hain.
-* **ElevenLabs Voiceover:** *"Her golden horn sparkled bright, painting the entire sky with magical dreams and happy colors."*
+* * Voiceover:** *"Her golden horn sparkled bright, painting the entire sky with magical dreams and happy colors."*
 
 ---
 
@@ -1281,10 +1280,10 @@ SCRIPTS:
 
 * **Visual Prompt (3D Cinematic):** `Luna Unicorn winking and waving her hooves at the camera from her cloud, rainbow sparkles floating, text overlay 'Dream &amp; Play'`
 * **Scene Action:** Luna camera par wave karti hai aur rainbow sparkles float karte hain.
-* **ElevenLabs Voiceover:** **"Let your imagination take you sliding across bright rainbows of joy!"**
+* * Voiceover:** **"Let your imagination take you sliding across bright rainbows of joy!"**
 
 ---
 
-### 🎙️ ElevenLabs Merged Script (Story 24)
+### 🎙️  Merged Script (Story 24)
 
 &gt; **"High up in the sky, sweet little Luna the Unicorn stepped onto a giant glowing rainbow slide! Wheeeee! Down she glided across red, yellow, and violet streams of pure sparkling starlight! Soft plop! She landed into a cozy pillow of lavender clouds, surrounded by giggling rainbow bubbles. Her golden horn sparkled bright, painting the entire sky with magical dreams and happy colors. Let your imagination take you sliding across bright rainbows of joy!"**

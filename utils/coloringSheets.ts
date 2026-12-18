@@ -363,13 +363,75 @@ const RAW_COLORING_SHEETS: ColoringSheet[] = [
   },
 ];
 
+export const CLOSED_OUTLINE_SHEETS: ColoringSheet[] = [
+  {
+    id: "closed-cozy-bedroom",
+    title: "Cozy Kids Bedroom (Crisp)",
+    emoji: "🛏️",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/01-cozy-kids-bedroom.png",
+  },
+  {
+    id: "closed-teddy-picnic",
+    title: "Cute Teddy Bear Picnic",
+    emoji: "🧸",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/02-teddy-bear-picnic.png",
+  },
+  {
+    id: "closed-princess-castle",
+    title: "Princess Castle",
+    emoji: "🏰",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/03-princess-castle.png",
+  },
+  {
+    id: "closed-rocket-space",
+    title: "Rocket & Space Station",
+    emoji: "🚀",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/04-rocket-space-station.png",
+  },
+  {
+    id: "closed-dinosaur-park",
+    title: "Dinosaur Park",
+    emoji: "🦕",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/05-dinosaur-park.png",
+  },
+  {
+    id: "closed-coral-reef",
+    title: "Underwater Coral Reef",
+    emoji: "🐠",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/06-underwater-coral-reef.png",
+  },
+  {
+    id: "closed-ice-cream-shop",
+    title: "Ice Cream Shop",
+    emoji: "🍦",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/07-ice-cream-shop.png",
+  },
+  {
+    id: "closed-super-car-garage",
+    title: "Super Car Garage",
+    emoji: "🏎️",
+    category: "closed-outline scenes",
+    src: "/coloring/closed/08-super-car-garage.png",
+  },
+];
+
 export const COLORING_SHEETS: ColoringSheet[] = [
   ...RAW_COLORING_SHEETS,
-  // New PDF sheets are appended AFTER the originals so the free daily pool (first N sheets) never changes.
+  // New PDF & closed-outline sheets are appended AFTER the originals so the free daily pool never changes.
   ...NEW_COLORING_SHEETS,
+  ...CLOSED_OUTLINE_SHEETS,
 ].map((sheet) => ({
   ...sheet,
-  src: colourBoardPublicUrl(sheet.src),
+  src: sheet.src.startsWith("/coloring/closed/")
+    ? sheet.src
+    : colourBoardPublicUrl(sheet.src),
 }));
 
 export function getColoringSheet(id: string) {

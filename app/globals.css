@@ -66,17 +66,29 @@ body {
     @apply bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent;
   }
 
-  /* Duolingo-style 3D chunky buttons */
+  /* Duolingo-style 3D chunky buttons (sleeker on mobile, unchanged on desktop) */
   .btn-3d-primary {
-    @apply rounded-3xl border-b-8 font-bold shadow-xl transition-all duration-150 hover:-translate-y-0.5 active:translate-y-1 active:border-b-4 border-indigo-700 bg-gradient-to-b from-indigo-400 to-indigo-500 text-white;
+    @apply rounded-2xl border-b-4 sm:rounded-3xl sm:border-b-8 font-bold shadow-lg sm:shadow-xl transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0.5 sm:active:translate-y-1 active:border-b-2 sm:active:border-b-4 border-indigo-700 bg-gradient-to-b from-indigo-400 to-indigo-500 text-white;
   }
 
   .btn-3d-success {
-    @apply rounded-3xl border-b-8 font-bold shadow-xl transition-all duration-150 hover:-translate-y-0.5 active:translate-y-1 active:border-b-4 border-emerald-700 bg-gradient-to-b from-emerald-400 to-emerald-500 text-white;
+    @apply rounded-2xl border-b-4 sm:rounded-3xl sm:border-b-8 font-bold shadow-lg sm:shadow-xl transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0.5 sm:active:translate-y-1 active:border-b-2 sm:active:border-b-4 border-emerald-700 bg-gradient-to-b from-emerald-400 to-emerald-500 text-white;
   }
 
   .btn-3d-white {
-    @apply rounded-3xl border-b-8 font-bold shadow-xl transition-all duration-150 hover:-translate-y-0.5 active:translate-y-1 active:border-b-4 border-slate-300 bg-white text-slate-700;
+    @apply rounded-2xl border-b-4 sm:rounded-3xl sm:border-b-8 font-bold shadow-lg sm:shadow-xl transition-all duration-150 hover:-translate-y-0.5 active:translate-y-0.5 sm:active:translate-y-1 active:border-b-2 sm:active:border-b-4 border-slate-300 bg-white text-slate-700;
+  }
+}
+
+/* Compact mobile-only button sizing across the app (desktop >= 640px completely untouched) */
+@media (max-width: 639px) {
+  .btn-3d-primary,
+  .btn-3d-success,
+  .btn-3d-white {
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    font-size: 0.925rem !important;
+    line-height: 1.25rem !important;
   }
 }
 

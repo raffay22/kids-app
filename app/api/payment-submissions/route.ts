@@ -3,9 +3,32 @@ import { createClient } from "@/utils/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
-const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/jpg"]);
-const ALLOWED_EXT = new Set(["png", "jpg", "jpeg"]);
+const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_MIME = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/jpg",
+  "image/webp",
+  "application/pdf",
+]);
+const ALLOWED_EXT = new Set(["png", "jpg", "jpeg", "webp", "pdf"]);
+
+function resolveExtAndMime(file: File): { ext: string; mime: string } | null {
+  const rawExt = (file.name.split(".").pop() ?? "").toLowerCase();
+  const mime = (file.type || "").toLowerCase();
+  if (!ALLOWED_MIME.has(mime) && !ALLOWED_EXT.has(rawExt)) return null;
+
+  if (rawExt === "pdf" || mime === "application/pdf") {
+    return { ext: "pdf", mime: "application/pdf" };
+  }
+  if (rawExt === "webp" || mime === "image/webp") {
+    return { ext: "webp", mime: "image/webp" };
+  }
+  if (rawExt === "png" || mime === "image/png") {
+    return { ext: "png", mime: "image/png" };
+  }
+  return { ext: "jpg", mime: "image/jpeg" };
+}
 
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -27,44 +50,39 @@ export async function POST(request: Request) {
   const parentName = String(form.get("parentName") ?? "").trim();
   const amount = String(form.get("amount") ?? "Rs. 1,500 / Month").trim();
 
-  if (!parentPhone) {
-    return NextResponse.json(
-      { error: "Please enter your contact / WhatsApp phone number." },
-      { status: 400 },
-    );
-  }
-
   if (!(file instanceof File)) {
     return NextResponse.json(
-      { error: "Please select a receipt image (.png, .jpg, or .jpeg)." },
+      { error: "Please select a receipt file (PNG, JPG, JPEG, WebP, or PDF)." },
       { status: 400 },
     );
   }
 
-  const ext = (file.name.split(".").pop() ?? "").toLowerCase();
-  if (!ALLOWED_MIME.has(file.type) && !ALLOWED_EXT.has(ext)) {
+  const resolved = resolveExtAndMime(file);
+  if (!resolved) {
     return NextResponse.json(
-      { error: "Only .png, .jpg, or .jpeg image files are allowed." },
+      { error: "Only PNG, JPG, JPEG, WebP, or PDF files are allowed." },
       { status: 400 },
     );
   }
 
-  if (file.size <= 0 || file.size > MAX_IMAGE_BYTES) {
+  if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
     return NextResponse.json(
-      { error: "Receipt image must be under 5 MB." },
+      { error: "Receipt file must be under 5 MB." },
       { status: 400 },
     );
   }
 
-  const safeExt = ext === "png" ? "png" : "jpg";
-  const contentType = safeExt === "png" ? "image/png" : "image/jpeg";
-  const storagePath = `${user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${safeExt}`;
+  const cleanBase = file.name
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-zA-Z0-9_-]/g, "_")
+    .slice(0, 32) || "receipt";
+  const storagePath = `receipts/${user.id}/${Date.now()}_${cleanBase}.${resolved.ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
   const { error: uploadError } = await supabase.storage
     .from("payment_receipts")
     .upload(storagePath, buffer, {
-      contentType,
+      contentType: resolved.mime,
       upsert: false,
     });
 
@@ -75,18 +93,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data: pub } = supabase.storage
-    .from("payment_receipts")
-    .getPublicUrl(storagePath);
-
+  // payment_receipts bucket is private (migration 029); store private path and sign on admin read
   const { data: submission, error: insertError } = await supabase
     .from("payment_submissions")
     .insert({
       user_id: user.id,
       parent_name: parentName || user.email || "Parent",
-      parent_phone: parentPhone,
+      parent_phone: parentPhone || null,
       amount,
-      receipt_url: pub.publicUrl,
+      receipt_url: storagePath,
       receipt_path: storagePath,
       status: "pending",
     })

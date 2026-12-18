@@ -341,3 +341,21 @@ Run `supabase/migrations/006_stories_table.sql` in Supabase SQL editor (after 00
 | PWA | manifest + service worker + SVG icons |
 | Migrations | `001`–`006_stories_table.sql` |
 | Routes | 26 app routes |
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+the poem voice fole path is C:\kids-learning-app\poesm-kids

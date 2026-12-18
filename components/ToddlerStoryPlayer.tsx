@@ -142,11 +142,13 @@ export default function ToddlerStoryPlayer({
   };
 
   return (
-    <div className="space-y-5">
-      <section className="kid-card border-sky-200 bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-5">
-        <p className="text-sm font-bold uppercase tracking-wide text-sky-600">{routeLabel}</p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-800 sm:text-3xl">{story.title}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+    <div className="space-y-3 sm:space-y-5">
+      <section className="w-full rounded-2xl border-2 border-sky-200 bg-gradient-to-r from-sky-50 via-white to-cyan-50 px-3.5 py-2 shadow-sm sm:rounded-3xl sm:border-4 sm:p-5 sm:shadow-xl">
+        <p className="hidden text-sm font-bold uppercase tracking-wide text-sky-600 sm:block">{routeLabel}</p>
+        <h1 className="truncate text-center text-base font-bold text-slate-800 sm:mt-1 sm:truncate-none sm:text-left sm:text-3xl">
+          {story.title}
+        </h1>
+        <p className="mt-1 hidden flex-wrap items-center gap-2 text-sm text-slate-600 sm:flex">
           <span>
             Story {index >= 0 ? index + 1 : 1} of {stories.length}
           </span>
@@ -231,10 +233,10 @@ export default function ToddlerStoryPlayer({
                 setCurrentSceneIdx((prev) => Math.min(scenes.length - 1, prev + 1));
               }}
               aria-label={`Next Part: Scene ${currentSceneIdx + 2}`}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 self-end rounded-2xl border-b-4 border-sky-600 bg-gradient-to-r from-sky-500 to-indigo-500 px-4 py-3 text-sm font-extrabold text-white shadow-lg transition hover:from-sky-600 hover:to-indigo-600 active:scale-95 sm:self-center sm:flex-col sm:px-3.5 sm:py-5"
+              className="inline-flex shrink-0 items-center justify-center gap-1 self-end rounded-xl border-b-2 border-sky-600 bg-gradient-to-r from-sky-500 to-indigo-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-md transition hover:from-sky-600 hover:to-indigo-600 active:scale-95 sm:self-center sm:flex-col sm:gap-1.5 sm:rounded-2xl sm:border-b-4 sm:px-3.5 sm:py-5 sm:text-sm sm:shadow-lg"
             >
               <span>Next Part</span>
-              <ChevronRight className="h-6 w-6" aria-hidden />
+              <ChevronRight className="h-4 w-4 sm:h-6 sm:w-6" aria-hidden />
             </button>
           )}
         </div>
@@ -249,31 +251,31 @@ export default function ToddlerStoryPlayer({
 
       <nav
         aria-label="Story navigation"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        className="grid grid-cols-3 gap-2 sm:gap-3"
       >
         <MotionPressable
           onClick={goPrev}
           ariaLabel="Back to stories"
-          className="flex items-center justify-center gap-2 rounded-2xl border-b-4 border-slate-200 bg-white px-4 py-3 text-base font-bold text-slate-700 shadow-lg"
+          className="flex items-center justify-center gap-1 rounded-xl border-b-2 border-slate-200 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 shadow-md sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-4 sm:py-3 sm:text-base sm:shadow-lg"
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden />
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
           Previous
         </MotionPressable>
         <MotionPressable
           onClick={() => router.push("/")}
           ariaLabel="Go to homepage"
-          className="flex items-center justify-center gap-2 rounded-2xl border-b-4 border-sky-300 bg-sky-500 px-4 py-3 text-base font-bold text-white shadow-lg"
+          className="flex items-center justify-center gap-1 rounded-xl border-b-2 border-sky-300 bg-sky-500 px-2.5 py-2 text-xs font-bold text-white shadow-md sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-4 sm:py-3 sm:text-base sm:shadow-lg"
         >
-          <Home className="h-5 w-5" aria-hidden />
+          <Home className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
           Home
         </MotionPressable>
         <MotionPressable
           onClick={goNext}
           ariaLabel="Next story"
-          className="flex items-center justify-center gap-2 rounded-2xl border-b-4 border-emerald-300 bg-emerald-500 px-4 py-3 text-base font-bold text-white shadow-lg"
+          className="flex items-center justify-center gap-1 rounded-xl border-b-2 border-emerald-300 bg-emerald-500 px-2.5 py-2 text-xs font-bold text-white shadow-md sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-4 sm:py-3 sm:text-base sm:shadow-lg"
         >
           Next
-          <ChevronRight className="h-5 w-5" aria-hidden />
+          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
         </MotionPressable>
       </nav>
     </div>

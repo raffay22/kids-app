@@ -2,15 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Heart, Sparkles, Star, Trophy } from "lucide-react";
+import { ArrowLeft, Heart, Sparkles, Star, Trophy, Volume2 } from "lucide-react";
 import GameCanvas from "@/components/games/shape-ninja/GameCanvas";
 import {
   getBloomLevel,
+  MAX_SHAPE_NINJA_LEVEL,
   readUnlockedLevel,
   writeUnlockedLevel,
   type BloomLevelConfig,
+  type BloomSpawnItem,
+  type ShapeNinjaPrompt,
 } from "@/components/games/shape-ninja/levelsConfig";
 import { playBloomWin } from "@/components/games/shape-ninja/audio";
+import { speakBloomLine } from "@/components/games/shape-ninja/speech";
 import { burstConfetti, starShower } from "@/utils/celebrate";
 import { speakEnglish, stopKidsSpeech } from "@/utils/speech";
 import { triggerHaptic } from "@/utils/haptics";
@@ -20,7 +24,7 @@ import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
 import { createClient } from "@/utils/supabase/client";
 
-const STARS_PER_NINJA_WIN = 5;
+const STARS_PER_NINJA_WIN = 2;
 
 type Phase = "playing" | "won" | "lost";
 
@@ -38,6 +42,8 @@ export default function ShapeNinjaGame({
   const [phase, setPhase] = useState<Phase>("playing");
   const [runKey, setRunKey] = useState(0);
   const [unlocked, setUnlocked] = useState(1);
+  const [targetItem, setTargetItem] = useState<BloomSpawnItem | null>(null);
+  const [prompt, setPrompt] = useState<ShapeNinjaPrompt | null>(null);
   const phaseRef = useRef<Phase>("playing");
 
   useEffect(() => {
@@ -46,7 +52,6 @@ export default function ShapeNinjaGame({
 
   useEffect(() => {
     setUnlocked(readUnlockedLevel());
-    speakEnglish("Shape Ninja! Slash the shapes!", { rate: 0.95, pitch: 1.15 });
     return () => stopKidsSpeech();
   }, []);
 
@@ -54,6 +59,8 @@ export default function ShapeNinjaGame({
     stopKidsSpeech();
     setScore(0);
     setMisses(0);
+    setTargetItem(null);
+    setPrompt(null);
     phaseRef.current = "playing";
     setPhase("playing");
     if (nextLevel) setLevelId(nextLevel.id);
@@ -68,11 +75,12 @@ export default function ShapeNinjaGame({
       if (next >= level.targetScore) {
         phaseRef.current = "won";
         setPhase("won");
-        writeUnlockedLevel(level.id + 1);
+        writeUnlockedLevel(Math.min(MAX_SHAPE_NINJA_LEVEL, level.id + 1));
         setUnlocked(readUnlockedLevel());
         playBloomWin();
         burstConfetti();
         starShower();
+        const earnedStars = STARS_PER_NINJA_WIN;
         void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
           recordGameWinForSticker(activeChild?.id),
         );
@@ -80,7 +88,7 @@ export default function ShapeNinjaGame({
           !handleGuestAward({
             userId: user?.id,
             childId: activeChild?.id,
-            deltaStars: STARS_PER_NINJA_WIN,
+            deltaStars: earnedStars,
           }) &&
           user &&
           activeChild
@@ -90,7 +98,7 @@ export default function ShapeNinjaGame({
               const supabase = createClient();
               await supabase
                 .from("children")
-                .update({ stars: (activeChild.stars ?? 0) + STARS_PER_NINJA_WIN })
+                .update({ stars: (activeChild.stars ?? 0) + earnedStars })
                 .eq("id", activeChild.id);
               void logProgress({
                 user_id: user.id,
@@ -107,11 +115,23 @@ export default function ShapeNinjaGame({
             }
           })();
         }
-        speakEnglish("You win! Amazing blast!", { rate: 0.95, pitch: 1.2 });
+        speakEnglish(
+          level.id >= MAX_SHAPE_NINJA_LEVEL
+            ? "Champion Victory! All eight levels complete!"
+            : "You win! Awesome slicing!",
+          { rate: 0.95, pitch: 1.2 },
+        );
       }
       return next;
     });
-  }, [activeChild, level.id, level.targetScore, refreshChildren, refreshProfile, user]);
+  }, [
+    activeChild,
+    level.id,
+    level.targetScore,
+    refreshChildren,
+    refreshProfile,
+    user,
+  ]);
 
   const onMiss = useCallback(() => {
     if (phaseRef.current !== "playing") return;
@@ -129,13 +149,18 @@ export default function ShapeNinjaGame({
   const livesLeft = Math.max(0, level.maxMisses - misses);
   const nextLevel = getBloomLevel(level.id + 1);
   const canGoNext = Boolean(nextLevel?.enabled) && unlocked >= level.id + 1;
+  const activeSwatches =
+    prompt?.swatches ??
+    (targetItem ? [{ fill: targetItem.fill, glow: targetItem.glow }] : []);
+  const activeSpeech =
+    prompt?.speechText ?? (targetItem ? `Slice the ${targetItem.label}!` : "");
 
   if (!level.enabled) {
     return (
       <div className="mx-auto max-w-lg rounded-3xl border border-white/20 bg-slate-900/80 p-6 text-center text-white backdrop-blur-xl">
         <h1 className="text-2xl font-extrabold">Level {levelId} locked</h1>
         <p className="mt-2 text-sm text-indigo-100">
-          This sub-level arrives in a later update. Play Level 1 for now!
+          Complete earlier levels to unlock this stage. Play Level 1 anytime!
         </p>
         <button
           type="button"
@@ -159,7 +184,7 @@ export default function ShapeNinjaGame({
           Games
         </Link>
         <div className="rounded-2xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold uppercase tracking-wide text-cyan-100 backdrop-blur-md">
-          Group {level.group} · Level {level.id}/15
+          Group {level.group} · Level {level.id}/{MAX_SHAPE_NINJA_LEVEL}
         </div>
       </div>
 
@@ -197,6 +222,49 @@ export default function ShapeNinjaGame({
         </div>
       </section>
 
+      {phase === "playing" && (prompt || targetItem) && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-cyan-300/50 bg-slate-900/80 px-4 py-3 shadow-lg backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            {activeSwatches.length > 0 && (
+              <div className="flex items-center gap-1.5 shrink-0" aria-hidden>
+                {activeSwatches.map((sw, idx) => (
+                  <span
+                    key={idx}
+                    className="inline-block h-6 w-6 rounded-full border-2 border-white/80 shadow"
+                    style={{
+                      backgroundColor: sw.fill,
+                      boxShadow: `0 0 12px ${sw.glow}`,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+            {level.id === 1 && targetItem ? (
+              <p className="text-base font-black text-white sm:text-lg">
+                Slice the{" "}
+                <span style={{ color: targetItem.glow }}>
+                  {targetItem.label}
+                </span>
+                !
+              </p>
+            ) : (
+              <p className="text-base font-black text-white sm:text-lg">
+                {prompt?.text ?? `Slice the ${targetItem?.label ?? "target"}!`}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => speakBloomLine(activeSpeech)}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-cyan-400 px-3 py-2 text-xs font-extrabold text-slate-950 shadow active:scale-95"
+            aria-label={`Hear instruction: ${activeSpeech}`}
+          >
+            <Volume2 className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline">Hear</span>
+          </button>
+        </div>
+      )}
+
       <div className="relative overflow-hidden rounded-[1.75rem] border border-white/20 shadow-[0_20px_60px_rgba(15,23,42,0.45)]">
         <GameCanvas
           key={runKey}
@@ -204,15 +272,21 @@ export default function ShapeNinjaGame({
           running={phase === "playing"}
           onScore={onScore}
           onMiss={onMiss}
+          onTargetChange={setTargetItem}
+          onPromptChange={setPrompt}
         />
 
         {phase === "won" && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm">
             <div className="w-full max-w-sm rounded-3xl border border-white/30 bg-white/15 p-6 text-center text-white shadow-2xl backdrop-blur-xl">
               <Trophy className="mx-auto h-10 w-10 text-amber-300" aria-hidden />
-              <h2 className="mt-2 text-2xl font-black">Level Clear!</h2>
+              <h2 className="mt-2 text-2xl font-black">
+                {level.id >= MAX_SHAPE_NINJA_LEVEL
+                  ? "Champion Victory!"
+                  : "Level Clear!"}
+              </h2>
               <p className="mt-1 text-sm text-indigo-100">
-                You blasted {level.targetScore} shapes. Awesome!
+                You sliced {level.targetScore} targets and earned +{STARS_PER_NINJA_WIN} stars!
               </p>
               <div className="mt-5 flex flex-col gap-2">
                 {canGoNext ? (
@@ -226,8 +300,7 @@ export default function ShapeNinjaGame({
                   </button>
                 ) : (
                   <p className="rounded-2xl bg-indigo-500/30 px-3 py-2 text-xs font-semibold text-indigo-100">
-                    Level {level.id + 1} arrives in the next update. Replay Level{" "}
-                    {level.id} anytime!
+                    All {MAX_SHAPE_NINJA_LEVEL} Levels Complete! Replay anytime!
                   </p>
                 )}
                 <button
@@ -247,7 +320,7 @@ export default function ShapeNinjaGame({
             <div className="w-full max-w-sm rounded-3xl border border-white/30 bg-white/15 p-6 text-center text-white shadow-2xl backdrop-blur-xl">
               <h2 className="text-2xl font-black">Try Again!</h2>
               <p className="mt-1 text-sm text-indigo-100">
-                Three shapes floated away — slash a little faster next time.
+                Almost there! Listen closely and slice the matching crystal shape.
               </p>
               <button
                 type="button"
@@ -262,8 +335,8 @@ export default function ShapeNinjaGame({
       </div>
 
       <p className="text-center text-xs font-semibold text-indigo-200/90">
-        Swipe across shapes · Hear “Red Circle… BOOM!” · Score {level.targetScore}{" "}
-        to win
+        Swipe or tap the matching crystal · Follow the voice cue · Score{" "}
+        {level.targetScore} to win
       </p>
     </div>
   );

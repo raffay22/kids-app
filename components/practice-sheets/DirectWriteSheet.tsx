@@ -3,12 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, HelpCircle, PenTool, Trash2, Volume2 } from "lucide-react";
 import type { DirectWriteQuestion } from "@/utils/practiceSheetsData";
-import { speakEnglish } from "@/utils/speech";
+import { speakPracticeText } from "@/utils/speech";
 import { triggerHaptic } from "@/utils/haptics";
+
+const URDU_FONT_STYLE = {
+  fontFamily:
+    '"Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif, sans-serif',
+} as const;
 
 interface DirectWriteSheetProps {
   questions: DirectWriteQuestion[];
   passage?: { title: string; text: string; emoji: string };
+  isUrdu?: boolean;
   resetSignal: number;
   onAllCompleted: () => void;
 }
@@ -17,7 +23,7 @@ function normalizeAnswer(val: string): string {
   return val
     .trim()
     .toLowerCase()
-    .replace(/[.,!?"]/g, "")
+    .replace(/[.,!?"۔؟،؛]/g, "")
     .replace(/\s+/g, " ");
 }
 
@@ -136,6 +142,7 @@ function MiniHandwritingPad({
 export default function DirectWriteSheet({
   questions,
   passage,
+  isUrdu = false,
   resetSignal,
   onAllCompleted,
 }: DirectWriteSheetProps) {
@@ -183,14 +190,21 @@ export default function DirectWriteSheet({
     });
 
     if (isMatch) {
-      setFeedbackMap((prev) => ({ ...prev, [q.id]: "Great job! Exact answer!" }));
+      setFeedbackMap((prev) => ({
+        ...prev,
+        [q.id]: isUrdu
+          ? "شاباش! بالکل درست جواب!"
+          : "Great job! Exact answer!",
+      }));
       markQuestionSolved(q.id);
     } else {
       setFeedbackMap((prev) => ({
         ...prev,
         [q.id]: exactPunctuationRequired
           ? "Check your capital letter and end mark (. ? !), then try again!"
-          : "Almost! Check your spelling or tap Hint and try again.",
+          : isUrdu
+            ? "تقریباً درست! املا چیک کریں اور دوبارہ کوشش کریں۔"
+            : "Almost! Check your spelling or tap Hint and try again.",
       }));
     }
   };
@@ -203,12 +217,27 @@ export default function DirectWriteSheet({
 
       {passage && (
         <div className="rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50/90 to-yellow-50/70 p-4 shadow-md sm:p-6">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <div
+            className={`mb-2.5 flex flex-wrap items-center justify-between gap-2 ${
+              isUrdu ? "flex-row-reverse" : ""
+            }`}
+          >
+            <div
+              className={`flex items-center gap-2 ${
+                isUrdu ? "flex-row-reverse" : ""
+              }`}
+            >
               <span className="text-2xl" aria-hidden>
                 {passage.emoji}
               </span>
-              <h3 className="text-lg font-extrabold text-slate-800 sm:text-xl">
+              <h3
+                dir={isUrdu ? "rtl" : undefined}
+                lang={isUrdu ? "ur" : undefined}
+                style={isUrdu ? URDU_FONT_STYLE : undefined}
+                className={`text-lg font-extrabold text-slate-800 sm:text-xl ${
+                  isUrdu ? "leading-loose" : ""
+                }`}
+              >
                 {passage.title}
               </h3>
             </div>
@@ -216,7 +245,7 @@ export default function DirectWriteSheet({
               type="button"
               onClick={() => {
                 triggerHaptic(20);
-                speakEnglish(`${passage.title}. ${passage.text}`);
+                speakPracticeText(`${passage.title}. ${passage.text}`, isUrdu);
               }}
               className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-extrabold text-white shadow hover:bg-sky-600 sm:text-sm"
             >
@@ -224,7 +253,16 @@ export default function DirectWriteSheet({
               <span>Hear Passage</span>
             </button>
           </div>
-          <p className="text-base font-semibold leading-relaxed tracking-wide text-slate-800 sm:text-lg">
+          <p
+            dir={isUrdu ? "rtl" : undefined}
+            lang={isUrdu ? "ur" : undefined}
+            style={isUrdu ? URDU_FONT_STYLE : undefined}
+            className={`text-base font-semibold text-slate-800 sm:text-lg ${
+              isUrdu
+                ? "text-right leading-loose"
+                : "leading-relaxed tracking-wide"
+            }`}
+          >
             {passage.text}
           </p>
         </div>
@@ -245,8 +283,19 @@ export default function DirectWriteSheet({
                   : "border-slate-200 bg-white/95"
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-lg font-extrabold leading-snug text-slate-800 sm:text-xl">
+              <div
+                className={`flex items-start justify-between gap-3 ${
+                  isUrdu ? "flex-row-reverse" : ""
+                }`}
+              >
+                <p
+                  dir={isUrdu ? "rtl" : undefined}
+                  lang={isUrdu ? "ur" : undefined}
+                  style={isUrdu ? URDU_FONT_STYLE : undefined}
+                  className={`text-lg font-extrabold text-slate-800 sm:text-xl ${
+                    isUrdu ? "flex-1 text-right leading-loose" : "leading-snug"
+                  }`}
+                >
                   {q.prompt}
                 </p>
 
@@ -278,7 +327,7 @@ export default function DirectWriteSheet({
                     aria-label="Hear question"
                     onClick={() => {
                       triggerHaptic(15);
-                      speakEnglish(q.audioText);
+                      speakPracticeText(q.audioText, isUrdu);
                     }}
                     className="flex h-10 w-10 items-center justify-center rounded-2xl border border-sky-200 bg-sky-50 text-sky-600 hover:bg-sky-100"
                   >
@@ -298,7 +347,14 @@ export default function DirectWriteSheet({
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       {isSolved ? (
-                        <span className="text-sm font-extrabold text-emerald-700">
+                        <span
+                          dir={isUrdu ? "rtl" : undefined}
+                          lang={isUrdu ? "ur" : undefined}
+                          style={isUrdu ? URDU_FONT_STYLE : undefined}
+                          className={`text-sm font-extrabold text-emerald-700 ${
+                            isUrdu ? "leading-loose" : ""
+                          }`}
+                        >
                           ✓ Model Answer: {q.sampleAnswer}
                         </span>
                       ) : (
@@ -317,9 +373,16 @@ export default function DirectWriteSheet({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2.5">
+                  <div
+                    className={`flex flex-wrap items-center gap-2.5 ${
+                      isUrdu ? "flex-row-reverse" : ""
+                    }`}
+                  >
                     <input
                       type="text"
+                      dir={isUrdu ? "rtl" : undefined}
+                      lang={isUrdu ? "ur" : undefined}
+                      style={isUrdu ? URDU_FONT_STYLE : undefined}
                       disabled={isSolved}
                       value={inputs[q.id] ?? ""}
                       onChange={(e) =>
@@ -330,8 +393,14 @@ export default function DirectWriteSheet({
                           checkTypedAnswer(q);
                         }
                       }}
-                      placeholder="Write your answer here..."
-                      className="min-h-[3.1rem] flex-1 rounded-2xl border-2 border-slate-300 bg-[#FFFDF7] px-4 py-2 text-base font-bold text-slate-800 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none disabled:bg-emerald-50 sm:text-lg"
+                      placeholder={
+                        isUrdu
+                          ? "اپنا جواب یہاں لکھیں..."
+                          : "Write your answer here..."
+                      }
+                      className={`min-h-[3.1rem] flex-1 rounded-2xl border-2 border-slate-300 bg-[#FFFDF7] px-4 py-2 text-base font-bold text-slate-800 placeholder:text-slate-400 focus:border-purple-500 focus:outline-none disabled:bg-emerald-50 sm:text-lg ${
+                        isUrdu ? "text-right leading-loose" : ""
+                      }`}
                     />
                     {!isSolved && (
                       <button
@@ -358,14 +427,26 @@ export default function DirectWriteSheet({
                 )}
 
                 {shownHints[q.id] && q.hint && !isSolved && (
-                  <p className="text-xs font-bold text-amber-700">💡 Hint: {q.hint}</p>
+                  <p
+                    dir={isUrdu ? "rtl" : undefined}
+                    lang={isUrdu ? "ur" : undefined}
+                    style={isUrdu ? URDU_FONT_STYLE : undefined}
+                    className={`text-xs font-bold text-amber-700 ${
+                      isUrdu ? "text-right leading-loose" : ""
+                    }`}
+                  >
+                    💡 {q.hint}
+                  </p>
                 )}
 
                 {feedback && (
                   <p
+                    dir={isUrdu ? "rtl" : undefined}
+                    lang={isUrdu ? "ur" : undefined}
+                    style={isUrdu ? URDU_FONT_STYLE : undefined}
                     className={`text-sm font-extrabold ${
-                      isSolved ? "text-emerald-700" : "text-amber-700"
-                    }`}
+                      isUrdu ? "text-right leading-loose" : ""
+                    } ${isSolved ? "text-emerald-700" : "text-amber-700"}`}
                   >
                     {feedback}
                   </p>

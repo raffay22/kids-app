@@ -3,6 +3,7 @@ import {
   BookOpen,
   BookOpenText,
   Calculator,
+  Clapperboard,
   Compass,
   Crown,
   Frame,
@@ -79,6 +80,18 @@ export const NAV_ROUTES: NavRoute[] = [
     label: "Bedtime Stories",
     shortLabel: "Bedtime",
     icon: Moon,
+  },
+  {
+    href: "/urdu-stories",
+    label: "Urdu Bedtime Stories",
+    shortLabel: "Urdu Stories",
+    icon: Moon,
+  },
+  {
+    href: "/shorts",
+    label: "Learning Shorts",
+    shortLabel: "Learning Shorts",
+    icon: Clapperboard,
   },
   {
     href: "/games",

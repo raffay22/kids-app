@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Geist_Mono } from "next/font/google";
+import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import AppShell from "@/components/AppShell";
 import { ActiveChildProvider } from "@/components/ActiveChildProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import OnboardingGuard from "@/components/OnboardingGuard";
 import PageTracker from "@/components/PageTracker";
+import RouteTracker from "@/components/analytics/RouteTracker";
 import PresenceHeartbeat from "@/components/PresenceHeartbeat";
 import ProgressSyncInit from "@/components/ProgressSyncInit";
 import PracticeReminderWatcher from "@/components/PracticeReminderWatcher";
@@ -93,6 +96,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  const isProdGaEnabled =
+    process.env.NODE_ENV === "production" && Boolean(gaMeasurementId);
+
   return (
     <html lang="en-US">
       <head>
@@ -112,6 +119,7 @@ export default function RootLayout({
                 <StopSpeechOnNavigate />
                 <PresenceHeartbeat />
                 <PageTracker />
+                <RouteTracker />
                 <PracticeReminderWatcher />
                 <AppShell>{children}</AppShell>
               </TenMinuteTimerGuard>
@@ -120,6 +128,17 @@ export default function RootLayout({
         </AuthProvider>
         <ProgressSyncInit />
         <PWARegister />
+        {isProdGaEnabled && gaMeasurementId ? (
+          <>
+            <Script id="ga-coppa-signals" strategy="beforeInteractive">
+              {`window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+gtag('set', 'allow_google_signals', false);
+gtag('set', 'allow_ad_personalization_signals', false);`}
+            </Script>
+            <GoogleAnalytics gaId={gaMeasurementId} />
+          </>
+        ) : null}
       </body>
     </html>
   );

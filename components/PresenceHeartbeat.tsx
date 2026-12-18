@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { scheduleIdleTask } from "@/utils/idleCallback";
 import { normalizePageRoute } from "@/utils/pageAnalytics";
 
 const CHANNEL = "online-users";
@@ -28,48 +29,83 @@ function sessionPresenceKey(): string {
  */
 export default function PresenceHeartbeat() {
   const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
+
   const trackRef = useRef<(() => Promise<void>) | null>(null);
+  const subscribedRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
-    let supabase: ReturnType<typeof createClient>;
+    let teardown: (() => void) | null = null;
 
-    try {
-      supabase = createClient();
-    } catch {
-      return;
-    }
+    const cancelIdle = scheduleIdleTask(
+      () => {
+        if (cancelled) return;
+        let supabase: ReturnType<typeof createClient>;
 
-    const key = sessionPresenceKey();
-    const channel = supabase.channel(CHANNEL, {
-      config: { presence: { key } },
-    });
+        try {
+          supabase = createClient();
+        } catch {
+          return;
+        }
 
-    const track = async () => {
-      if (cancelled) return;
-      const route = normalizePageRoute(pathname) ?? pathname;
-      await channel.track({
-        online_at: new Date().toISOString(),
-        path: route,
-      });
-    };
-    trackRef.current = track;
+        const key = sessionPresenceKey();
+        const channel = supabase.channel(CHANNEL, {
+          config: { presence: { key } },
+        });
 
-    channel.subscribe(async (status) => {
-      if (status === "SUBSCRIBED") await track();
-    });
+        const track = async () => {
+          if (cancelled || !subscribedRef.current) return;
+          if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+            return;
+          }
+          const currentPath = pathnameRef.current;
+          const route = normalizePageRoute(currentPath) ?? currentPath;
+          await channel.track({
+            online_at: new Date().toISOString(),
+            path: route,
+          });
+        };
+        trackRef.current = track;
 
-    const heartbeat = window.setInterval(() => {
-      void trackRef.current?.();
-    }, 25_000);
+        channel.subscribe(async (status) => {
+          if (status === "SUBSCRIBED") {
+            subscribedRef.current = true;
+            await track();
+          } else if (status === "CLOSED" || status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            subscribedRef.current = false;
+          }
+        });
+
+        const heartbeat = window.setInterval(() => {
+          void trackRef.current?.();
+        }, 25_000);
+
+        const handleVisibility = () => {
+          if (document.visibilityState === "visible") {
+            void trackRef.current?.();
+          }
+        };
+        document.addEventListener("visibilitychange", handleVisibility);
+
+        teardown = () => {
+          subscribedRef.current = false;
+          trackRef.current = null;
+          window.clearInterval(heartbeat);
+          document.removeEventListener("visibilitychange", handleVisibility);
+          void supabase.removeChannel(channel);
+        };
+      },
+      2500,
+      1200,
+    );
 
     return () => {
       cancelled = true;
-      trackRef.current = null;
-      window.clearInterval(heartbeat);
-      void supabase.removeChannel(channel);
+      cancelIdle();
+      teardown?.();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribe once; path updates below
   }, []);
 
   useEffect(() => {

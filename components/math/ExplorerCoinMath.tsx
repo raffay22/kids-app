@@ -52,7 +52,7 @@ export default function ExplorerCoinMath({
   const [selectedCoinId, setSelectedCoinId] = useState<string | null>(null);
   const [subReady, setSubReady] = useState(false);
   const jarRef = useRef<HTMLDivElement | null>(null);
-  const savingBoxRef = useRef<HTMLDivElement | null>(null);
+  const savingBoxRef = useRef<HTMLButtonElement | null>(null);
   const bankedIdsRef = useRef<string[]>([]);
 
   useEffect(() => {

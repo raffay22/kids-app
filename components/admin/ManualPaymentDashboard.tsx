@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, ExternalLink, X, XCircle } from "lucide-react";
+import { Bell, CheckCircle2, ExternalLink, FileText, X, XCircle } from "lucide-react";
+
+const REJECT_REASONS = [
+  "Unclear screenshot",
+  "Payment not received",
+  "Incorrect amount",
+  "Duplicate submission",
+] as const;
 
 type SubmissionRow = {
   id: string;
@@ -11,6 +18,7 @@ type SubmissionRow = {
   amount: string;
   receipt_url: string;
   status: "pending" | "approved" | "rejected";
+  rejection_reason?: string | null;
   created_at: string;
   approved_at: string | null;
   profiles?: {
@@ -25,7 +33,11 @@ export default function ManualPaymentDashboard() {
   const [missingTable, setMissingTable] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState<string>(REJECT_REASONS[0]);
   const [error, setError] = useState<string | null>(null);
+
+  const pendingCount = rows.filter((r) => r.status === "pending").length;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -50,20 +62,25 @@ export default function ManualPaymentDashboard() {
     void load();
   }, [load]);
 
-  const handleAction = async (id: string, action: "approve" | "reject") => {
+  const handleAction = async (
+    id: string,
+    action: "approve" | "reject",
+    reason?: string,
+  ) => {
     setBusyId(id);
     setError(null);
     try {
       const res = await fetch(`/api/admin/payment-submissions/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action, ...(reason ? { reason } : {}) }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "Action failed");
         return;
       }
+      setRejectingId(null);
       await load();
     } catch {
       setError("Network error while processing payment.");
@@ -74,13 +91,21 @@ export default function ManualPaymentDashboard() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h3 className="text-lg font-bold text-slate-800">
-          Manual Payment Verification &amp; Approval
-        </h3>
-        <p className="text-sm text-slate-600">
-          Inspect uploaded bank / JazzCash / EasyPaisa receipts and activate Pro accounts in one click.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-bold text-slate-800">
+            Manual Payment Verification &amp; Approval
+          </h3>
+          <p className="text-sm text-slate-600">
+            Inspect uploaded bank / JazzCash / EasyPaisa receipts and activate Pro accounts in one click.
+          </p>
+        </div>
+        {pendingCount > 0 && (
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-extrabold text-amber-950">
+            <Bell className="h-3.5 w-3.5 text-amber-600" aria-hidden />
+            🔔 {pendingCount} Pending {pendingCount === 1 ? "Proof" : "Proofs"}
+          </span>
+        )}
       </div>
 
       {missingTable && (
@@ -146,19 +171,31 @@ export default function ManualPaymentDashboard() {
                       {new Date(row.created_at).toLocaleString()}
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        type="button"
-                        onClick={() => setPreviewUrl(row.receipt_url)}
-                        className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-sm transition hover:ring-2 hover:ring-indigo-400"
-                        title="Click to preview full receipt"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={row.receipt_url}
-                          alt="Payment receipt thumbnail"
-                          className="h-14 w-14 rounded-lg object-cover"
-                        />
-                      </button>
+                      {row.receipt_url.toLowerCase().includes(".pdf") ? (
+                        <a
+                          href={row.receipt_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                        >
+                          <FileText className="h-4 w-4" aria-hidden />
+                          View PDF ↗
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewUrl(row.receipt_url)}
+                          className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1 shadow-sm transition hover:ring-2 hover:ring-indigo-400"
+                          title="Click to preview full receipt"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={row.receipt_url}
+                            alt="Payment receipt thumbnail"
+                            className="h-14 w-14 rounded-lg object-cover"
+                          />
+                        </button>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <span
@@ -172,29 +209,71 @@ export default function ManualPaymentDashboard() {
                       >
                         {row.status}
                       </span>
+                      {row.status === "rejected" && row.rejection_reason ? (
+                        <p className="mt-1 text-[11px] font-medium text-rose-700">
+                          {row.rejection_reason}
+                        </p>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 text-right">
                       {row.status === "pending" ? (
-                        <div className="inline-flex flex-wrap justify-end gap-2">
-                          <button
-                            type="button"
-                            disabled={busyId === row.id}
-                            onClick={() => void handleAction(row.id, "approve")}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white shadow hover:bg-emerald-700 disabled:opacity-50"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                            {busyId === row.id ? "Activating…" : "Approve & Activate Pro"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyId === row.id}
-                            onClick={() => void handleAction(row.id, "reject")}
-                            className="inline-flex items-center gap-1 rounded-xl bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-                          >
-                            <XCircle className="h-3.5 w-3.5" aria-hidden />
-                            Reject
-                          </button>
-                        </div>
+                        rejectingId === row.id ? (
+                          <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                            <select
+                              aria-label="Rejection reason"
+                              value={rejectReason}
+                              onChange={(e) => setRejectReason(e.target.value)}
+                              className="rounded-lg border border-rose-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700"
+                            >
+                              {REJECT_REASONS.map((r) => (
+                                <option key={r} value={r}>
+                                  {r}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              disabled={busyId === row.id}
+                              onClick={() =>
+                                void handleAction(row.id, "reject", rejectReason)
+                              }
+                              className="rounded-xl bg-rose-600 px-2.5 py-1.5 text-xs font-extrabold text-white hover:bg-rose-700 disabled:opacity-50"
+                            >
+                              Confirm Reject
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRejectingId(null)}
+                              className="rounded-xl bg-slate-100 px-2 py-1.5 text-xs font-bold text-slate-600"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="inline-flex flex-wrap justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={busyId === row.id}
+                              onClick={() => void handleAction(row.id, "approve")}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white shadow hover:bg-emerald-700 disabled:opacity-50"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                              {busyId === row.id ? "Activating…" : "Approve & Activate"}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyId === row.id}
+                              onClick={() => {
+                                setRejectReason(REJECT_REASONS[0]);
+                                setRejectingId(row.id);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-xl bg-rose-50 px-2.5 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                            >
+                              <XCircle className="h-3.5 w-3.5" aria-hidden />
+                              Reject
+                            </button>
+                          </div>
+                        )
                       ) : (
                         <span className="text-xs font-semibold text-slate-400">
                           {row.approved_at

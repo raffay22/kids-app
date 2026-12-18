@@ -1,0 +1,1588 @@
+[
+  {
+    "story_id": "story_sb_01",
+    "title_ur": "شہزادی مریم اور جادوئی تتلی",
+    "title_en": "Princess Maryam and the Magic Butterfly",
+    "character": "Princess Maryam (شہزادی مریم)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "مہربانی، نرم دلی اور بے زبان جانوروں کی مدد کرنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، ایک خوبصورت سلطنت میں شہزادی مریم اپنے عالی شان محل میں رہتی تھیں۔ وہ بے حد نرم دل اور مہربان تھیں۔",
+        "image_prompt": "3D Pixar style render, 6-year-old cute royal princess Maryam wearing a pastel pink dress and tiny golden tiara, standing on a grand palace balcony overlooking lush royal gardens, sunny morning, ultra detailed Disney animation style."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک صبح جب وہ شاہی باغ میں گلاب کے پھولوں کی سیر کر رہی تھیں، تو انہوں نے دیکھا کہ ایک چمکیلی تتلی گھاس پر بے بس پڑی تھی۔",
+        "image_prompt": "3D Pixar animation, Princess Maryam walking gently through blooming rose bushes with morning dew, spotting a glowing crystal-winged butterfly resting helplessly on soft green grass, gentle curious expression."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی مریم فوراً اس کے پاس گئیں اور نرمی سے بولیں، 'پیاری تتلی! تم پریشان مت ہو، میں تمہاری مدد کروں گی۔'",
+        "image_prompt": "3D Disney style close-up, Princess Maryam kneeling down softly, extending her delicate hands toward the iridescent glowing butterfly, sweet compassionate smile, warm morning golden lighting."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "تتلی کا ایک پر گلاب کے کانٹے میں الجھ گیا تھا۔ شہزادی مریم نے بہت احتیاط اور محبت سے اس کا پر کانٹے سے آزاد کر دیا۔",
+        "image_prompt": "3D Pixar render, delicate close-up of little princess hands carefully freeing the sparkling magical butterfly wing from a tiny rose thorn without hurting it, soft sparkles and glowing dust particles."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "آزاد ہوتے ہی تتلی کے پروں سے سنہری جادوئی چمک نکلنے لگی۔ تتلی خوشی سے شہزادی کے گرد دائرے میں اڑنے لگی۔",
+        "image_prompt": "3D animation, the magical butterfly flying joyfully in circles around smiling Princess Maryam, leaving a trail of shimmering golden glitter and starlight swirls in the sunny palace garden."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی مریم کھلکھلا کر ہنس پڑیں اور تالیاں بجانے لگیں۔ انہوں نے تتلی کے لیے شاہی باغ میں میٹھے شہد کا کٹورا بھی رکھا۔",
+        "image_prompt": "3D Disney animation, Princess Maryam clapping happily with pure joy, placing a tiny ornate golden bowl of flower nectar on a marble garden bench for her new butterfly friend."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام ڈھلی تو آسمان پر چاند نکل آیا۔ جادوئی تتلی نے شہزادی کو شب بخیر کہا اور پرسکون گلاب کی پنکھڑی پر سو گئی۔",
+        "image_prompt": "3D Pixar render, twilight evening with crescent moon and soft twinkling stars, Princess Maryam waving goodnight from her cozy bedroom window to the sleepy glowing butterfly curled on a velvety red rose."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے ہمیں سبق ملتا ہے کہ نرمی اور مدد کرنے سے دل کو سچی خوشی ملتی ہے۔ اب پیارے بچو! آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful warm night sky with cute sleeping stars and smiling crescent moon, ornate royal golden frame, calming bedtime aesthetic, sweet dreams."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_02",
+    "title_ur": "شہزادہ ریان کا بہادر گھوڑا",
+    "title_en": "Prince Rayan and the Brave Horse",
+    "character": "Prince Rayan (شہزادہ ریان)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "ہمت، وفاداری اور سچے دوست پر بھروسہ رکھنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، وادی کے خوبصورت محل میں شہزادہ ریان رہتے تھے۔ ان کے پاس ایک سفید وفادار گھوڑا تھا جس کا نام بادل تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old brave little Prince Rayan wearing a royal blue tunic and boots, hugging the neck of a majestic friendly white pony with a braided silver mane in front of royal stables."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن شہزادہ ریان اور بادل سبز چراگاہ کی سیر کر رہے تھے کہ اچانک شام کی دھند نے وادی کو گھیر لیا۔",
+        "image_prompt": "3D Disney animation, Prince Rayan riding his gentle white pony across an emerald green grassy meadow as soft mystical evening fog starts rolling over distant fairytale rolling hills."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ ریان نے بادل کی گردن پر ہاتھ پھیرا اور بولے، 'میرے بہادر دوست! گھبراؤ مت، ہم مل کر واپسی کا راستہ تلاش کریں گے۔'",
+        "image_prompt": "3D Pixar render, close-up of Prince Rayan patting the silky mane of his brave white horse, reassuring determined smile, misty dusk atmospheric lighting."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "بادل نے پیار سے ہنہنا کر شہزادے کی بات سمجھی۔ وہ اپنے تیز کان کھڑے کر کے محل کے چراغوں کی آہٹ سننے لگا۔",
+        "image_prompt": "3D animation, the white horse perking up its ears smartly, sniffing the cool night breeze, guiding the way through the soft misty mountain trail with confidence."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "بادل نے دھند میں ایک محفوظ اور سیدھا راستہ ڈھونڈ لیا اور شہزادہ ریان کو بغیر کسی رکاوٹ کے آگے لے کر بڑھنے لگا۔",
+        "image_prompt": "3D Pixar render, Prince Rayan and the white horse stepping safely over a little wooden bridge across a bubbling stream surrounded by glowing wildflowers under soft twilight."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "تھوڑی ہی دیر میں محل کے سنہری چراغ چمکتے ہوئے نظر آنے لگے، جہاں بادشاہ اور ملکہ ان کے بحفاظت پہنچنے پر بے حد خوش ہوئے۔",
+        "image_prompt": "3D Disney style, warm glowing castle gates illuminated with golden lanterns, welcoming palace guards and warm parents greeting Prince Rayan on his heroic return."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ ریان نے بادل کو اصطبل میں تازہ میٹھے سیب کھلائے اور بولے، 'تم نے سچی دوستی اور بہادری کا ثبوت دیا ہے۔'",
+        "image_prompt": "3D Pixar animation, Prince Rayan in a cozy wooden stable feeding crisp red apples to his happy white pony, warm lantern light, cozy straw bedding."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے ہمیں سبق ملتا ہے کہ اچھے دوست ہر مشکل میں ایک دوسرے کا ساتھ دیتے ہیں۔ اب سب پیارے بچے آرام سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook bedtime scene, sleepy white pony resting peacefully under twinkling starry sky, warm fairytale castle in background, serene night atmosphere."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_03",
+    "title_ur": "شہزادی انعم فاطمہ اور مسکراتے گلاب",
+    "title_en": "Princess Anum Fatima and the Smiling Roses",
+    "character": "Princess Anum Fatima (شہزادی انعم فاطمہ)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "میٹھے بول، شائستگی اور اچھے اخلاق کی اہمیت۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، سنگِ مرمر کے محل میں شہزادی انعم فاطمہ رہتی تھیں۔ وہ جب بھی بات کرتیں تو ان کے بول شہد سے زیادہ میٹھے ہوتے تھے۔",
+        "image_prompt": "3D Pixar style render, graceful 6-year-old Princess Anum Fatima in a light lilac royal gown with embroidered floral ribbons, standing in a sunny marble courtyard garden, Disney style."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "شاہی باغ میں ایک ایسا پودا تھا جس پر گلاب کی کلیاں کبھی نہیں کھلتی تھیں اور مالی بابا بے حد اداس رہتے تھے۔",
+        "image_prompt": "3D Disney animation, kind old royal gardener in a straw hat looking sadly at a cluster of closed, drooping green rosebuds on a carved stone planter."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی انعم فاطمہ مالی بابا کے پاس گئیں اور نرمی سے بولیں، 'مالی بابا! آپ اداس نہ ہوں، کیا میں ان کلیوں سے بات کر کے دیکھوں؟'",
+        "image_prompt": "3D Pixar render, Princess Anum Fatima gently placing a comforting hand on the gardener's sleeve, speaking with gentle respect and a warm smile."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی انعم فاطمہ کلیوں کے قریب گئیں اور مسکرا کر بولیں، 'پیارے گلاب! آپ بہت خوبصورت ہیں، پلیز مسکرا کر اپنی پنکھڑیاں کھولیے۔'",
+        "image_prompt": "3D animation, close-up of Princess Anum Fatima whispering softly and lovingly to closed rosebuds, sunlight gleaming on her glossy dark hair and silver headband."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "میٹھے اور پیار بھرے الفاظ سنتے ہی، گلاب کی کلیاں آہستہ آہستہ کھلنے لگیں اور پورا باغ سحر انگیز خوشبو سے مہک اٹھا۔",
+        "image_prompt": "3D Pixar render, magical blooming moment as the velvety pink and crimson rose petals gracefully unfurl, emitting soft pink floral mist and sparkling dew drops."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "مالی بابا خوشی سے مسکرا دیے اور شہزادی کا شکریہ ادا کیا۔ شہزادی نے کہا، 'پیار اور میٹھے بول سے ہر مرجھایا چہرہ کھل اٹھتا ہے۔'",
+        "image_prompt": "3D Disney style, happy gardener and Princess Anum Fatima smiling together surrounded by hundreds of blooming cheerful roses under bright blue sky."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کے وقت شہزادی انعم فاطمہ نے باغ کے تمام پھولوں کو پانی دیا اور مسکرا کر سب کو شب بخیر کہا۔",
+        "image_prompt": "3D Pixar animation, evening golden hour, Princess Anum Fatima carrying a cute small silver watering can, watering glowing flowers while soft fireflies dance in the air."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ شائستہ اور میٹھے الفاظ دل جیت لیتے ہیں۔ اب آنکھیں موندیں اور میٹھی نیند سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, cozy moonlit palace tower with sleepy rose flowers under night sky, magical fairy dust, peaceful bedtime closing scene."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_04",
+    "title_ur": "نیلے محل کا ننھا شہزادہ",
+    "title_en": "The Little Prince of the Blue Palace",
+    "character": "Prince Azan (شہزادہ اذان)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "کھلونے مل بانٹ کر کھیلنا اور دوسروں کو خوشیاں دینا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، خوبصورت نیلے گنبدوں والے محل میں ننھے شہزادے اذان رہتے تھے۔ ان کے کمرے میں بے شمار رنگ برنگے کھلونے تھے۔",
+        "image_prompt": "3D Pixar style render, cute 5-year-old Prince Azan in a sapphire blue velvet vest and crown, sitting on a soft Persian carpet surrounded by carved wooden toy castles, trains, and painted horses."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "لیکن اکیلے کھیلتے کھیلتے شہزادہ اذان اداس ہو جاتے تھے، کیونکہ ان کے ساتھ کھیلنے والا کوئی دوست نہیں تھا۔",
+        "image_prompt": "3D Disney animation, Prince Azan resting his chin on his hands, looking thoughtfully out of a grand palace arched window, feeling lonely despite all the glittering toys."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن انہوں نے کھڑکی سے دیکھا کہ محل کے باہر بچے مٹی سے چھوٹے چھوٹے گھروندے بنا کر ہنس رہے تھے اور خوش تھے۔",
+        "image_prompt": "3D Pixar render, view through royal window showing cheerful village kids playing innocently with wooden sticks and pebbles under a shady green tree, full of laughter."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ اذان نے اپنی لکڑی کی خوبصورت کھلونا گاڑی اٹھائی اور بولے، 'میں یہ کھلونے اپنے دوستوں کے ساتھ بانٹوں گا۔'",
+        "image_prompt": "3D animation, Prince Azan happily packing a wicker basket full of colorful wooden toys and painted spinning tops with a bright enthusiastic expression."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "وہ باغ میں گئے اور بچوں سے بولے، 'آؤ دوستو! ہم سب مل کر کھیلیں گے۔' بچوں کی آنکھیں خوشی سے چمک اٹھیں۔",
+        "image_prompt": "3D Disney style, Prince Azan running outside onto sunny green lawn, offering toy trains and spinning tops to welcoming smiling kids in simple clothes."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "سب بچوں نے مل کر ایک بڑا کھلونا قلعہ بنایا اور خوب کہقہے لگائے۔ شہزادے نے محسوس کیا کہ بانٹ کر کھیلنے میں کتنا مزہ ہے۔",
+        "image_prompt": "3D Pixar render, children playing joyfully together, building a big imaginative wooden castle on the soft grass, sunny cheerful atmosphere, genuine laughter."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کو شہزادہ اذان مسکراتے ہوئے اپنے بستر پر لیٹے، ان کا دل سچی خوشی اور سکون سے بھرا ہوا تھا۔",
+        "image_prompt": "3D animation, Prince Azan tucked into cozy royal blue silk bed under a canopy of stars, smiling contentedly with his favorite wooden horse on bedside table."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے ہمیں سبق ملتا ہے کہ اصل خوشی چیزیں بانٹنے اور دوست بنانے میں ہے۔ اب آرام سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful blue palace beneath glowing night moon and twinkling stars, soothing fairytale bedtime atmosphere."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_05",
+    "title_ur": "شہزادی زویا اور سنہری چڑیا",
+    "title_en": "Princess Zoya and the Golden Songbird",
+    "character": "Princess Zoya (شہزادی زویا)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "پرندوں اور جانداروں کی بے لوث دیکھ بھال اور آزادی کا احترام۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، پہاڑوں کے دامن میں واقع سفید محل میں شہزادی زویا رہتی تھیں۔ انہیں پرندوں کی چہچہاہٹ بہت پسند تھی۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Zoya in an emerald green royal dress with gold trim, standing on a sunlit terrace overlooking snow-capped gentle hills and flowering trees."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ہر صبح ایک چھوٹی سنہری چڑیا ان کے جھروکے پر آ کر بیٹھتی اور اپنے میٹھے نغموں سے پورے محل کو جگاتی تھی۔",
+        "image_prompt": "3D Disney animation, a tiny radiant golden songbird with sapphire blue feathers perching gracefully on a carved marble window sill, chirping sweetly."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی زویا نے سنہری چڑیا کے لیے مٹی کے پیالے میں صاف پانی رکھا اور دانے بکھیر کر بولیں، 'پیاری چڑیا! آؤ، ناشتہ کرو۔'",
+        "image_prompt": "3D Pixar render, Princess Zoya gently placing a terracotta bowl of fresh spring water and golden grain seeds on the sill, smiling warmly."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن وزیر نے شہزادی کے لیے سونے کا ایک خوبصورت پنجرا پیش کیا تاکہ چڑیا کو قید کر کے محل میں رکھا جا سکے۔",
+        "image_prompt": "3D animation, palace courtier holding an ornate golden birdcage with open door, Princess Zoya shaking her head gently in refusal with thoughtful eyes."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی زویا نے پیار سے کہا، 'نہیں! پرندے کھلے نیلے آسمان پر اڑتے ہی اچھے لگتے ہیں، میں اسے کبھی قید نہیں کروں گی۔'",
+        "image_prompt": "3D Disney style, Princess Zoya raising her arm into the open sky, letting the golden songbird fly freely into the clouds while she watches happily."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "سنہری چڑیا شہزادی کے کندھے پر بیٹھی اور شکریہ کے طور پر اپنا ایک جگمگاتا ہوا سنہری پر ان کے ہاتھ پر رکھ دیا۔",
+        "image_prompt": "3D Pixar render, close-up of the joyful golden bird gently dropping a glittering glowing feather into little Princess Zoya's open palm, warm sparkles."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کو وہ چڑیا اپنے گھونسلے میں چلی گئی اور شہزادی زویا تارے گنتے ہوئے اپنی کھڑکی بند کر کے بستر پر آ گئیں۔",
+        "image_prompt": "3D animation, dusk sky turning purple and indigo, Princess Zoya tucking the glowing feather safely by her storybook, ready for bed."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے ہمیں سبق ملتا ہے کہ محبت کا مطلب آزادی دینا ہے، قید کرنا نہیں۔ اب پیارے بچو! آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful sleeping forest under moonlit sky, the little bird sleeping cozy in nest, serene lullaby atmosphere."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_06",
+    "title_ur": "شہزادہ دانیال اور سچائی کا درخت",
+    "title_en": "Prince Daniyal and the Tree of Truth",
+    "character": "Prince Daniyal (شہزادہ دانیال)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "سچ بولنے کی طاقت اور غلطی کا دیانت داری سے اعتراف کرنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، شاہی وادی میں شہزادہ دانیال رہتے تھے۔ وہ گیند سے کھیلنا بہت پسند کرتے تھے۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Daniyal wearing an orange embroidered royal tunic and white trousers, kicking a colorful patterned leather ball in a sunny palace courtyard."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "کھیلتے ہوئے اچانک گیند لگی اور بادشاہ سلامت کا قیمتی مٹی کا خوبصورت گلدان فرش پر گر کر ٹوٹ گیا۔",
+        "image_prompt": "3D Disney animation, the decorative ceramic vase slipping from a marble pedestal and shattering safely into smooth pieces on the polished stone floor, Prince Daniyal gasping in surprise."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ دانیال گھبرا گئے کہ اب کیا کریں؟ باغ میں ایک پرانا جادوئی برگد کا درخت تھا جس کی شاخیں جھول رہی تھیں۔",
+        "image_prompt": "3D Pixar render, Prince Daniyal looking worriedly at the broken vase, then looking across the courtyard at a grand, ancient glowing banyan tree with golden shimmering leaves."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "جب بادشاہ سلامت نے پوچھا کہ یہ گلدان کس سے ٹوٹا، تو شہزادہ دانیال نے جھوٹ بولنے کے بجائے سر اٹھایا اور سچ بتا دیا۔",
+        "image_prompt": "3D Disney style, kind bearded King bending down gently, Prince Daniyal bravely looking up into his father's eyes with honesty and folding his hands respectfully."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ دانیال نے کہا، 'ابا جان! مجھ سے غلطی ہوئی، کھیلتے ہوئے یہ مجھ سے ٹوٹا ہے، مجھے معاف کر دیجیے۔'",
+        "image_prompt": "3D Pixar animation, Prince Daniyal speaking earnestly with tears of sincerity in his eyes, showing courageous honesty without shifting blame."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "سچ سنتے ہی سچائی کے درخت سے سنہری پھول برسنے لگے اور بادشاہ سلامت نے مسکرا کر شہزادے کو گلے سے لگا لیا۔",
+        "image_prompt": "3D animation, the ancient Tree of Truth glowing brightly with golden magical light, dropping soft fragrant blossoms while the King hugs his brave honest son warmly."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "بادشاہ نے کہا، 'گلدان تو نیا بن سکتا ہے، لیکن سچ بولنے کی عادت سب سے بڑا ہیرا ہے۔ مجھے تم پر فخر ہے۔'",
+        "image_prompt": "3D Pixar render, the King patting Prince Daniyal's head with great fatherly pride, walking together hand-in-hand toward the castle at warm twilight."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ سچ بولنے والا ہمیشہ سرخرو رہتا ہے۔ اب سب بچے پرسکون ہو کر سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful moonlit castle under starry skies, ancient golden tree shining gently in background, calm bedtime closure."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_07",
+    "title_ur": "ستاروں کی شہزادی اور چاند کا تاج",
+    "title_en": "The Starlight Princess and the Moon Crown",
+    "character": "Princess Sitara (شہزادی ستارہ)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "عاجزی، سادگی اور اندھیرے میں روشنی پھیلانا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، بادلوں کے اوپر بنے چاندنی محل میں شہزادی ستارہ رہتی تھیں۔ ان کی مسکراہٹ تاروں جیسی چمکتی تھی۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Sitara floating gently above fluffy pastel clouds outside an iridescent crystal moon palace, wearing a shimmering silver gown."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "رات ہوتے ہی وہ اپنے ننھے ہاتھ میں چاندی کی چھڑی لے کر آسمان کے ننھے تاروں کو جگاتی تھیں تاکہ وہ زمین پر روشنی بکھیریں۔",
+        "image_prompt": "3D Disney animation, Princess Sitara tapping tiny cute sleeping golden stars with a gentle silver wand, each star waking up with happy blinking eyes and glowing."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک رات ایک چھوٹا تارا راستہ بھول کر گھنے بادلوں میں پھنس گیا اور رونے لگا۔",
+        "image_prompt": "3D Pixar render, a tiny round baby star with cute chubby cheeks sniffling behind a thick purple cloud, losing its glittery light."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی ستارہ فوراً اس کے پاس گئیں اور نرمی سے بولیں، 'ننھے تارے! مت روؤ، میں تمہارا ہاتھ پکڑ کر گھر پہنچاؤں گی۔'",
+        "image_prompt": "3D Disney style, Princess Sitara gliding over on a silver cloud, gently cradling the glowing baby star in her hands and wiping its tears with a warm smile."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "انہوں نے بادلوں کو ہلکے سے ہٹایا اور ننھے تارے کو اس کے آسمانی جھولے میں بحفاظت بٹھا دیا۔",
+        "image_prompt": "3D Pixar animation, Princess Sitara parting the soft cotton-candy clouds, placing the little star snugly into a crescent moon hammock alongside other smiling stars."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "چاند ماما نے شہزادی کی یہ مہربانی دیکھی تو انہوں نے مسکرا کر شہزادی کے سر پر چاندی کی کرنوں والا پرنور تاج سجا دیا۔",
+        "image_prompt": "3D Disney render, a friendly smiling crescent moon gently placing a glowing crown woven from silver moonlight onto Princess Sitara's head."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی ستارہ نے عاجزی سے شکریہ ادا کیا اور آسمان سے تمام سوتے ہوئے بچوں کے لیے میٹھی لوری کا گیت گایا۔",
+        "image_prompt": "3D animation, Princess Sitara singing peacefully from a cloud balcony, soft musical starlight notes drifting down toward the sleeping green earth below."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ دوسروں کی مدد کرنے والے ستارے کی طرح چمکتے ہیں۔ اب آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, serene cosmos with soft purple galaxy clouds, smiling moon, sleeping stars, ultimate relaxing bedtime image."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_08",
+    "title_ur": "شہزادہ فہد اور بولنے والا ہرن",
+    "title_en": "Prince Fahad and the Talking Deer",
+    "character": "Prince Fahad (شہزادہ فہد)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "جانوروں سے شفقت اور جنگل کی حفاظت کرنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، صنوبر کے جنگل کے قریب ایک پرسکون محل میں شہزادہ فہد رہتے تھے۔ وہ فطرت اور جانوروں سے بہت پیار کرتے تھے۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Fahad in an olive green royal jacket and brown boots walking along a sun-dappled pine forest path lined with ferns and moss."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک سہ پہر انہوں نے ندی کے کنارے ایک خوبصورت ہرن دیکھا جو لنگڑا کر چل رہا تھا اور پانی پینے کی کوشش کر رہا تھا۔",
+        "image_prompt": "3D Disney animation, a graceful young spotted deer with big gentle eyes limping near a crystal-clear pebble stream, holding up one injured front hoof."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ فہد بغیر آواز کیے آہستہ سے ہرن کے پاس پہنچے اور بولے، 'پیارے ہرن! ڈرو مت، میں تمہارا دوست ہوں۔'",
+        "image_prompt": "3D Pixar render, Prince Fahad kneeling gently near the stream, extending an open hand with fresh clover leaves, reassuring calm posture."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "ہرن نے بول کر کہا، 'شہزادے! میرے پاؤں میں ایک تیز کانٹا چبھ گیا ہے، مجھ سے چلا نہیں جا رہا۔'",
+        "image_prompt": "3D animation, close-up of the friendly deer resting its chin gently on Prince Fahad's shoulder, magical storybook atmosphere in the forest."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادے نے نہایت نرمی سے ہرن کے کھر سے کانٹا نکالا اور ندی کے ٹھنڈے پانی سے اس کا زخم دھو کر مرہم لگا دیا۔",
+        "image_prompt": "3D Pixar render, Prince Fahad carefully pulling the small wooden splinter from the deer's hoof, soothing the spot with fresh cool stream water."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "ہرن کا درد فوراً ختم ہو گیا اور وہ خوشی سے اچھل کود کرنے لگا۔ اس نے کہا، 'شہزادے! جب بھی تمہیں میری ضرورت ہو، میں حاضر ہوں۔'",
+        "image_prompt": "3D Disney style, the spotted deer leaping gracefully across green forest meadow with pure vitality, Prince Fahad smiling proudly."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "سورج ڈھلتے ہی شہزادہ فہد محل واپس آ گئے۔ انہوں نے جانوروں کے تحفظ کا عہد کیا اور شکر گزاری کے ساتھ بستر پر گئے۔",
+        "image_prompt": "3D animation, golden sunset rays filtering through palace arches, Prince Fahad waving to the distant forest silhouettes from his warm bed chamber."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ بے زبان جانوروں پر رحم کرنے والے پر اللہ رحم فرماتا ہے۔ اب آرام سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful forest night with moonlight illuminating cozy sleeping deer under a grand fir tree, gentle stars, bedtime peace."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_09",
+    "title_ur": "شہزادی نور اور خوابوں کی کتاب",
+    "title_en": "Princess Noor and the Book of Dreams",
+    "character": "Princess Noor (شہزادی نور)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "کتابوں سے محبت، علم کی روشنی اور مثبت سوچ۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، شاہی محل کے سب سے اونچے مینار میں شہزادی نور رہتی تھیں۔ انہیں نئی نئی کہانیاں پڑھنے کا بہت شوق تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Noor with round glasses and a sky-blue velvet dress, sitting in a cozy tower library surrounded by tall wooden bookshelves and glowing stained glass windows."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک شام شاہی کتب خانے کی پرانی الماری میں انہیں ایک سنہری جلد والی بڑی کتاب ملی جس کے سرورق سے مدہم روشنی پھوٹ رہی تھی۔",
+        "image_prompt": "3D Disney animation, Princess Noor reaching up on tiptoes to take an ornate, leather-bound book that radiates warm golden starlight from between its pages."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی نور نے کتاب کھولی تو اس میں سے رنگ برنگے بادل، پرندے اور تتلیاں ہوا میں ہلکے سے تیرنے لگے۔",
+        "image_prompt": "3D Pixar render, the open book emitting soft magical pastel holograms of flying birds, rainbow arches, and sparkling butterflies floating playfully around Princess Noor."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "اس کتاب میں ہر اس بچے کے لیے ایک خوبصورت خواب لکھا تھا جو رات کو سونے سے پہلے اللہ کا شکر ادا کرتا ہے۔",
+        "image_prompt": "3D animation, close-up of the beautifully illustrated storybook pages showing dreamy illustrations of sweet sleeping children and smiling moonbeams."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی نور نے کتاب سے پیاری پیاری کہانیاں پڑھیں اور محل کے تمام ملازمین کے بچوں کو بلا کر سنانے لگیں۔",
+        "image_prompt": "3D Disney style, Princess Noor sitting cross-legged on a giant soft cushion, reading animatedly from the glowing book to a circle of happy, enchanted little kids."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "کہانی سن کر سب بچوں کے چہروں پر مسکراہٹ آ گئی اور ان کے دلوں سے سارا ڈر اور تھکاوٹ دور ہو گئی۔",
+        "image_prompt": "3D Pixar render, children yawning peacefully and smiling with drowsy contentment, warm firelight glowing in the cozy royal library fireplace."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی نور نے پیار سے کتاب بند کی، اپنے سرہانے رکھی اور خود بھی آرام دہ مخملی لحاف اوڑھ کر لیٹ گئیں۔",
+        "image_prompt": "3D animation, Princess Noor safely tucking the closed golden book on her bedside table, snuggling happily under a soft fluffy quilt."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ اچھی کتابیں ہماری بہترین دوست ہوتی ہیں۔ اب آپ بھی آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful royal bedroom in moonlight, books sleeping on wooden shelves, sweet dream bubbles floating softly in air."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_10",
+    "title_ur": "جادوئی گھنٹی اور مہربان شہزادہ",
+    "title_en": "The Magic Chime and the Gentle Prince",
+    "character": "Prince Farhan (شہزادہ فرحان)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "ضرورت مندوں کی فوری مدد اور ہمدردی۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، پہاڑی ریاست کے خوبصورت محل میں شہزادہ فرحان رہتے تھے۔ محل کے صدر دروازے پر ایک سنہری گھنٹی لگی ہوئی تھی۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Farhan in a ruby-red tunic with embroidered gold collar, standing beside a gleaming ornate brass bell hanging from an arched palace gateway."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "اس گھنٹی کا اصول تھا کہ جب بھی رعایا میں سے کسی کو مدد کی ضرورت ہو، وہ آ کر یہ گھنٹی بجا سکتا تھا اور شہزادہ فوراً حاضر ہوتے تھے۔",
+        "image_prompt": "3D Disney animation, a sunny cobblestone village square leading up to the castle, townspeople walking peacefully, the golden bell shining in sunlight."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک شام تیز ٹھنڈی ہوائیں چل رہی تھیں کہ اچانک گھنٹی کی دھیمی اور غمگین آواز سنائی دی۔ 'ٹن... ٹن...'",
+        "image_prompt": "3D Pixar render, evening shadows lengthening, autumn leaves swirling in the chilly breeze, the golden bell swaying gently with a soft metallic ring."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ فرحان فوراً دوڑ کر دروازے پر پہنچے تو دیکھا کہ ایک بوڑھی دادی اماں اپنے ننھے پوتے کے ساتھ سردی میں کانپ رہی تھیں۔",
+        "image_prompt": "3D Disney style, Prince Farhan rushing out through the heavy wooden gate, discovering a sweet elderly grandmother in a shawl holding a shivering toddler's hand."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادے نے آگے بڑھ کر ان کا ہاتھ تھاما اور بولے، 'دادی جان! آپ بالکل فکر نہ کریں، اندر تشریف لائیے، میں آپ کی خدمت کروں گا۔'",
+        "image_prompt": "3D Pixar animation, Prince Farhan extending both hands with deep respect, wrapping a warm wool blanket around the little boy and guiding them inside."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "شہزادے نے ان کے لیے گرما گرم سوپ اور روٹیاں منگوائیں اور رات ٹھہرنے کے لیے گرم اور آرام دہ بستر فراہم کیا۔",
+        "image_prompt": "3D render, cozy castle dining hall with a crackling warm fireplace, steaming bowls of golden soup and fresh baked bread served on wooden tables."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "دادی اماں نے شہزادے کے سر پر دستِ شفقت پھیرا اور ڈھیروں دعائیں دیں۔ شہزادے کا دل خوشی سے سرشار ہو گیا۔",
+        "image_prompt": "3D Disney animation, the kind grandmother placing a loving hand on Prince Farhan's head with tearful gratitude, warm golden firelight."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ بزرگوں اور غریبوں کی خدمت کرنے والوں کو اللہ عزت دیتا ہے۔ اب آرام سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful castle nestled under star-studded night sky, warm glowing windows, serene bedtime comfort."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_11",
+    "title_ur": "شہزادی فاطمہ کا گمشدہ ہار",
+    "title_en": "Princess Fatima and the Lost Pearl Necklace",
+    "character": "Princess Fatima (شہزادی فاطمہ)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "معاف کر دینے کا بڑا دل اور سخاوت۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، گلابوں کے محل میں شہزادی فاطمہ رہتی تھیں۔ انہیں موتیوں کا ایک چمکدار سفید ہار ان کی امی نے تحفے میں دیا تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Fatima in a soft coral-pink silk dress, gently holding a delicate pearl necklace with a radiant smile."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک دوپہر جب وہ باغ میں جھولا جھول رہی تھیں تو انہوں نے ہار جھولے کے کنارے رکھ دیا، لیکن واپس آئیں تو ہار غائب تھا!",
+        "image_prompt": "3D Disney animation, an ornate white garden swing wrapped in blooming jasmine vines, Princess Fatima looking with surprise at the empty wooden seat."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی فاطمہ پریشان ہو گئیں اور باغ کے ہر کونے میں ہار تلاش کرنے لگیں۔ ملازمین بھی تلاش میں لگ گئے۔",
+        "image_prompt": "3D Pixar render, Princess Fatima peeking carefully under lush fern bushes and marble stepping stones in the garden, searching with focused eyes."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "اچانک شہزادی کی نظر اونچے چنار کے درخت پر پڑی، جہاں ایک ننھی چڑیا اپنے گھونسلے میں چمکتے موتیوں کو سجا رہی تھی۔",
+        "image_prompt": "3D animation, high angle looking into a cozy bird nest built of twigs, where a curious little sparrow is tucking the shiny white pearls inside to make it soft."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "وزیر نے کہا، 'شہزادی! ہم گھونسلہ گرا کر ہار واپس لے لیتے ہیں۔' لیکن شہزادی فاطمہ نے فوراً منع کر دیا۔",
+        "image_prompt": "3D Disney style, Princess Fatima raising her hand to stop the palace guard, looking up at the nest with deep empathy and kindness."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی فاطمہ نے مسکرا کر کہا، 'نہیں! چڑیا نے اپنے بچوں کی حفاظت کے لیے یہ لیا ہے۔ میں اسے یہ ہار تحفے میں دیتی ہوں۔'",
+        "image_prompt": "3D Pixar render, Princess Fatima smiling warmly up at the little bird nest with tiny baby birds peeping their heads out, heart-melting scene."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی کی امی نے جب یہ سنا تو انہوں نے فاطمہ کو گلے لگایا اور کہا، 'موتیوں سے زیادہ قیمتی تمہارا مہربان دل ہے۔'",
+        "image_prompt": "3D animation, the graceful Queen hugging little Princess Fatima lovingly in the sunlit palace hall, feeling immensely proud of her daughter's generosity."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ دل کی سخاوت دنیا کی تمام دولت سے بڑی ہے۔ اب پیارے بچو! آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful night, the little bird family asleep in pearl-lined nest under shining stars, warm bedtime lullaby ambiance."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_12",
+    "title_ur": "شہزادہ بلال اور پرندوں کی وادی",
+    "title_en": "Prince Bilal and the Valley of Birds",
+    "character": "Prince Bilal (شہزادہ بلال)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "ماحولیات کا تحفظ، مل جل کر رہنا اور امن پسندی۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، جھیل کے کنارے واقع سبز محل میں شہزادہ بلال رہتے تھے۔ انہیں لکڑی کے خوبصورت برڈ ہاؤس بنانا بہت پسند تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Bilal wearing a carpenter apron over his royal green tunic, painting a tiny wooden birdhouse with bright blue paint in sunny workshop."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "موسمِ سرما میں دور دراز دیسوں سے ہزاروں رنگ برنگے پرندے اڑتے ہوئے ان کی وادی میں پناہ لینے آتے تھے۔",
+        "image_prompt": "3D Disney animation, a flock of vibrant migratory swans, ducks, and songbirds flying gracefully in a V-formation across a crystal-blue sky toward a sparkling lake."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ بلال ہر درخت پر ایک ایک لکڑی کا گھر لگاتے اور ان میں تازہ باجرہ اور پھل بھر کر رکھتے تھے۔",
+        "image_prompt": "3D Pixar render, Prince Bilal standing on a small wooden stepladder, hanging a painted birdhouse onto a sturdy oak branch while smiling sparrows watch nearby."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "ایک شام برف باری شروع ہو گئی اور سرد ہوائیں چلنے لگیں۔ شہزادہ بلال کو فکر ہوئی کہ پرندے ٹھنڈ سے کانپ رہے ہوں گے۔",
+        "image_prompt": "3D animation, soft white snowflakes beginning to drift down gently over the green pine forest, Prince Bilal looking out with concerned caring eyes."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادے نے فوراً شاہی اصطبل سے خشک گھاس اور اون منگوائی اور تمام برڈ ہاؤسز کو اندر سے گرم اور نرم بنا دیا۔",
+        "image_prompt": "3D Disney style, Prince Bilal lining the wooden birdhouses with soft golden straw and cozy wool, making warm winter nests for tiny shivering robins."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "پرندے خوشی سے چہچہانے لگے اور شہزادے کے سر اور کندھوں پر بیٹھ کر اپنا شکریہ ادا کرنے لگے۔",
+        "image_prompt": "3D Pixar render, colorful birds landing playfully on Prince Bilal's outstretched arms, shoulders, and hat, filling the snowy forest with sweet melodic chirping."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "پوری وادی پرندوں کے پرامن نغموں سے گونج اٹھی۔ شہزادہ بلال نے خدا کا شکر ادا کیا اور محل کی طرف واپس چل پڑے۔",
+        "image_prompt": "3D animation, twilight over snowy kingdom, Prince Bilal walking back to castle leaving small footprints in the snow, warm golden lanterns glowing in the distance."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ بے سہارا مخلوق کا سہارا بننا سب سے بڑی نیکی ہے۔ اب سب بچے پرسکون سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, cozy wooden birdhouses nestled in snow-dusted trees, sleeping birds warm inside, glowing starry winter sky, restful night."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_13",
+    "title_ur": "شہزادی حورین اور چمکیلا قالین",
+    "title_en": "Princess Hoorain and the Flying Carpet",
+    "character": "Princess Hoorain (شہزادی حورین)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "والدین کی نصیحت پر عمل کرنا اور احتیاط برتنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، مشرق کی ایک پررونق سلطنت میں شہزادی حورین رہتی تھیں۔ ان کے پاس ریشم کا بنا ایک جادوئی ننھا قالین تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Hoorain with long braided hair and golden bangles, sitting on an ornate silk flying carpet hovering a few inches off the marble floor."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ان کی امی نے ہمیشہ سمجھایا تھا کہ، 'بیٹی حورین! قالین پر صرف دن کی روشنی میں اور باغ کے اوپر ہی پرواز کرنا، دور مت جانا۔'",
+        "image_prompt": "3D Disney animation, the loving Queen with a kind face placing a warm hand on Princess Hoorain's shoulder, giving gentle motherly advice inside the royal palace."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی حورین نے امی کی بات پلے باندھ لی۔ وہ روزانہ شام سے پہلے باغ کے فواروں اور پھولوں کے اوپر اڑ کر خوب لطف اندوز ہوتیں۔",
+        "image_prompt": "3D Pixar render, Princess Hoorain gliding joyfully just above splashing crystalline fountains and colorful flower beds on her hovering magical carpet, laughing happily."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن ایک شرارتی کوا آیا اور بولا، 'شہزادی! آؤ دور کالی پہاڑیوں کے پار چلیں، وہاں بہت مزہ آئے گا۔'",
+        "image_prompt": "3D animation, a glossy black cartoon crow perching on a garden wall, whispering mischievously while pointing its wing toward dark distant misty cliffs."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی حورین نے فوراً جواب دیا، 'نہیں! میں اپنی امی کا کہنا مانتی ہوں، غیر محفوظ جگہوں پر جانے سے خطرہ ہو سکتا ہے۔'",
+        "image_prompt": "3D Disney style, Princess Hoorain turning her carpet firmly away from the crow, showing smart decision-making and obedient confidence."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "کچھ ہی دیر میں کالی پہاڑیوں پر شدید طوفان اور گرج چمک شروع ہو گئی۔ شہزادی محل کے اندر بالکل محفوظ تھیں۔",
+        "image_prompt": "3D Pixar render, distant stormy lightning flashing safely behind far mountains, while inside the castle warm glowing chandeliers keep everything safe and cozy."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "امی جان نے حورین کو گلے لگایا اور اس کی سمجھداری کی تعریف کی۔ حورین نے شکر ادا کیا کہ اس نے بڑوں کا کہنا مانا تھا۔",
+        "image_prompt": "3D animation, the Queen kissing Princess Hoorain's forehead affectionately, tucking her into a warm silk bed with gentle fairy lights."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ والدین کی نصیحت ماننے والے ہمیشہ ہر مصیبت سے محفوظ رہتے ہیں۔ اب سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, cozy bedroom with rolled magical carpet resting peacefully in corner, moonbeams streaming through window, peaceful slumber."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_14",
+    "title_ur": "شہزادہ حمزہ اور رات کا چراغ",
+    "title_en": "Prince Hamza and the Night Lantern",
+    "character": "Prince Hamza (شہزادہ حمزہ)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "اندھیرے کے خوف پر قابو پانا اور بہادری۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، ایک وسیع و عریض قلعے میں شہزادہ حمزہ رہتے تھے۔ وہ دن میں تو بہت بہادر تھے لیکن رات کے اندھیرے سے گھبراتے تھے۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Hamza in a crimson velvet tunic sitting on his royal bed, looking a little nervous at the long evening shadows in his spacious room."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "کمرے کی دیوار پر ہلتے ہوئے سائے دیکھ کر وہ سمجھتے تھے کہ کوئی بلا چھپی ہے، اس لیے وہ بتیاں بجھانے نہیں دیتے تھے۔",
+        "image_prompt": "3D Disney animation, gentle tree branch shadows dancing playfully on a castle wall from the window, Prince Hamza pulling his blanket up to his nose."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک رات ان کے دانا دادا جان آئے اور انہوں نے حمزہ کو پیتل کا ایک خوبصورت چھوٹا چراغ دیا جس میں جگنوؤں جیسی گرم روشنی تھی۔",
+        "image_prompt": "3D Pixar render, a kind old grandfather with a warm silver beard handing a beautifully carved golden brass lantern with warm yellow glow to Prince Hamza."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "دادا جان نے کہا، 'حمزہ بیٹا! آؤ میرے ساتھ چلو، ہم خود چل کر دیکھتے ہیں کہ دیوار پر سائے کس چیز کے ہیں۔'",
+        "image_prompt": "3D Disney style, Prince Hamza holding the lantern hand-in-hand with his loving grandfather, stepping courageously across the soft rug toward the window."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "حمزہ نے کھڑکی سے باہر روشنی ڈالی تو دیکھا کہ یہ تو باہر لگے گلاب کے پودے کی شاخیں تھیں جو ٹھنڈی ہوا میں جھول رہی تھیں۔",
+        "image_prompt": "3D Pixar animation, the lantern light illuminating gentle green leafy branches and blooming fragrant pink roses swaying softly in the night breeze outside."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ حمزہ کھلکھلا کر ہنس پڑے اور بولے، 'ارے! یہ تو پیارے پھول تھے، میں بلاوجہ ان سے ڈر رہا تھا۔'",
+        "image_prompt": "3D render, Prince Hamza laughing happily with relieved smile, touching the soft rose leaves from the open window, realization of safety."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "حمزہ نے چراغ کو میز پر رکھا اور اطمینان کے ساتھ اپنے نرم بستر پر لیٹ گئے۔ ان کے دل سے اندھیرے کا خوف ہمیشہ کے لیے نکل گیا۔",
+        "image_prompt": "3D Disney animation, Prince Hamza relaxing peacefully under his blanket, smiling at the gentle warm nightlight on his side table, eyes getting heavy with sleep."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ اندھیرا ڈرنے کے لیے نہیں بلکہ پرسکون نیند اور آرام کے لیے ہوتا ہے۔ اب سب بچے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful castle exterior under moonlight, soft yellow lantern light in tower window, soothing bedtime tranquility."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_15",
+    "title_ur": "شہزادی مائرہ اور جادوئی آئینہ",
+    "title_en": "Princess Maira and the Magic Mirror",
+    "character": "Princess Maira (شہزادی مائرہ)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "اصل خوبصورتی دل کی اچھائی اور دوسروں سے ہمدردی میں ہے۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، شیشے کے محل میں شہزادی مائرہ رہتی تھیں۔ ان کے کمرے میں سونے کے فریم والا ایک قدیم جادوئی آئینہ تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Maira in a delicate turquoise gown standing before an ornate tall antique floor mirror framed in carved gold leaves."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "اس آئینے کی خاص بات یہ تھی کہ وہ چہرے کے بجائے انسان کے دل کی اچھائی اور نیک کاموں کی چمک دکھاتا تھا۔",
+        "image_prompt": "3D Disney animation, the mirror surface rippling like clear water with soft pearlescent light, reflecting pastel rainbow colors rather than a plain reflection."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن شہزادی مائرہ نے دیکھا کہ محل کی چھوٹی خادمہ برتن دھوتے ہوئے تھکن سے پریشان بیٹھی تھی۔",
+        "image_prompt": "3D Pixar render, a little girl helper in simple apron sitting on a wooden bench in the castle courtyard looking exhausted beside a laundry basket."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی مائرہ فوراً اس کے پاس گئیں، اپنے ہاتھ سے اسے میٹھا شربت پلایا اور اس کے ساتھ مل کر پھولوں کی ٹوکریاں سمیٹیں۔",
+        "image_prompt": "3D Disney style, Princess Maira handing a crystal glass of refreshing fruit juice to the smiling helper girl and helping her carry light wicker flower baskets."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "خادمہ نے خوش ہو کر دل سے دعا دی۔ جب شہزادی مائرہ اپنے کمرے میں واپس آئیں اور آئینے کے سامنے کھڑی ہوئیں...",
+        "image_prompt": "3D Pixar animation, Princess Maira stepping back into her sunny room, her heart feeling light and joyful, approaching the magical golden mirror."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "تو آئینے میں ان کا چہرہ فرشتوں کی طرح چمک رہا تھا اور چاروں طرف جگمگاتے پھولوں کا ہالہ بن گیا تھا!",
+        "image_prompt": "3D render, the mirror glowing with brilliant golden warmth, showing Princess Maira crowned with radiant sparkling light from her kind deed."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی مائرہ نے مسکرا کر سمجھ لیا کہ کپڑوں یا زیورات سے نہیں، بلکہ دوسروں کی مدد کرنے سے انسان سب سے خوبصورت بنتا ہے۔",
+        "image_prompt": "3D Disney animation, Princess Maira touching her heart with both hands, smiling with genuine inner peace and humility at her reflection."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ خوبصورت وہ ہے جس کا دل اور اخلاق خوبصورت ہو۔ اب پیارے بچو! آنکھیں بند کر کے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful moonlit royal suite, magical mirror resting quietly with soft sparkle, gentle stars outside, bedtime calm."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_16",
+    "title_ur": "شاہی محل کی سنہری چابی",
+    "title_en": "The Golden Key of the Royal Castle",
+    "character": "Prince Tariq (شہزادہ طارق)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "دیانت داری، امانت کی حفاظت اور ایمانداری کا انعام۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، دریا کے پار ایک بلند قلعے میں شہزادہ طارق رہتے تھے۔ وہ ہمیشہ سچ اور دیانت داری کے راستے پر چلتے تھے۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Tariq wearing a burgundy waistcoat over a white linen shirt, walking along a sunny castle corridor with arched stone windows."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن باغ کی پگڈنڈی پر انہیں مٹی میں دبی ہوئی ایک چھوٹی چمکتی ہوئی سنہری چابی ملی، جس پر خوبصورت نگینے جڑے تھے۔",
+        "image_prompt": "3D Disney animation, Prince Tariq bending down on the gravel garden path, picking up a glittering golden key studded with tiny blue sapphires."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ طارق چاہتے تو وہ قیمتی چابی اپنے پاس چھپا کر رکھ سکتے تھے، لیکن انہوں نے سوچا کہ یہ کسی کی امانت ہے۔",
+        "image_prompt": "3D Pixar render, Prince Tariq holding the key carefully on his palm, thoughtful expression on his face as he looks toward the castle gates."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "وہ سیدھے شاہی دربار میں گئے اور اعلان کروایا کہ جس کی بھی سنہری چابی گم ہوئی ہے، وہ آ کر اپنی نشانی بتا کر لے جائے۔",
+        "image_prompt": "3D Disney style, Prince Tariq handing the key to the palace herald in the royal court, standing tall with honest pride."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "تھوڑی ہی دیر میں شاہی باورچی روتا ہوا آیا اور بولا، 'شہزادے! یہ تو میٹھے پکوانوں اور شہد کے صندوق کی چابی ہے، جو مجھ سے گر گئی تھی۔'",
+        "image_prompt": "3D animation, the cheerful chubby royal head chef in a tall white hat wiping tears of relief and bowing with deep gratitude to Prince Tariq."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "چابی ملنے کی خوشی میں باورچی نے محل کے تمام بچوں کے لیے تازہ گرم شہد اور پستے والے بسکٹ تیار کیے۔",
+        "image_prompt": "3D Pixar render, delicious trays of golden-baked cookies and sweet pistachio honey pastries being shared joyfully among smiling village and royal children."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "بادشاہ سلامت نے شہزادہ طارق کو گلے لگایا اور ان کی ایمانداری پر ایک سنہری ستارے کا تمغہ ان کے سینے پر سجایا۔",
+        "image_prompt": "3D Disney animation, the King pinning a shining golden medal of honor onto Prince Tariq's vest in front of clapping courtiers at sunset."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ ایمانداری کا پھل ہمیشہ میٹھا اور برکت والا ہوتا ہے۔ اب سب بچے نیند کی آغوش میں چلے جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, quiet castle under glowing full moon, golden key resting safely on a velvet cushion in the library, calm bedtime closure."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_17",
+    "title_ur": "شہزادی دعا اور زخمی بطخ",
+    "title_en": "Princess Dua and the Injured Duckling",
+    "character": "Princess Dua (شہزادی دعا)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "کمزوروں کی دیکھ بھال، صبر اور تیمارداری۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، کنول کی جھیل کے پاس بنے محل میں شہزادی دعا رہتی تھیں۔ ان کا دل پرندوں کے لیے بے حد موم تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Dua in a sunny yellow dress with white lace collar, kneeling by the edge of a serene pond covered in blooming pink water lilies."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک شام نرسل کی جھاڑیوں سے دھیمی دھیمی 'کویک... کویک...' کی درد بھری آواز آئی۔",
+        "image_prompt": "3D Disney animation, tall green reed grasses swaying gently by the water edge, where a tiny fluffy yellow baby duckling is sitting shivering and unable to swim."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی دعا جھاڑیوں کی طرف گئیں تو دیکھا کہ ایک ننھی پیلی بطخ کے پر میں کانٹا لگا تھا اور وہ اپنی ماں سے بچھڑ گئی تھی۔",
+        "image_prompt": "3D Pixar render, Princess Dua parting the reeds gently, looking down with tender caring eyes at the injured little yellow duckling."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی دعا نے پیار سے بطخ کو اپنی گود میں اٹھایا اور بولیں، 'ننھی بطخ! گھبراؤ مت، میں تمہاری مرہم پٹی کروں گی۔'",
+        "image_prompt": "3D Disney style, Princess Dua cradling the tiny duckling against her warm dress, walking carefully back to the garden pavilion."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "انہوں نے بڑی احتیاط سے کانٹا نکالا، ٹھنڈا مرہم لگایا اور نرم روئی کی پٹی باندھ کر اسے نیم گرم دودھ اور نرم دلیہ کھلایا۔",
+        "image_prompt": "3D Pixar animation, Princess Dua dabbing clean water with a soft cloth on the duckling's tiny wing, feeding it grains from a porcelain saucer with a gentle smile."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "اگلی صبح ننھی بطخ صحت مند ہو گئی اور جھیل پر اس کی ماں اسے ڈھونڈتی ہوئی آ پہنچی۔ دونوں خوشی سے تیرنے لگیں۔",
+        "image_prompt": "3D Disney render, the joyful baby duckling splashing happily in the clear pond water beside its proud mother duck, quacking cheerfully at Princess Dua."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی دعا نے کنارے کھڑے ہو کر مسکرا کر ہاتھ ہلایا۔ ان کا دل سکون اور شکر گزاری سے بھر گیا تھا۔",
+        "image_prompt": "3D animation, morning golden sunshine reflecting off the water lilies, Princess Dua waving affectionately from the wooden pier."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ چھوٹے اور کمزور جانداروں پر شفقت کرنا سب سے بڑی عبادت ہے۔ اب آرام سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful moonlit pond with mother duck and sleeping duckling tucked under her wing on water lily, quiet night sky, sweet dreams."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_18",
+    "title_ur": "شہزادہ ارسلان اور جادوئی ڈھال",
+    "title_en": "Prince Arsalan and the Shield of Kindness",
+    "character": "Prince Arsalan (شہزادہ ارسلان)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "غصے پر قابو پانا، معاف کرنا اور صلح جوئی۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، چٹانی پہاڑوں کے درمیان واقع ایک مضبوط محل میں شہزادہ ارسلان رہتے تھے۔ ان کے پاس چاندی کی ایک جادوئی ڈھال تھی۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Arsalan in a silver-embroidered royal tunic holding a round polished silver shield that gleams like moonlight."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "اس ڈھال کی خوبی یہ تھی کہ وہ تلواروں سے نہیں، بلکہ غصے اور لڑائی کے برے الفاظ کو نرم اور خوشبودار پھولوں میں بدل دیتی تھی۔",
+        "image_prompt": "3D Disney animation, the silver shield radiating a soft pastel glow, transforming harsh red energy sparks into floating pink petals and sweet jasmine blossoms."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن دو بچے گیند کے لیے آپس میں اونچی آواز میں جھگڑ رہے تھے اور غصے سے لال پیلے ہو رہے تھے۔",
+        "image_prompt": "3D Pixar render, two little boys in the palace playground pulling at opposite sides of a leather ball, shouting with angry red cheeks."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ ارسلان فوراً ان کے درمیان پہنچے اور مسکرا کر بولے، 'پیارے دوستو! غصہ چھوڑو، آؤ مل کر بات سنتے ہیں۔'",
+        "image_prompt": "3D Disney style, Prince Arsalan stepping between the boys with a calm, friendly posture, placing an arm around each boy's shoulder."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادے کے پرسکون لہجے اور محبت کی وجہ سے دونوں بچوں کا غصہ برف کی طرح پگھل گیا اور ان کے چہروں پر شرمندگی آ گئی۔",
+        "image_prompt": "3D Pixar animation, the two boys letting go of the ball, looking down shyly, then looking up with apologies and soft smiles."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "دونوں نے ایک دوسرے کو گلے لگایا اور مل کر باری باری کھیلنے پر راضی ہو گئے۔ لڑائی ہمیشہ کے لیے ختم ہو گئی۔",
+        "image_prompt": "3D Disney render, the boys happily hugging in friendship and kicking the ball together across the sunny lawn while Prince Arsalan claps."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کو شہزادے نے اپنی ڈھال دیوار پر آویزاں کی اور سوچا کہ نرم زبان سے بڑی کوئی طاقت نہیں ہوتی۔",
+        "image_prompt": "3D animation, Prince Arsalan hanging his gleaming silver shield above the bedroom fireplace, sitting quietly in his cozy rocking chair before bed."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ غصے کا جواب نرمی سے دینا ہی سچی بہادری ہے۔ اب تمام بچے پیار سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful moonlit mountain fortress, soft warm windows glowing under twinkling stars, serene bedtime closure."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_19",
+    "title_ur": "شیشے کے محل کی ننھی شہزادی",
+    "title_en": "The Little Princess of the Crystal Palace",
+    "character": "Princess Rania (شہزادی رانیہ)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "شکر گزاری، قناعت اور چھوٹی چھوٹی نعمتوں کی قدر۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، چمکیلی ندی کے پاس واقع شیشے کے محل میں شہزادی رانیہ رہتی تھیں۔ ان کے محل کی کھڑکیاں ہیرے جیسی چمکتی تھیں۔",
+        "image_prompt": "3D Pixar style render, 5-year-old cute Princess Rania in a fluffy sky-blue dress, sitting in an iridescent glass palace room where sunlight creates dancing rainbows on the walls."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ہر شام سونے سے پہلے شہزادی رانیہ اپنی ڈائری میں تین ایسی چیزیں لکھتی تھیں جن پر وہ اللہ تعالیٰ کا شکر ادا کرتی تھیں۔",
+        "image_prompt": "3D Disney animation, Princess Rania sitting at a small crystal writing desk, holding a feathered quill pen and writing carefully in a glittery notebook."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "وہ لکھتیں، 'آج کے میٹھے آموں کا شکر، امی ابو کے پیار کا شکر، اور چہچہاتی چڑیا کی سہیلی کا شکر۔'",
+        "image_prompt": "3D Pixar render, close-up of the notebook page with cute crayon drawings of a smiling family, a yellow mango, and a cute little bluebird."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن ان کی سہیلی نے پوچھا، 'شہزادی! آپ کے پاس اتنے ہیرے جواہرات ہیں، آپ ان کا شکر کیوں نہیں لکھتیں؟'",
+        "image_prompt": "3D animation, Princess Rania talking gently with her little friend holding a ragdoll on a plush velvet sofa inside the sunny play room."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی رانیہ نے مسکرا کر جواب دیا، 'ہیرے تو بے جان پتھر ہیں، اصل دولت تو محبت، صحت اور اپنوں کا ساتھ ہے۔'",
+        "image_prompt": "3D Disney style, Princess Rania hugging her friend warmly, eyes sparkling with pure wisdom and childlike sweetness."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "سہیلی نے بھی مسکرا کر سمجھ لیا اور اس نے بھی ہر چھوٹی نعمت پر شکر ادا کرنے کا فیصلہ کیا۔",
+        "image_prompt": "3D Pixar render, both little girls smiling together, looking out the big arched glass window at the colorful evening sunset sky."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کو شہزادی رانیہ نے ڈائری بند کی اور دل میں شکر گزاری کی روشنی لیے اپنے گرم بستر پر لیٹ گئیں۔",
+        "image_prompt": "3D animation, Princess Rania nestled cozily under a soft lavender duvet, smiling peacefully as she drifts toward sweet dreams."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ شکر ادا کرنے والے دل ہمیشہ خوش اور مطمئن رہتے ہیں۔ اب آنکھیں بند کر کے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, glowing crystal palace reflecting serene moonbeams under a canopy of twinkling stars, peaceful lullaby night."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_20",
+    "title_ur": "جنگل کا مہربان شیر اور شہزادہ علی",
+    "title_en": "Prince Ali and the Gentle Forest Lion",
+    "character": "Prince Ali (شہزادہ علی)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "محبت سے دشمن بھی دوست بن جاتا ہے، ہمدردی اور دلیری۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، ہرے بھرے جنگل کی سرحد پر واقع محل میں شہزادہ علی رہتے تھے۔ وہ بہادر بھی تھے اور ان کا دل سب کے لیے نرم تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Ali in a royal gold tunic and brown leather belt walking with confidence along the forest boundary."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن جنگل میں سے ایک بڑے سنہری شیر کی درد بھری دہاڑ گونجی، جس سے تمام شکاری اور جانور ڈر کر بھاگ گئے۔",
+        "image_prompt": "3D Disney animation, a majestic lion with a thick fluffy golden mane lying down by a rocky cliff, pawing at its face in distress, looking sad rather than fierce."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ علی ڈرے نہیں، بلکہ انہوں نے کہا، 'شیر کسی تکلیف میں ہے، مجھے جا کر دیکھنا چاہیے کہ اس کے ساتھ کیا ہوا ہے۔'",
+        "image_prompt": "3D Pixar render, Prince Ali stepping forward calmly through the tall ferns with an open, friendly posture and gentle eyes."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "قریب جا کر دیکھا تو شیر کے اگلے پنجے میں ایک بڑا اور نوکیلا بانس کا کانٹا دھنسا ہوا تھا اور شیر تڑپ رہا تھا۔",
+        "image_prompt": "3D animation, close-up of the huge paw resting on green moss, a sharp wooden splinter clearly visible, the lion whining like an overgrown gentle kitten."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ علی نے پیار سے شیر کی گردن پر ہاتھ پھیرا اور بولے، 'گھبراؤ مت، میں تمہارا درد دور کروں گا۔' اور انہوں نے کانٹا نکال دیا۔",
+        "image_prompt": "3D Disney style, Prince Ali patting the lion's big fluffy mane reassuringly with one hand, carefully removing the wooden thorn with the other."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "کانٹا نکلتے ہی شیر کو سکون ملا۔ اس نے شہزادے کے ہاتھ کو بلی کی طرح پیار سے چاٹا اور ان کا محافظ بن گیا۔",
+        "image_prompt": "3D Pixar render, the great golden lion nuzzling its giant furry head affectionately against Prince Ali's shoulder, heartwarming friendly moment."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کو شہزادہ علی اور شیر نے ندی کے کنارے ایک دوسرے کو الوداع کہا۔ شہزادہ پرسکون ہو کر اپنے محل واپس آ گئے۔",
+        "image_prompt": "3D animation, sunset over the forest river, Prince Ali waving goodbye to the friendly lion standing on a sunlit rock, peaceful harmony."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ پیار اور ہمدردی سے خطرناک جانور بھی وفا کرنے والا دوست بن جاتا ہے۔ اب سب بچے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful night, the gentle lion curled up sleeping under starry skies, castle glowing in distance, sweet dream ambiance."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_21",
+    "title_ur": "شہزادی عائشہ کی میٹھی مسکراہٹ",
+    "title_en": "Princess Aisha’s Magic Smile",
+    "character": "Princess Aisha (شہزادی عائشہ)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "خوشیاں بانٹنا، مسکراہٹ اور دوسروں کے دکھ بانٹنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، چناروں کی وادی میں واقع ایک خوبصورت محل میں شہزادی عائشہ رہتی تھیں۔ ان کی مسکراہٹ میں جادوئی مٹھاس تھی۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Aisha in a radiant peach-colored royal gown, laughing joyfully as she twirls in a courtyard filled with golden autumn leaves."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "وہ جب بھی مسکراتیں تو اداس لوگوں کا غم دور ہو جاتا تھا اور مرجھائے ہوئے پودے بھی خوشی سے جھومنے لگتے تھے۔",
+        "image_prompt": "3D Disney animation, Princess Aisha smiling warmly, visual ripples of pastel sparkles spreading out, cheering up sleepy birds and brightening courtyard flowers."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن گاؤں کی ایک چھوٹی بچی زینا اپنے ٹوٹے ہوئے مٹی کے کھلونے کو دیکھ کر فٹ پاتھ پر بیٹھ کر رو رہی تھی۔",
+        "image_prompt": "3D Pixar render, a little village girl in a patched dress crying beside a small broken clay doll on a cobblestone pathway."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی عائشہ فوراً اس کے پاس گئیں اور نرمی سے بولیں، 'میری پیاری دوست! مت روؤ، میں تمہارے ساتھ ہوں۔'",
+        "image_prompt": "3D Disney style, Princess Aisha kneeling down on the stones, gently wiping the little girl's teary cheeks with a soft silk handkerchief and smiling tenderly."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی عائشہ نے اپنے بیگ سے ایک خوبصورت لکڑی کی مسکراتی گڑیا نکالی اور تحفے کے طور پر زینا کو دے دی۔",
+        "image_prompt": "3D Pixar animation, Princess Aisha placing a beautifully crafted, hand-painted wooden doll with colorful yarn hair into the little girl's hands."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "زینا نے کھلونا دیکھا تو اس کا چہرہ کھل اٹھا اور وہ بھی خوشی سے ہنس پڑی۔ دونوں سہیلیوں نے مل کر خوب کھیلیں لگائیں۔",
+        "image_prompt": "3D Disney render, both little girls holding hands and giggling happily in the sunny village square, surrounded by playful fluttering butterflies."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام کو شہزادی عائشہ محل واپس آئیں تو ان کا دل سکون کی ٹھنڈک سے بھر چکا تھا، کیونکہ انہوں نے ایک اداس چہرے پر ہنسی بکھیری تھی۔",
+        "image_prompt": "3D Pixar animation, Princess Aisha walking hand in hand with her mother into the palace hallway illuminated by warm flickering candles at dusk."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ مسکرا کر ملنا اور دوسروں کو ہنسانا سب سے بڑا تحفہ ہے۔ اب آنکھیں موند لیں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful bedroom with smiling moon outside the arched window, gentle starry night, warm cozy bedtime slumber."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_22",
+    "title_ur": "پروں والا گھوڑا اور شہزادہ عمر",
+    "title_en": "Prince Umar and the Winged Pegasus",
+    "character": "Prince Umar (شہزادہ عمر)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "وفاداری، مستقل مزاجی اور اپنے مقصد پر قائم رہنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، بادلوں کو چھوتے ہوئے سفید محل میں شہزادہ عمر رہتے تھے۔ انہیں بلند پروازوں کا بڑا شوق تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old adventurous Prince Umar in a royal purple tunic and silver boots, looking up at fluffy clouds from an open castle courtyard."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک شام پہاڑ کی چوٹی سے چاندی کے پروں والا ایک شاندار جادوئی گھوڑا اترا، جس کا نام 'شہاب' تھا۔",
+        "image_prompt": "3D Disney animation, a breathtaking white winged horse (Pegasus) with feathered wings glowing with soft moonlight, landing gracefully on the lush mountaintop grass."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ عمر نے آگے بڑھ کر شہاب کو پیار سے تھپکی دی اور اسے تازہ گھاس کھلائی۔ گھوڑے نے شہزادے سے سچی دوستی کر لی۔",
+        "image_prompt": "3D Pixar render, Prince Umar feeding sweet clover to the winged pegasus, who leans its head down affectionately against the boy's chest."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "شہاب نے اپنے پر پھیلائے اور شہزادہ عمر کو اپنی پشت پر بٹھا کر تاروں بھرے آسمان پر ہلکی ہلکی سیر کرانے لگا۔",
+        "image_prompt": "3D Disney style, Prince Umar riding safely on the back of the flying winged horse as they soar gently through pastel twilight clouds sprinkled with evening stars."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "انہوں نے دیکھا کہ رات کے وقت زمین کتنی پرامن اور خاموش لگتی ہے، جہاں ہر گھر میں بچے آرام سے سو رہے تھے۔",
+        "image_prompt": "3D Pixar animation, breathtaking bird's-eye view from above the clouds showing peaceful miniature villages with tiny warm lantern glows beneath crescent moon."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "سیر کے بعد شہاب نے شہزادے کو واپس محل کی بالکونی پر بحفاظت اتارا اور مسکرا کر پر ہلائے۔",
+        "image_prompt": "3D Disney render, the winged horse landing gently on the wide palace balcony, Prince Umar stepping down smoothly with a joyful thrilled smile."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ عمر نے اپنے پیارے پرندے گھوڑے کا شکریہ ادا کیا اور وعدہ کیا کہ وہ ہمیشہ اچھے دوست رہیں گے۔",
+        "image_prompt": "3D Pixar render, Prince Umar waving goodbye as the winged horse glides quietly into the moonlit starry clouds for the night."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ سچی دوستی اور اعتماد سے ہم ناممکن کو بھی ممکن بنا سکتے ہیں۔ اب آرام سے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful bedroom with moonbeams gently washing over Prince Umar sleeping soundly, magical feather on nightstand."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_23",
+    "title_ur": "شہزادی زینب اور جادوئی بیج",
+    "title_en": "Princess Zainab and the Magic Seed",
+    "character": "Princess Zainab (شہزادی زینب)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "صبر، محنت اور انتظار کا میٹھا پھل۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، سرسبز وادی کے محل میں شہزادی زینب رہتی تھیں۔ انہیں باغبانی اور پودے اگانے کا بہت شوق تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Princess Zainab wearing a green gardening apron over an embroidered yellow dress, kneeling in a sunny royal herb garden with gardening trowel."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک دن ایک مسافر درویش نے شہزادی کو چاندی کا ایک ننھا بیج دیا اور کہا، 'اسے صبر اور محبت سے پالو، یہ کمال دکھائے گا۔'",
+        "image_prompt": "3D Disney animation, a wise elderly traveler with a walking staff offering a tiny, glowing silver seed on a green leaf to curious Princess Zainab."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی زینب نے وہ بیج نرم مٹی میں بویا اور روزانہ صبح و شام اس میں تازہ پانی ڈالا اور دھوپ کا خیال رکھا۔",
+        "image_prompt": "3D Pixar render, Princess Zainab carefully pouring water from a small copper watering can over a neat terracotta garden pot under bright morning sunlight."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "کئی دن گزر گئے مگر مٹی سے کوئی پودا نہ نکلا۔ سب نے کہا کہ بیج خراب ہے، مگر شہزادی نے مایوس ہونے کے بجائے صبر کیا۔",
+        "image_prompt": "3D Disney style, Princess Zainab sitting patiently on a carved stone garden bench, watching the little pot with unwavering faith and a calm gentle expression."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "ایک صبح جب سورج نکلا تو دیکھا کہ مٹی سے موتیوں جیسی دو ننھی چمکیلی پتیاں پھوٹ نکلی تھیں اور پورا باغ خوشبو سے مہک اٹھا تھا!",
+        "image_prompt": "3D Pixar animation, macro magical shot of a luminous silver sprout emerging gracefully from the rich dark soil, glowing with soft sparkles and dew drops."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "کچھ ہی عرصے میں وہ ایک سحر انگیز درخت بن گیا جس پر سونے جیسے سیب اور شفا بخش پھول لگے ہوئے تھے۔",
+        "image_prompt": "3D Disney render, Princess Zainab and palace people gathering in wonder around a beautiful, gentle glowing tree loaded with ripe golden sweet apples."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی زینب نے وہ میٹھے پھل پورے گاؤں کے بچوں اور بیماروں میں بانٹ دیے، جس سے سب صحت مند ہو گئے۔",
+        "image_prompt": "3D Pixar render, Princess Zainab happily distributing baskets of glowing golden apples to smiling village children and elders under a bright blue sky."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ صبر اور مسلسل محنت کا پھل ہمیشہ میٹھا اور برکت والا ہوتا ہے۔ اب سب بچے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful night scene with the glowing magical tree spreading soft silver light over the sleeping village and castle, sweet dreams."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_24",
+    "title_ur": "روشنی کا جزیرہ اور ملاح شہزادہ",
+    "title_en": "The Island of Lights and the Sailor Prince",
+    "character": "Prince Salman (شہزادہ سلمان)",
+    "gender": "male",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "امید کا دامن نہ چھوڑنا، رہنمائی اور دوسروں کو محفوظ رکھنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، نیلے سمندر کے کنارے واقع قلعے میں شہزادہ سلمان رہتے تھے۔ انہیں لکڑی کی چھوٹی کشتیاں چلانا بہت پسند تھا۔",
+        "image_prompt": "3D Pixar style render, 6-year-old Prince Salman in a navy sailor jacket with brass buttons and white cap, standing by the helm of a small polished wooden sailing boat in a calm blue harbor."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "سمندر کے بیچ میں ایک چٹانی جزیرہ تھا جہاں ایک پرانا مینار تھا جس کی روشنی بند ہو چکی تھی اور رات کو ملاح راستہ بھول جاتے تھے۔",
+        "image_prompt": "3D Disney animation, view across the ocean at dusk showing a rocky island with an ancient stone lighthouse standing dark against a misty, cloudy purple horizon."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادہ سلمان نے کہا، 'میں اس مینار میں جا کر چراغ روشن کروں گا تاکہ تمام کشتیاں بحفاظت کنارے آ سکیں۔'",
+        "image_prompt": "3D Pixar render, Prince Salman holding a large, protected glass lantern with warm golden flame, speaking with brave resolve to his harbor guards."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "وہ اپنی چھوٹی کشتی میں بیٹھے اور پرسکون انداز میں چپو چلاتے ہوئے لہروں کے پار جزیرے کے مینار تک پہنچ گئے۔",
+        "image_prompt": "3D Disney style, Prince Salman rowing his sturdy wooden boat smoothly over gentle rolling ocean waves under twilight sky, reaching the island stairs."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "انہوں نے مینار کی سیڑھیاں چڑھیں اور سب سے اوپر جا کر ایک بڑا چمکتا ہوا سنہری چراغ روشن کر دیا۔",
+        "image_prompt": "3D Pixar animation, Prince Salman lighting the great beacon lamp at the top of the stone lighthouse, a powerful warm beam of golden light cutting through the ocean mist."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "روشنی ہوتے ہی سمندر میں بھٹکتی ہوئی ماہی گیروں کی تمام کشتیاں سیدھی سمت میں کنارے کی طرف بحفاظت لوٹ آئیں۔",
+        "image_prompt": "3D Disney render, little fishing sailboats guided by the warm lighthouse beam sailing safely back into the harbor, fishermen waving hats in joyous relief."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "کنارے پر پہنچ کر سب نے شہزادے کی ہمت کی تعریف کی۔ شہزادہ سلمان نے شکر ادا کیا کہ ان کی چھوٹی سی کوشش نے سب کی جان بچائی۔",
+        "image_prompt": "3D Pixar render, Prince Salman walking ashore to a cheering, grateful harbor community at night, warm lantern reflections on the gentle tide."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ نیکی کی ایک چھوٹی سی شمع بھی اندھیرے کو دور کر سکتی ہے۔ اب پیارے بچو! آنکھیں بند کر کے سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful night sea, gentle lighthouse beam sweeping across calm starry waters, lullaby bedtime atmosphere."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_25",
+    "title_ur": "شہزادی مریم اور جادوئی تتلی",
+    "title_en": "Princess Maryam and the Magic Butterfly",
+    "character": "Princess Maryam (شہزادی مریم)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "مہربانی، نرم دلی اور بے زبان جانوروں کی مدد کرنا۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، ایک خوبصورت سلطنت میں شہزادی مریم اپنے عالی شان محل میں رہتی تھیں۔ وہ بے حد نرم دل اور مہربان تھیں۔",
+        "image_prompt": "3D Pixar style render, 6-year-old cute royal princess Maryam wearing a pastel pink dress and tiny golden tiara, standing on a grand palace balcony overlooking lush royal gardens, sunny morning, ultra detailed Disney animation style."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "ایک صبح جب وہ شاہی باغ میں گلاب کے پھولوں کی سیر کر رہی تھیں، تو انہوں نے دیکھا کہ ایک چمکیلی تتلی گھاس پر بے بس پڑی تھی۔",
+        "image_prompt": "3D Pixar animation, Princess Maryam walking gently through blooming rose bushes with morning dew, spotting a glowing crystal-winged butterfly resting helplessly on soft green grass, gentle curious expression."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی مریم فوراً اس کے پاس گئیں اور نرمی سے بولیں، 'پیاری تتلی! تم پریشان مت ہو، میں تمہاری مدد کروں گی۔'",
+        "image_prompt": "3D Disney style close-up, Princess Maryam kneeling down softly, extending her delicate hands toward the iridescent glowing butterfly, sweet compassionate smile, warm morning golden lighting."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "تتلی کا ایک پر گلاب کے کانٹے میں الجھ گیا تھا۔ شہزادی مریم نے بہت احتیاط اور محبت سے اس کا پر کانٹے سے آزاد کر دیا۔",
+        "image_prompt": "3D Pixar render, delicate close-up of little princess hands carefully freeing the sparkling magical butterfly wing from a tiny rose thorn without hurting it, soft sparkles and glowing dust particles."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "آزاد ہوتے ہی تتلی کے پروں سے سنہری جادوئی چمک نکلنے لگی۔ تتلی خوشی سے شہزادی کے گرد دائرے میں اڑنے لگی۔",
+        "image_prompt": "3D animation, the magical butterfly flying joyfully in circles around smiling Princess Maryam, leaving a trail of shimmering golden glitter and starlight swirls in the sunny palace garden."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "شہزادی مریم کھلکھلا کر ہنس پڑیں اور تالیاں بجانے لگیں۔ انہوں نے تتلی کے لیے شاہی باغ میں میٹھے شہد کا کٹورا بھی رکھا۔",
+        "image_prompt": "3D Disney animation, Princess Maryam clapping happily with pure joy, placing a tiny ornate golden bowl of flower nectar on a marble garden bench for her new butterfly friend."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "شام ڈھلی تو آسمان پر چاند نکل آیا۔ جادوئی تتلی نے شہزادی کو شب بخیر کہا اور پرسکون گلاب کی پنکھڑی پر سو گئی۔",
+        "image_prompt": "3D Pixar render, twilight evening with crescent moon and soft twinkling stars, Princess Maryam waving goodnight from her cozy bedroom window to the sleepy glowing butterfly curled on a velvety red rose."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے ہمیں سبق ملتا ہے کہ نرمی اور مدد کرنے سے دل کو سچی خوشی ملتی ہے۔ اب پیارے بچو! آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, peaceful warm night sky with cute sleeping stars and smiling crescent moon, ornate royal golden frame, calming bedtime aesthetic, sweet dreams."
+      }
+    ]
+  },
+  {
+    "story_id": "story_sb_26",
+    "title_ur": "شاہی پریوں کی چاند رات",
+    "title_en": "The Royal Fairies’ Moonlit Feast",
+    "character": "Queen Fairy and Little Fairies (ملکہ پری اور ننھی پریاں)",
+    "gender": "female",
+    "target_age": "5-7",
+    "total_scenes": 8,
+    "duration_seconds": 120,
+    "moral_lesson": "شکر گزاری، محبت اور میٹھے خواب۔",
+    "scenes": [
+      {
+        "scene_number": 1,
+        "duration_sec": 15,
+        "urdu_text": "ایک دفعہ کا ذکر ہے، چنبیلی کے پھولوں والی وادی میں شاہی پریاں رہتی تھیں۔ ان کی ملکہ پری کا نام مہربان پری تھا۔",
+        "image_prompt": "3D Pixar style render, a group of adorable 5-year-old child fairies with translucent dragonfly wings and sparkling pastel dresses floating among giant white jasmine blossoms."
+      },
+      {
+        "scene_number": 2,
+        "duration_sec": 15,
+        "urdu_text": "چودھویں کی رات جب پورا چاند نکلتا تھا، تو ملکہ پری اور تمام پریاں آسمانی جھولے پر بیٹھ کر میٹھی لوری کا گیت گاتی تھیں۔",
+        "image_prompt": "3D Disney animation, the Queen Fairy and her smiling fairy companions swinging gently on a swing woven of silver moonlight vines in the starry night sky."
+      },
+      {
+        "scene_number": 3,
+        "duration_sec": 15,
+        "urdu_text": "پریاں اپنے چھوٹے چمکیلے پیالوں میں اوس کی ٹھنڈی بوندیں اور پھولوں کا میٹھا رس بھر کر لاتی تھیں۔",
+        "image_prompt": "3D Pixar render, cute little fairies pouring sparkling crystalline morning dew drops into acorn cups and crystal bowls on a mossy mushroom table."
+      },
+      {
+        "scene_number": 4,
+        "duration_sec": 15,
+        "urdu_text": "ملکہ پری نے اپنی چاندی کی چھڑی لہرائی اور مسکرا کر بولیں، 'میری پیاری پریو! چلو سوتے ہوئے تمام اچھے بچوں کے خوابوں میں رنگ بھریں۔'",
+        "image_prompt": "3D Disney style, the Queen Fairy waving a glowing star-tipped wand, releasing clouds of soft rainbow fairy dust into the gentle night breeze."
+      },
+      {
+        "scene_number": 5,
+        "duration_sec": 15,
+        "urdu_text": "تمام پریاں دھیمے دھیمے اڑتی ہوئیں بچوں کی کھڑکیوں کے پاس گئیں اور ان کے سرہانے سنہری تارے بکھیر دیے۔",
+        "image_prompt": "3D Pixar animation, glowing fairies flying softly past a cozy bedroom window, leaving trails of warm golden glitter and soft sleepy lullaby notes."
+      },
+      {
+        "scene_number": 6,
+        "duration_sec": 15,
+        "urdu_text": "جس بچے نے بھی دن میں اچھا کام کیا تھا، اس کے چہرے پر نیند میں پیاری سی مسکراہٹ پھیل گئی۔",
+        "image_prompt": "3D Disney render, a sweet little child sleeping peacefully under a warm quilt, smiling softly in sleep as a tiny friendly fairy watches from the windowsill."
+      },
+      {
+        "scene_number": 7,
+        "duration_sec": 15,
+        "urdu_text": "پریاں اپنے پھولوں کے تخت پر واپس آئیں، ایک دوسرے کا ہاتھ پکڑا اور سب کو پرسکون نیند کی دعا دی۔",
+        "image_prompt": "3D Pixar render, all the fairies resting cozily together inside giant soft lotus petals under the silver crescent moon and tranquil starry sky."
+      },
+      {
+        "scene_number": 8,
+        "duration_sec": 15,
+        "urdu_text": "اس کہانی سے سبق ملتا ہے کہ اچھے اور شکر گزار دل کے لیے رات ہمیشہ پرامن اور میٹھی ہوتی ہے۔ اب آنکھیں بند کریں اور سو جائیں۔ شب بخیر!",
+        "image_prompt": "3D storybook illustration, breathtaking magical cosmos, sleeping moon, soft floating fairy sparkles, ultimate serene bedtime lullaby scene."
+      }
+    ]
+  }
+]

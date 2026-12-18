@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Copy, FileDown, Radio } from "lucide-react";
+import { Copy, FileDown, Radio, RefreshCw } from "lucide-react";
 import {
   brandProofUrl,
   ctrPercent,
@@ -36,7 +36,7 @@ export default function LiveAnalyticsDashboard() {
     try {
       const [adsRes, routeRes] = await Promise.all([
         fetch("/api/admin/brand-ads", { cache: "no-store" }),
-        fetch("/api/admin/route-analytics", { cache: "no-store" }),
+        fetch("/api/admin/route-analytics?allTime=1", { cache: "no-store" }),
       ]);
 
       let hasError = false;
@@ -292,9 +292,19 @@ export default function LiveAnalyticsDashboard() {
       </section>
 
       <section className="rounded-3xl border border-slate-200 bg-white p-4 sm:p-5">
-        <h3 className="mb-3 text-base font-extrabold text-slate-800">
-          Page-by-Page Traffic
-        </h3>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="text-base font-extrabold text-slate-800">
+            Page-by-Page Traffic
+          </h3>
+          <button
+            type="button"
+            onClick={() => void loadTables()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+            Refresh
+          </button>
+        </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">

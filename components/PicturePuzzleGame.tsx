@@ -55,7 +55,7 @@ export default function PicturePuzzleGame() {
   const [locked, setLocked] = useState(false);
   const [proModalOpen, setProModalOpen] = useState(false);
 
-  const slotRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const slotRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const completingRef = useRef(false);
 
   // Basic & Advanced are 100% free; Pro level is locked behind ProUpgradeModal.
@@ -359,7 +359,7 @@ export default function PicturePuzzleGame() {
 
   return (
     <div className="flex min-h-screen flex-col gap-3 bg-gradient-to-b from-sky-50 via-violet-50 to-amber-50 p-3 pb-8 sm:gap-4 sm:p-4">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-[1.25rem] border-4 border-white bg-white/90 px-3 py-2 shadow-lg sm:px-4 sm:py-3">
+      <header className="hidden shrink-0 flex-wrap items-center justify-between gap-3 rounded-[1.25rem] border-4 border-white bg-white/90 px-3 py-2 shadow-lg sm:flex sm:px-4 sm:py-3">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-wide text-violet-600">
             {GRID_META[round.grid].pieces} pieces · {round.item.word}

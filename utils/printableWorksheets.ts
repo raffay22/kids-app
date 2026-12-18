@@ -10,12 +10,28 @@ export type PrintableWorksheet = {
   category: PrintableCategory;
   description: string | null;
   file_name: string;
-  storage_path: string;
+  storage_path?: string;
   total_pages: number;
   file_size: string | null;
   price_pkr?: number;
-  pdfUrl: string;
+  pdfUrl?: string;
 };
+
+export function toPublicWorksheetPreview(
+  sheet: PrintableWorksheet,
+): PrintableWorksheet {
+  return {
+    id: sheet.id,
+    title: sheet.title,
+    age_group: sheet.age_group,
+    category: sheet.category,
+    description: sheet.description,
+    file_name: sheet.file_name,
+    total_pages: sheet.total_pages,
+    file_size: sheet.file_size,
+    price_pkr: sheet.price_pkr,
+  };
+}
 
 export const PRINTABLE_AGE_FILTERS: { id: "all" | PrintableAgeGroup; label: string }[] = [
   { id: "all", label: "All ages" },
@@ -181,10 +197,8 @@ export function mapDbWorksheet(row: {
     category: row.category as PrintableCategory,
     description: row.description,
     file_name: row.file_name,
-    storage_path: row.storage_path,
     total_pages: row.total_pages ?? 50,
     file_size: row.file_size,
     price_pkr: row.price_pkr ?? 150,
-    pdfUrl: row.pdf_url || getWorksheetPublicUrl(row.storage_path),
   };
 }

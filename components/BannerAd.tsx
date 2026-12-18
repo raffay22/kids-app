@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ParentalGate from "@/components/ParentalGate";
 import { useAuth } from "@/components/AuthProvider";
-import { isProUser, OPEN_ACCESS_TEST_MODE } from "@/lib/membership";
+import { hasAdFreeAccess, OPEN_ACCESS_TEST_MODE } from "@/lib/membership";
 import {
   buildBrandClickUrl,
   type BrandAd,
@@ -16,6 +16,59 @@ type BannerAdProps = {
   placement: BrandAdPlacementId | string | (BrandAdPlacementId | string)[];
   className?: string;
 };
+
+const AD_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+const adCache = new Map<string, { rows: BrandAd[]; fetchedAt: number }>();
+const inFlightAdRequests = new Map<string, Promise<BrandAd[]>>();
+
+async function fetchActiveBrandAdsCached(placements: string[]): Promise<BrandAd[]> {
+  const cacheKey = [...placements].sort().join("|");
+  const now = Date.now();
+  const cached = adCache.get(cacheKey);
+  if (cached && now - cached.fetchedAt < AD_CACHE_TTL_MS) {
+    return cached.rows;
+  }
+
+  const existingPromise = inFlightAdRequests.get(cacheKey);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const req = (async () => {
+    try {
+      const supabase = createClient();
+      // Prefer display-only RPC (migration 029) so sponsor email/rent/proof_token stay private
+      let rows: BrandAd[] = [];
+      const rpcRes = await supabase.rpc("get_active_brand_ads", {
+        p_placements: placements,
+      });
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        rows = rpcRes.data as BrandAd[];
+      } else {
+        const { data, error } = await supabase
+          .from("brand_ads")
+          .select(
+            "id, brand_name, headline, media_type, media_url, click_url, whatsapp_phone, whatsapp_message, placement, target_page_route, banner_position, is_active, sort_order, starts_at, ends_at",
+          )
+          .in("placement", placements)
+          .eq("is_active", true)
+          .order("sort_order", { ascending: true });
+        if (!error && Array.isArray(data)) {
+          rows = data as BrandAd[];
+        }
+      }
+      adCache.set(cacheKey, { rows, fetchedAt: Date.now() });
+      return rows;
+    } catch {
+      return [];
+    } finally {
+      inFlightAdRequests.delete(cacheKey);
+    }
+  })();
+
+  inFlightAdRequests.set(cacheKey, req);
+  return req;
+}
 
 function pickAd(ads: BrandAd[]): BrandAd | null {
   if (!ads.length) return null;
@@ -36,7 +89,7 @@ export default function BannerAd({ placement, className = "" }: BannerAdProps) {
   const rootRef = useRef<HTMLElement | null>(null);
 
   const hideForPaid =
-    !OPEN_ACCESS_TEST_MODE && isProUser(profile);
+    OPEN_ACCESS_TEST_MODE || hasAdFreeAccess(profile);
 
   const placementKey = Array.isArray(placement) ? placement.join(",") : String(placement ?? "");
 
@@ -47,27 +100,22 @@ export default function BannerAd({ placement, className = "" }: BannerAdProps) {
     }
 
     let cancelled = false;
-    const placements = Array.isArray(placement) ? placement : [placement];
+    const placements = Array.isArray(placement)
+      ? placement.map(String)
+      : [String(placement)];
 
     (async () => {
       try {
-        const supabase = createClient();
-        const { data, error } = await supabase
-          .from("brand_ads")
-          .select("*")
-          .in("placement", placements)
-          .eq("is_active", true)
-          .order("sort_order", { ascending: true });
-
+        const rows = await fetchActiveBrandAdsCached(placements);
         if (cancelled) return;
-        if (error || !data?.length) {
+        if (!rows.length) {
           setAd(null);
           return;
         }
         // Prefer exact first placement match if present, else fallback to broader match
-        const preferred = data.filter((row) => row.placement === placements[0]);
-        const pool = preferred.length ? preferred : data;
-        setAd(pickAd(pool as BrandAd[]));
+        const preferred = rows.filter((row) => row.placement === placements[0]);
+        const pool = preferred.length ? preferred : rows;
+        setAd(pickAd(pool));
       } catch {
         if (!cancelled) setAd(null);
       }
@@ -116,14 +164,25 @@ export default function BannerAd({ placement, className = "" }: BannerAdProps) {
     window.open(destination, "_blank", "noopener,noreferrer");
   }, [ad, destination]);
 
-  if (hideForPaid || !ad) return null;
+  // Collapse to 0px only for ad-free accounts (Full Membership / admin / test mode)
+  if (hideForPaid) return null;
+
+  // Reserve a fixed min-h slot for Free & Basic Pro users to prevent layout shift (CLS)
+  if (!ad) {
+    return (
+      <div
+        aria-hidden
+        className={`mx-auto my-3 min-h-[148px] w-full max-w-xl sm:min-h-[210px] ${className}`}
+      />
+    );
+  }
 
   return (
     <>
       <aside
         ref={rootRef}
         aria-label={`Sponsored: ${ad.brand_name}`}
-        className={`relative mx-auto my-3 w-full max-w-xl overflow-hidden rounded-2xl border-2 border-amber-100 bg-white shadow-md ${className}`}
+        className={`relative mx-auto my-3 min-h-[148px] w-full max-w-xl overflow-hidden rounded-2xl border-2 border-amber-100 bg-white shadow-md sm:min-h-[210px] ${className}`}
       >
         <span className="absolute right-2 top-2 z-10 rounded-md bg-slate-900/70 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
           Ad

@@ -1,19 +1,41 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import AppFooter from "@/components/AppFooter";
 import BannerAd from "@/components/BannerAd";
 import Header from "@/components/Header";
-import TrophyCelebrationListener from "@/components/TrophyCelebrationListener";
-import DailyStickerRewardOverlay from "@/components/stickers/DailyStickerRewardOverlay";
-import MilestoneCertificateModal from "@/components/certificates/MilestoneCertificateModal";
+
+const TrophyCelebrationListener = dynamic(
+  () => import("@/components/TrophyCelebrationListener"),
+  { ssr: false },
+);
+const DailyStickerRewardOverlay = dynamic(
+  () => import("@/components/stickers/DailyStickerRewardOverlay"),
+  { ssr: false },
+);
+const MilestoneCertificateModal = dynamic(
+  () => import("@/components/certificates/MilestoneCertificateModal"),
+  { ssr: false },
+);
 import {
   bottomPlacementForPath,
   placementForPath,
   showFooterBrandStrip,
 } from "@/utils/brandAds";
 
-const STANDALONE_ROUTES = ["/login", "/signup", "/forgot-password", "/onboarding", "/splash-preview"];
+const STANDALONE_ROUTES = ["/login", "/signup", "/sign-up", "/forgot-password", "/reset-password", "/onboarding", "/splash-preview"];
+
+/** Footer ONLY renders on Home/Dashboard, About Us, Contact Us, and Progress Tracking. */
+const FOOTER_ALLOWED_ROUTES = new Set([
+  "/",
+  "/dashboard",
+  "/about",
+  "/contact",
+  "/analytics",
+  "/progress",
+  "/tracking",
+]);
 
 const IMMERSIVE_ROUTES = [
   "/games/trolley",
@@ -25,6 +47,7 @@ const IMMERSIVE_ROUTES = [
 const NO_BANNER_PREFIXES = [
   "/brand-stats",
   "/admin",
+  "/shorts",
   "/asd/breathe",
   "/asd/trace",
   "/asd/ripple",
@@ -61,6 +84,10 @@ export default function AppShell({ children }: AppShellProps) {
   const footerPlacement =
     !hideAds && showFooterBrandStrip(pathname) ? ("FOOTER_INLINE" as const) : null;
 
+  const normalizedPath =
+    pathname !== "/" && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+  const showFooter = !immersive && FOOTER_ALLOWED_ROUTES.has(normalizedPath);
+
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-slate-50">
       <Header />
@@ -76,7 +103,7 @@ export default function AppShell({ children }: AppShellProps) {
         {bottomPlacement ? <BannerAd placement={bottomPlacement} /> : null}
         {footerPlacement ? <BannerAd placement={footerPlacement} className="mt-6" /> : null}
       </main>
-      {!immersive && <AppFooter />}
+      {showFooter && <AppFooter />}
       <TrophyCelebrationListener />
       <DailyStickerRewardOverlay />
       <MilestoneCertificateModal />

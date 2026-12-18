@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Globe, GraduationCap, Sparkles } from "lucide-react";
+import { Globe, GraduationCap, Lock, Sparkles, X } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import ManualPaymentModal from "@/components/ManualPaymentModal";
 import { isProUser, TIER_PRICING } from "@/lib/membership";
 import {
   COUNTRIES,
@@ -33,8 +34,15 @@ export default function UpgradeCheckout() {
   const [schoolToken, setSchoolToken] = useState(tokenFromUrl);
   const [school, setSchool] = useState<SchoolPreview | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [country, setCountry] = useState<string>("PK");
+  const [activePlanModal, setActivePlanModal] = useState<{
+    plan: "basic_pro" | "full_member";
+    label: string;
+    amountDisplay: string;
+  } | null>(null);
+  const [authGatePlan, setAuthGatePlan] = useState<
+    "basic_pro" | "full_member" | null
+  >(null);
 
   useEffect(() => {
     const metaCountry =
@@ -106,59 +114,45 @@ export default function UpgradeCheckout() {
     return `School Partner Discount: Rs. ${school.monthly_price_pkr}/month (was Rs. ${listPricePkr})`;
   }, [school, listPricePkr]);
 
-  const submitPaymentRequest = async (plan: "basic_pro" | "full_member") => {
+  const openPaymentModal = (plan: "basic_pro" | "full_member") => {
     if (!user) {
-      setStatus("Please sign in or create an account first.");
+      setAuthGatePlan(plan);
       return;
     }
-    setBusy(true);
     setStatus(null);
-    try {
-      const supabase = createClient();
-      const currency = isPK ? "PKR" : "USD";
-      const amount = isPK
-        ? plan === "full_member"
-          ? TIER_PRICING.full_member.pkr
-          : school && !school.granted_basic_pro
-            ? payPricePkr
-            : TIER_PRICING.basic_pro.pkr
-        : plan === "full_member"
-          ? TIER_PRICING.full_member.usd
-          : TIER_PRICING.basic_pro.usd;
+    const amount = isPK
+      ? plan === "full_member"
+        ? TIER_PRICING.full_member.pkr
+        : school && !school.granted_basic_pro
+          ? payPricePkr
+          : TIER_PRICING.basic_pro.pkr
+      : plan === "full_member"
+        ? TIER_PRICING.full_member.usd
+        : TIER_PRICING.basic_pro.usd;
 
-      await saveProfileCountrySafe(supabase, user.id, country);
+    const amountDisplay = isPK
+      ? `Rs. ${amount.toLocaleString()} / Month (PKR)`
+      : `$${amount} / Month (USD)`;
 
-      const { error } = await supabase.from("payment_requests").insert({
-        user_id: user.id,
-        status: "pending",
-        payment_method: "manual",
-        plan_type: "monthly",
-        amount,
-        currency,
-      });
-
-      if (error) {
-        setStatus(error.message);
-      } else {
-        if (schoolToken) {
-          await fetch("/api/schools/activate", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ school_token: schoolToken }),
-          });
-          await refreshProfile();
-        }
-        const priceLabel = isPK ? `Rs. ${amount}/month` : `$${amount}/month`;
-        setStatus(
-          `Payment request submitted for ${priceLabel}. Admin will verify your receipt.`,
-        );
-      }
-    } catch (e) {
-      setStatus(e instanceof Error ? e.message : "Checkout failed");
-    } finally {
-      setBusy(false);
-    }
+    setActivePlanModal({
+      plan,
+      label:
+        plan === "full_member"
+          ? TIER_PRICING.full_member.label
+          : TIER_PRICING.basic_pro.label,
+      amountDisplay,
+    });
   };
+
+  // If user returned from /signup or /login with ?plan=basic_pro|full_member, auto-open modal
+  const planFromUrl = searchParams.get("plan");
+  useEffect(() => {
+    if (!user || alreadyPro || activePlanModal) return;
+    if (planFromUrl === "basic_pro" || planFromUrl === "full_member") {
+      openPaymentModal(planFromUrl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, alreadyPro, planFromUrl]);
 
   return (
     <div className="space-y-5">
@@ -249,21 +243,19 @@ export default function UpgradeCheckout() {
             </p>
           )}
           <ul className="mt-3 space-y-1 text-sm font-medium text-slate-600">
-            <li>Ad-free learning</li>
-            <li>Up to 3 child profiles</li>
+            <li>Unlimited learning games, stories &amp; flashcards</li>
+            <li>1 Child Profile</li>
             <li>1 worksheet PDF / month</li>
           </ul>
           <button
             type="button"
-            disabled={busy || !user || Boolean(school?.granted_basic_pro)}
-            onClick={() => void submitPaymentRequest("basic_pro")}
-            className="mt-4 w-full rounded-2xl bg-indigo-500 py-3 text-sm font-extrabold text-white disabled:opacity-50"
+            disabled={Boolean(school?.granted_basic_pro)}
+            onClick={() => openPaymentModal("basic_pro")}
+            className="mt-4 w-full rounded-2xl bg-indigo-500 py-3 text-sm font-extrabold text-white shadow transition hover:bg-indigo-600 disabled:opacity-50"
           >
             {school?.granted_basic_pro
               ? "Already included (school free)"
-              : busy
-                ? "Submitting…"
-                : "Request Basic Pro"}
+              : "Subscribe — Basic Pro"}
           </button>
         </article>
 
@@ -279,19 +271,97 @@ export default function UpgradeCheckout() {
           </p>
           <ul className="mt-3 space-y-1 text-sm font-medium text-slate-600">
             <li>Everything in Basic Pro</li>
+            <li>Ad-free learning</li>
             <li>Up to 6 child profiles</li>
             <li>6 worksheet PDFs / month</li>
           </ul>
           <button
             type="button"
-            disabled={busy || !user}
-            onClick={() => void submitPaymentRequest("full_member")}
-            className="mt-4 w-full rounded-2xl bg-violet-500 py-3 text-sm font-extrabold text-white disabled:opacity-50"
+            onClick={() => openPaymentModal("full_member")}
+            className="mt-4 w-full rounded-2xl bg-violet-500 py-3 text-sm font-extrabold text-white shadow transition hover:bg-violet-600 disabled:opacity-50"
           >
-            {busy ? "Submitting…" : "Request Full Membership"}
+            Subscribe — Full Membership
           </button>
         </article>
       </div>
+
+      {/* Authentication Gate Modal for Guest / Unauthenticated Users */}
+      {authGatePlan && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create an account to subscribe"
+          onClick={() => setAuthGatePlan(null)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-3xl border-4 border-white bg-white p-6 text-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setAuthGatePlan(null)}
+              aria-label="Close"
+              className="absolute right-4 top-4 rounded-full bg-slate-100 p-2 text-slate-600 transition hover:bg-slate-200"
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md">
+              <Lock className="h-7 w-7" aria-hidden />
+            </div>
+
+            <h2 className="mt-4 text-xl font-extrabold text-slate-800">
+              Create an Account to Subscribe 🚀
+            </h2>
+            <p className="mt-2 text-sm font-medium leading-relaxed text-slate-600">
+              To activate your Pro subscription and save your child&apos;s progress, you need to
+              create an account first.
+            </p>
+
+            <div className="mt-5 space-y-3">
+              <Link
+                href={`/signup?redirect=${encodeURIComponent(
+                  `/upgrade?plan=${authGatePlan}`,
+                )}`}
+                className="inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:opacity-95"
+              >
+                Sign Up Now
+              </Link>
+              <p className="text-xs font-semibold text-slate-600">
+                Already have an account?{" "}
+                <Link
+                  href={`/login?redirect=${encodeURIComponent(
+                    `/upgrade?plan=${authGatePlan}`,
+                  )}`}
+                  className="font-extrabold text-indigo-600 hover:underline"
+                >
+                  Log In
+                </Link>
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ManualPaymentModal
+        open={Boolean(activePlanModal)}
+        onClose={() => setActivePlanModal(null)}
+        planLabel={activePlanModal?.label ?? "Pro Membership"}
+        amountDisplay={activePlanModal?.amountDisplay ?? ""}
+        isPakistan={isPK}
+        userEmail={user?.email ?? ""}
+        defaultParentName={profile?.child_nickname ?? ""}
+        onSuccess={() => {
+          if (schoolToken) {
+            void fetch("/api/schools/activate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ school_token: schoolToken }),
+            }).then(() => refreshProfile());
+          }
+        }}
+      />
 
       {!user && (
         <p className="text-center text-sm font-semibold text-slate-600">

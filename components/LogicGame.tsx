@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
@@ -30,10 +30,10 @@ import {
   MODE_META,
   ODD_ONE_OUT_ROUND_COUNT,
   STARS_PER_LOGIC_SOLVE,
-  pickMultiplyLogicPuzzle,
-  pickOddOneOutPuzzle,
-  pickPatternPuzzle,
-  pickTangramPuzzle,
+  loadAndPickMultiplyLogicPuzzle,
+  loadAndPickOddOneOutPuzzle,
+  loadAndPickPatternPuzzle,
+  loadAndPickTangramPuzzle,
   speakOddOneOutPrompt,
   type LogicDifficulty,
   type LogicMode,
@@ -68,6 +68,7 @@ export default function LogicGame() {
   const [locked, setLocked] = useState(false);
   const [puzzle, setPuzzle] = useState<ActivePuzzle | null>(null);
   const [proModalOpen, setProModalOpen] = useState(false);
+  const puzzleRequestRef = useRef(0);
 
   // Basic & Advanced logic puzzles are 100% free; Pro Difficulty is locked behind ProUpgradeModal.
   const remainingFree = Math.max(0, FREE_LOGIC_ROUNDS_PER_SESSION - roundsPlayed);
@@ -75,26 +76,31 @@ export default function LogicGame() {
   void remainingFree;
 
   const loadPuzzle = useCallback(
-    (nextMode: LogicMode, nextDifficulty: LogicDifficulty) => {
+    async (nextMode: LogicMode, nextDifficulty: LogicDifficulty) => {
+      const reqId = ++puzzleRequestRef.current;
       if (nextMode === "pattern") {
-        const data = pickPatternPuzzle(nextDifficulty);
+        const data = await loadAndPickPatternPuzzle(nextDifficulty);
+        if (puzzleRequestRef.current !== reqId) return;
         setPuzzle({ mode: "pattern", data });
         speak(data.prompt, 0.95);
         return;
       }
       if (nextMode === "tangram") {
-        const data = pickTangramPuzzle(nextDifficulty);
+        const data = await loadAndPickTangramPuzzle(nextDifficulty);
+        if (puzzleRequestRef.current !== reqId) return;
         setPuzzle({ mode: "tangram", data });
         speak(data.prompt, 0.95);
         return;
       }
       if (nextMode === "multiply") {
-        const data = pickMultiplyLogicPuzzle();
+        const data = await loadAndPickMultiplyLogicPuzzle();
+        if (puzzleRequestRef.current !== reqId) return;
         setPuzzle({ mode: "multiply", data });
         speak(data.prompt, 0.95);
         return;
       }
-      const data = pickOddOneOutPuzzle(nextDifficulty);
+      const data = await loadAndPickOddOneOutPuzzle(nextDifficulty);
+      if (puzzleRequestRef.current !== reqId) return;
       setPuzzle({ mode: "odd-one-out", data });
       speak(speakOddOneOutPrompt(data), 0.95);
     },
@@ -138,7 +144,7 @@ export default function LogicGame() {
     setLocked(false);
     setMessage(null);
     setPhase("playing");
-    loadPuzzle(nextMode, playDifficulty);
+    void loadPuzzle(nextMode, playDifficulty);
   };
 
   const awardSolve = useCallback(async () => {
@@ -211,7 +217,7 @@ export default function LogicGame() {
       }
       setLocked(false);
       setMessage(null);
-      loadPuzzle(mode, difficulty);
+      void loadPuzzle(mode, difficulty);
     }, 1400);
   }, [
     activeChild,

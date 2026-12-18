@@ -35,6 +35,7 @@ export default function Header() {
     pathname === "/pecs" ||
     pathname.startsWith("/pecs/");
   const isSettings = pathname === "/settings";
+  const isParentsZone = pathname === "/parents-zone";
   const isUpgrade = pathname === "/upgrade";
 
   // Avoid SSR/client nickname mismatch hydration overlay blocking taps.
@@ -163,6 +164,24 @@ export default function Header() {
               <span className="hidden md:inline">Stickers</span>
             </Link>
           )}
+
+          <Link
+            href="/parents-zone"
+            onClick={() => {
+              if (!isParentsZone) triggerHaptic(20);
+            }}
+            aria-label="Parents Zone"
+            title="Parents Zone"
+            className={`inline-flex h-8 w-8 items-center justify-center gap-1 rounded-xl border-b-2 p-0 text-xs font-extrabold shadow-sm transition active:translate-y-0.5 sm:h-auto sm:w-auto sm:gap-1.5 sm:rounded-2xl sm:border-b-4 sm:px-3 sm:py-2 sm:text-sm sm:shadow-md ${
+              isParentsZone
+                ? "border-indigo-400 bg-indigo-600 text-white"
+                : "border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+            }`}
+          >
+            <ShieldCheck className="h-4 w-4" aria-hidden />
+            <span className="hidden sm:inline md:hidden">Parents</span>
+            <span className="hidden md:inline">Parents Zone</span>
+          </Link>
 
           <button
             type="button"

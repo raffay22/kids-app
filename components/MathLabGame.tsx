@@ -10,8 +10,10 @@ import { useAuth } from "@/components/AuthProvider";
 import ToddlerVisualMath from "@/components/math/ToddlerVisualMath";
 import ExplorerCoinMath from "@/components/math/ExplorerCoinMath";
 import ProMathChallenge from "@/components/math/ProMathChallenge";
+import MasterMathChallenge from "@/components/math/MasterMathChallenge";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { useTTS } from "@/hooks/useTTS";
+import { stopKidsSpeech } from "@/utils/speech";
 import { burstConfetti, playBoop, playDing, starShower } from "@/utils/celebrate";
 import { createClient } from "@/utils/supabase/client";
 import { handleGuestAward } from "@/utils/awardProgress";
@@ -22,12 +24,15 @@ import {
   FREE_MATH_ROUNDS_PER_SESSION,
   STARS_PER_MATH_SOLVE,
   pickExplorerPuzzle,
+  pickMasterPuzzle,
   pickProPuzzle,
   pickToddlerPuzzle,
   speakExplorerSolve,
+  speakMasterSolve,
   speakProSolve,
   speakToddlerSolve,
   type ExplorerPuzzle,
+  type MasterPuzzle,
   type MathAgeMode,
   type ProPuzzle,
   type ToddlerPuzzle,
@@ -38,7 +43,8 @@ type Phase = "select" | "playing" | "session-complete";
 type ActivePuzzle =
   | { mode: "toddler"; data: ToddlerPuzzle }
   | { mode: "explorer"; data: ExplorerPuzzle }
-  | { mode: "pro"; data: ProPuzzle };
+  | { mode: "pro"; data: ProPuzzle }
+  | { mode: "master"; data: MasterPuzzle };
 
 export default function MathLabGame() {
   const router = useRouter();
@@ -59,8 +65,11 @@ export default function MathLabGame() {
 
   // Basic & Advanced math are 100% free; Pro Challenge is locked behind ProUpgradeModal.
   const remainingFree = Math.max(0, FREE_MATH_ROUNDS_PER_SESSION - roundsPlayed);
-  const canPlayMore = true;
   void remainingFree;
+
+  useEffect(() => {
+    return () => stopKidsSpeech();
+  }, []);
 
   const loadPuzzle = useCallback(
     (nextMode: MathAgeMode) => {
@@ -76,6 +85,12 @@ export default function MathLabGame() {
         speak(data.prompt, 0.95);
         return;
       }
+      if (nextMode === "master") {
+        const data = pickMasterPuzzle();
+        setPuzzle({ mode: "master", data });
+        speak(data.prompt, 0.95);
+        return;
+      }
       const data = pickExplorerPuzzle();
       setPuzzle({ mode: "explorer", data });
       speak(data.prompt, 0.95);
@@ -86,7 +101,7 @@ export default function MathLabGame() {
   const startMode = (nextMode: MathAgeMode) => {
     const meta = AGE_MODE_META[nextMode];
     if (meta.requiresPro && !isPro && !openAccess) {
-      speak("Pro Challenge Math is for Pro friends! Unlock Pro to play.", 0.95);
+      speak(`${meta.title} is for Pro friends! Unlock Pro to play.`, 0.95);
       setProModalOpen(true);
       return;
     }
@@ -143,7 +158,7 @@ export default function MathLabGame() {
   }, [activeChild, mode, refreshChildren, refreshProfile, user]);
 
   const onSolve = useCallback(
-    (choice: number) => {
+    (choice: number | string) => {
       if (locked || !puzzle) return;
       setLocked(true);
       playDing();
@@ -155,7 +170,9 @@ export default function MathLabGame() {
           ? speakToddlerSolve(puzzle.data)
           : puzzle.mode === "pro"
             ? speakProSolve(puzzle.data)
-            : speakExplorerSolve(puzzle.data);
+            : puzzle.mode === "master"
+              ? speakMasterSolve(puzzle.data)
+              : speakExplorerSolve(puzzle.data);
       speak(line, 0.95);
       setMessage(`Correct ${choice}! +${STARS_PER_MATH_SOLVE} stars`);
       void awardSolve();
@@ -247,16 +264,16 @@ export default function MathLabGame() {
             Early 3D Math Lab
           </h1>
           <p className="mt-1 text-base font-medium text-slate-600">
-            Toddler counting, Explorer coins, and Pro Challenge times tables for ages 7–8.
+            Toddler counting, Explorer coins, Pro Challenge (ages 7–8), and Master Math (grades 5–6).
           </p>
           <p className="mt-3 text-sm font-semibold text-slate-500">
             {openAccess || isPro
-              ? "All math modes unlocked — including Pro Challenge."
-              : `Free: Toddler + Explorer · ${FREE_MATH_ROUNDS_PER_SESSION} rounds. Pro Challenge needs Pro.`}
+              ? "All math modes unlocked — including Pro & Master Math."
+              : `Free: Toddler + Explorer · ${FREE_MATH_ROUNDS_PER_SESSION} rounds. Pro & Master need Pro.`}
           </p>
         </section>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(AGE_MODE_META) as MathAgeMode[]).map((key, index) => {
             const meta = AGE_MODE_META[key];
             const lockedMode = meta.requiresPro && !isPro && !openAccess;
@@ -306,8 +323,8 @@ export default function MathLabGame() {
         <ProUpgradeModal
           open={proModalOpen}
           onClose={() => setProModalOpen(false)}
-          title="Unlock Pro Math Challenge"
-          description="Upgrade to Growva Junior Pro to unlock Pro times tables & advanced math challenges!"
+          title="Unlock Pro & Master Math"
+          description="Upgrade to Growva Junior Pro to unlock Pro (ages 7–8) and Master (grades 5–6) math challenges!"
         />
       </div>
     );
@@ -364,6 +381,7 @@ export default function MathLabGame() {
           </span>
           <MotionPressable
             onClick={() => {
+              stopKidsSpeech();
               setPhase("select");
               setPuzzle(null);
               setMessage(null);
@@ -406,6 +424,15 @@ export default function MathLabGame() {
 
       {puzzle?.mode === "pro" && (
         <ProMathChallenge
+          puzzle={puzzle.data}
+          locked={locked}
+          onSolve={onSolve}
+          onMiss={onMiss}
+        />
+      )}
+
+      {puzzle?.mode === "master" && (
+        <MasterMathChallenge
           puzzle={puzzle.data}
           locked={locked}
           onSolve={onSolve}

@@ -6,6 +6,7 @@
  */
 
 import { isGuestChild, readGuestProgress } from "@/utils/guestProgress";
+import { markDailyReminderEnabled } from "@/lib/reminderFrequency";
 import {
   COLORING_STICKER_TARGET,
   FLASHCARD_STICKER_TARGET,
@@ -52,6 +53,7 @@ export async function enablePracticeReminders(): Promise<ReminderPermission> {
     window.localStorage.setItem(PREF_HOUR_KEY, "18");
   }
   if (result === "granted") {
+    markDailyReminderEnabled();
     void maybeShowPracticeReminder(null);
   }
   return result;

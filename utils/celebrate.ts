@@ -1,6 +1,7 @@
 "use client";
 
 import confetti from "canvas-confetti";
+import { getSfxVolumeScale } from "@/utils/parentAudioPrefs";
 
 const KID_COLORS = ["#f472b6", "#fb923c", "#facc15", "#4ade80", "#38bdf8", "#a78bfa"];
 
@@ -62,12 +63,14 @@ function getCtx(): AudioContext | null {
 }
 
 function tone(ctx: AudioContext, freq: number, start: number, duration: number, volume = 0.18) {
+  const scaled = volume * getSfxVolumeScale();
+  if (scaled <= 0.001) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "triangle";
   osc.frequency.value = freq;
   gain.gain.setValueAtTime(0, ctx.currentTime + start);
-  gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + start + 0.02);
+  gain.gain.linearRampToValueAtTime(scaled, ctx.currentTime + start + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
   osc.connect(gain);
   gain.connect(ctx.destination);

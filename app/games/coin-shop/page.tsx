@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ToyShopRide from "@/components/coin-shop/ToyShopRide";
+import ToyShopClientLoader from "@/components/coin-shop/ToyShopClientLoader";
 import ProGameGuard from "@/components/ProGameGuard";
 
 export const metadata: Metadata = {
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function CoinShopPage() {
   return (
     <ProGameGuard gameTitle="Coin Toy Shop">
-      <ToyShopRide />
+      <ToyShopClientLoader />
     </ProGameGuard>
   );
 }

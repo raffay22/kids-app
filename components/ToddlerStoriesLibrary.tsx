@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { BookOpen, Home, Lock } from "lucide-react";
@@ -18,12 +18,41 @@ type ToddlerStoriesLibraryProps = {
   routeLabel: string;
 };
 
+type ToddlerSortMode = "new" | "old" | "popular";
+
+const POPULAR_TODDLER_ORDER = [
+  "story_toddler_01",
+  "story_toddler_03",
+  "story_toddler_02",
+  "story_toddler_04",
+  "story_toddler_05",
+  "story_toddler_06",
+];
+
 export default function ToddlerStoriesLibrary({ routeLabel }: ToddlerStoriesLibraryProps) {
   const router = useRouter();
   const { isPro } = useProAccess();
   const [lockedTitle, setLockedTitle] = useState<string | null>(null);
   const [stories, setStories] = useState<StoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sortBy, setSortBy] = useState<ToddlerSortMode>("old");
+
+  const sortedStories = useMemo(() => {
+    const withIdx = stories.map((story, originalIndex) => ({ story, originalIndex }));
+    if (sortBy === "new") {
+      return [...withIdx].reverse();
+    }
+    if (sortBy === "popular") {
+      return [...withIdx].sort((a, b) => {
+        const ai = POPULAR_TODDLER_ORDER.indexOf(a.story.story_id);
+        const bi = POPULAR_TODDLER_ORDER.indexOf(b.story.story_id);
+        const rankA = ai === -1 ? 999 + a.originalIndex : ai;
+        const rankB = bi === -1 ? 999 + b.originalIndex : bi;
+        return rankA - rankB;
+      });
+    }
+    return withIdx;
+  }, [stories, sortBy]);
 
   useEffect(() => {
     const load = async () => {
@@ -71,33 +100,61 @@ export default function ToddlerStoriesLibrary({ routeLabel }: ToddlerStoriesLibr
   }
 
   return (
-    <div className="space-y-5">
-      <section className="kid-card border-sky-200 bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-5">
-        <p className="flex items-center gap-1.5 text-sm font-bold uppercase text-sky-600">
+    <div className="space-y-3 sm:space-y-5">
+      <section className="rounded-2xl border-2 border-sky-200 bg-gradient-to-r from-sky-50 via-white to-cyan-50 px-3.5 py-2.5 shadow-sm sm:kid-card sm:p-5">
+        <p className="hidden items-center gap-1.5 text-sm font-bold uppercase text-sky-600 sm:flex">
           <BookOpen className="h-4 w-4" aria-hidden />
           {routeLabel}
         </p>
-        <h1 className="mt-1 text-2xl font-bold text-slate-800 sm:text-3xl">
-          Pick a story
-        </h1>
-        <p className="mt-1 text-base text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-base font-bold text-slate-800 sm:mt-1 sm:text-3xl">
+            Pick a story
+          </h1>
+          <div className="inline-flex items-center gap-1 rounded-xl border border-sky-200 bg-white/90 p-0.5 shadow-sm">
+            {(
+              [
+                { id: "new", label: "New" },
+                { id: "old", label: "Old" },
+                { id: "popular", label: "Popular" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => {
+                  triggerHaptic(15);
+                  setSortBy(opt.id);
+                }}
+                aria-pressed={sortBy === opt.id}
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                  sortBy === opt.id
+                    ? "bg-sky-500 text-white shadow-sm"
+                    : "text-slate-600 hover:bg-sky-50"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-1 hidden text-base text-slate-600 sm:block">
           Tap a cover to jump into that adventure.
         </p>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {stories.map((story, index) => {
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {sortedStories.map(({ story, originalIndex }, displayIdx) => {
           const cover = getStoryCoverUrl(story);
-          const isLocked = !isPro && index >= FREE_STORY_COUNT;
+          const isLocked = !isPro && originalIndex >= FREE_STORY_COUNT;
           return (
             <motion.button
               key={story.story_id}
               type="button"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05, type: "spring", stiffness: 380, damping: 24 }}
+              transition={{ delay: displayIdx * 0.04, type: "spring", stiffness: 380, damping: 24 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => openStory(story, index)}
+              onClick={() => openStory(story, originalIndex)}
               className="kid-card relative overflow-hidden border-sky-200 bg-white p-0 text-left shadow-lg"
             >
               <div className="relative aspect-video w-full bg-gradient-to-br from-sky-200 to-cyan-300">
@@ -138,9 +195,9 @@ export default function ToddlerStoriesLibrary({ routeLabel }: ToddlerStoriesLibr
       <MotionPressable
         onClick={() => router.push("/")}
         ariaLabel="Go to homepage"
-        className="mx-auto flex items-center justify-center gap-2 rounded-2xl border-b-4 border-sky-300 bg-sky-500 px-5 py-3 text-base font-bold text-white shadow-lg"
+        className="mx-auto flex items-center justify-center gap-1.5 rounded-xl border-b-2 border-sky-300 bg-sky-500 px-4 py-2 text-xs font-bold text-white shadow-md sm:gap-2 sm:rounded-2xl sm:border-b-4 sm:px-5 sm:py-3 sm:text-base sm:shadow-lg"
       >
-        <Home className="h-5 w-5" aria-hidden />
+        <Home className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden />
         Home
       </MotionPressable>
     </div>

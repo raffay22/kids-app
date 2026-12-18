@@ -1,197 +1,714 @@
 ROLE
-You are a senior front-end game developer on a kids learning app (Next.js 15, TypeScript, Tailwind). Fast loading and zero lag are the number one rule of this project. Every choice must protect that.
+You are a senior front-end and backend developer on a kids learning app (Next.js 15, TypeScript, Tailwind). Fast loading and zero lag are the number one rule of this project. Every choice must protect that.
 
-GOAL
-Build the Room Engine for a new /home route: a cozy 2D living room where a child places furniture. Use PLACEHOLDER boxes for items and background. Real images will be swapped in later (prompt R5), so meake images easy to swap.
+⚠️ STRICT SAFETY RULES (LIVE PRODUCTION APP): 1\. Scope Lock: Only touch the exact route/component specified in this prompt. Do NOT alter any other app logic or delete any existing file. 2\. Data &amp; Stability: Real kids and users are actively using this app. Never wipe/alter live database data, preserve zero regressions, and verify with a local \`npm run build\` so the app never crashes. 3\. No Auto-Push: Strictly NEVER run \`git push\` to GitHub without my explicit permission.
 
-DESIGN
-- The room is a 16:9 scene that scales to the screen width. Layers from back to front: wall, floor, rug, items.
-- The living room has 8 fixed spots: 3 on the wall, 3 on the floor, 2 on the rug area.
-- Each item has a slot type: "wall", "floor" or "rug". An item can only go in a spot of the same type.
-- Bottom of the screen: a horizontal scrolling tray with the child's owned items.
-- Flow: tap an item in the tray (it glows), then tap a free spot of the matching type. The item snaps in with a small bounce. Tap a placed item to send it back to the tray.
-- For this step, treat 12 demo items as owned (2 sofas, armchair, bookshelf, 3 rugs, lamp, plant, toy box, wall clock, picture frames).
-- Placeholder look: the wall and floor are soft colored gradients, items are rounded colored boxes with the item name. Use warm pastel colors.
+# GROWVA JUNIOR — ISLAMIC STORIES
+## Complete Feature, Database, Storage and Application Setup
 
-DATA (no network calls, loads instantly)
-- utils/rooms/livingRoom.ts: background, and 8 spots as { id, slot, x, y, width } with x, y, width as fractions (0 to 1) of the room.
-- utils/rooms/items.ts: { id, name, slot, size, price, image } where image is empty for now.
-- Save the layout per active child (useActiveChild) with localforage: { version: 1, placed: { spotId: itemId } }.
+### PROJECT OBJECTIVE
 
-PERFORMANCE RULES (must follow)
-- Code-split the /home route (dynamic import). It must not add weight to other pages.
-- Animate only with CSS transform and opacity. No layout-changing animation.
-- Wrap items and spots in React.memo. Placing one item must not re-render the others.
-- Fixed room aspect ratio so nothing jumps on load.
-- All images, when added later, will use next/image with fixed width/height and lazy loading.
-R2 and R3
-OTHER RULES
-- Add "My Home" to the dashbaord under "Logic Games".
-- Do not touch /pecs or /calm.
-- Feature flag: NEXT_PUBLIC_HOME.
-- Do not build dragging, shop, or Grovy. Stop after R1.
+Build and prepare the complete Islamic Stories and Islamic Stories Videos feature for the existing Growva Junior application.
 
-EXAMPLE
-Child taps "Blue sofa" in the tray, then taps floor spot 1. The sofa appears there with a bounce and leaves the tray.
+Live application:
 
-CHECKLIST (verify before finishing)
-1. Old pages still work, including /pecs and /calm.
-2. A wall item cannot be placed on the floor.
-3. Refresh the page: the layout is still there.
-4. No console errors or warnings.
-5. Placing an item causes no visible lag, and the old pages did not get heavier in the build output.
+https://growvajunior.com
+
+The application is already published on Netlify and actively used by parents.
+
+The existing application uses Supabase for authentication, database, storage and other functionality.
+
+We are adding a completely new feature using the EXISTING Supabase project.
+
+The new feature requires:
+- A completely new design.
+- New isolated application routes.
+- New feature-specific components and files.
+- New Supabase database tables.
+- A separate Supabase Storage bucket.
+- Urdu and English story content.
+- Reading and narrated video experiences.
+- A local YouTube video production workflow.
+
+The entire feature must be developed without disrupting the existing live application.
+
+---
+
+# PART 1 — NON-NEGOTIABLE PROJECT PROTECTION RULES
+
+## RULE 1: NEVER DISTURB THE EXISTING APPLICATION
+
+This is the highest-priority instruction.
+
+The Growva Junior application is already live and being used by parents.
+
+Do not:
+- Delete, rename, move, replace or overwrite existing files.
+- Rewrite or refactor existing components.
+- Rebuild the application.
+- Replace the current frontend architecture.
+- Change existing routes or their behavior.
+- Change existing layouts or app-wide styling.
+- Modify existing authentication or user management.
+- Modify existing subscriptions, payments or user data.
+- Modify existing activities or learning features.
+- Modify existing Supabase tables, columns, functions, triggers or policies.
+- Modify, rename, delete or replace existing Supabase Storage buckets or their files.
+- Change the existing Supabase project.
+- Change existing environment variables unnecessarily.
+- Change Netlify hosting, deployment or build configuration unnecessarily.
+- Change domain DNS records or nameservers.
+- Introduce another cloud-storage provider.
+- Perform migrations of existing files or data.
+
+Existing functionality must remain exactly as it is.
+
+If a change appears necessary but could affect existing functionality, STOP and ask the owner for approval.
+
+## RULE 2: COMPLETELY NEW DESIGN AND NEW ROUTES
+
+This is a brand-new feature with its own visual identity and user experience.
+
+Create:
+- New routes exclusively for Islamic Stories.
+- New feature-specific page components.
+- New feature-specific reusable components.
+- New styles scoped to this feature.
+- New data-access services.
+- New database tables.
+- A separate storage bucket.
+
+Keep all new code in a clearly separated feature directory, following the existing project's conventions.
+
+Do not replace an existing page or redesign an existing screen.
+
+Use the existing application only as the host for the new feature.
+
+Only add the minimum safe navigation entry needed to access the new routes. Do not redesign existing navigation.
+
+## RULE 3: NO FUTURE FEATURE EXPANSION
+
+The scope of this task is exclusively:
+
+1. Islamic Stories.
+2. Islamic Stories Videos.
+
+Both must support:
+- Quranic Stories.
+- Seerah & Sahaba Stories.
+- Urdu.
+- English.
+
+Do not introduce unrelated features or expand the project beyond this scope.
+
+---
+
+# PART 2 — PHASE ZERO: INSPECT THE EXISTING PROJECT
+
+Before editing anything, inspect the complete project structure.
+
+Identify:
+
+1. Frontend framework and version.
+2. Build system.
+3. Current routing system.
+4. Current styling approach.
+5. Existing Supabase client configuration.
+6. Existing database schema.
+7. Existing Storage buckets and their purposes.
+8. Existing Row Level Security conventions.
+9. Existing authentication and administrative authorization approach.
+10. Existing environment variable conventions.
+11. Netlify deployment and build configuration.
+12. Git status and uncommitted changes.
+13. Existing Urdu and English Growva Junior end-screen video files.
+
+Find the exact paths of both existing end-screen video files.
+
+Do not move, edit, rename or regenerate these videos.
+
+Produce an inspection report before making changes.
+
+The report must identify:
+- Existing project architecture.
+- Existing Supabase configuration.
+- Existing storage buckets.
+- Potential database naming conflicts.
+- Proposed new files and routes.
+- Proposed new database tables.
+- Proposed storage bucket configuration.
+- Existing end-screen file paths.
+- Any risks or blockers.
+
+Do not start implementation if a destructive change is required.
+
+---
+
+# PART 3 — SUPABASE STORAGE SETUP
+
+## Use the existing Supabase project
+
+Do not create another Supabase project.
+
+Do not introduce Cloudflare R2, Google Drive or another media-storage service.
+
+Create one completely separate Supabase Storage bucket.
+
+Exact bucket name:
+
+islamic-stories-media
+
+This bucket is exclusively for Islamic Stories assets.
+
+Existing buckets and their contents must remain untouched.
+
+## Storage organization
+
+Use this object structure:
+
+islamic-stories-media/
+
+  quranic-stories/
+
+    prophet-yunus/
+
+      ur/
+        page-1.webp
+        page-2.webp
+        voiceover.mp3
+
+      en/
+        page-1.webp
+        page-2.webp
+        voiceover.mp3
+
+  seerah-sahaba/
+
+    story-identifier/
+
+      ur/
+        page-1.webp
+        page-2.webp
+        voiceover.mp3
+
+      en/
+        page-1.webp
+        page-2.webp
+        voiceover.mp3
+
+Rules:
+- A short story may have one page.
+- A longer story may have two pages.
+- Do not create unnecessary empty pages.
+- Store optimized notebook page images as WebP.
+- Store narration as MP3.
+- Maintain the correct page order.
+- Keep Urdu and English assets separate.
+- Use predictable, consistent object keys.
+- Store object keys in the database rather than duplicating media files.
+- Do not upload final YouTube MP4 videos to Supabase.
+
+## Storage access and security
+
+The bucket must support reliable delivery of published story images and audio to app users.
+
+Recommended approach:
+- Configure public read access only for this dedicated published-media bucket if all its contents are approved for public release.
+- Restrict uploads, replacements and deletions to authorized administrators or a secure server-side upload workflow.
+- Apply appropriate Supabase Storage RLS policies.
+- Never allow anonymous users to upload, overwrite or delete files.
+- Do not weaken existing storage policies.
+- Do not modify policies belonging to other buckets.
+- Validate content type, file extension, file size and object path.
+- Do not expose service-role keys in React or browser code.
+- Never commit secrets to Git.
+
+If private draft media is needed, do not upload it into a publicly readable bucket before publication. Use a secure draft workflow and only publish approved assets.
+
+If the existing Supabase permissions or plan prevent a safe configuration, report the issue rather than changing existing application security.
+
+## Media URL handling
+
+Use the existing Supabase client and official Supabase Storage methods.
+
+Generate the appropriate public media URLs from stored object keys.
+
+Do not hardcode temporary or manually constructed URLs throughout components.
+
+Keep media access logic in the new feature's dedicated service layer.
+
+---
+
+# PART 4 — ADDITIVE SUPABASE DATABASE SETUP
+
+Use the existing Supabase project.
+
+Create new feature-specific tables only.
+
+First inspect the existing schema and ensure there are no naming conflicts.
+
+Suggested database structure:
+
+## Table 1: islamic_stories
+
+Fields:
+- id
+- slug
+- category
+- status
+- created_at
+- updated_at
+
+Category values:
+- quranic
+- seerah_sahaba
+
+Status values:
+- draft
+- published
+
+## Table 2: islamic_story_translations
+
+Fields:
+- id
+- story_id
+- language
+- title
+- complete_script
+- moral
+- voiceover_object_key
+- status
+- created_at
+- updated_at
+
+Language values:
+- ur
+- en
+
+## Table 3: islamic_story_pages
+
+Fields:
+- id
+- translation_id
+- page_number
+- image_object_key
+- exact_page_text
+- created_at
+
+Database requirements:
+- Proper foreign keys.
+- Appropriate indexes.
+- Unique constraints where necessary.
+- Supported category and language constraints.
+- Referential integrity.
+- Appropriate timestamps.
+- Row Level Security enabled.
+
+These table definitions are proposed structures. Adjust only the new table design if the inspected project requires it.
+
+## Database security
+
+- Public visitors may read published stories only.
+- Public visitors may read translations belonging to published stories only.
+- Public visitors may read pages belonging to published stories only.
+- Only properly authorized administrators may create, edit, publish or delete stories.
+- Do not assume that hiding administrative controls in the frontend provides security.
+- Use the existing authentication and authorization system where appropriate.
+- Do not weaken or replace existing RLS policies.
+
+## Migration safety
+
+Use additive SQL migrations.
+
+Never:
+- Drop existing tables.
+- Truncate existing tables.
+- Rename existing tables.
+- Change existing columns.
+- Replace existing policies.
+- Perform broad database resets.
+- Modify existing user records.
+
+Review migrations before applying them.
+
+If safe administrative authorization cannot be established, stop and ask the owner.
+
+---
+
+# PART 5 — NEW ROUTES AND COMPLETE DESIGN
+
+Create a completely new, polished and premium design.
+
+Suggested route structure:
+
+/islamic-stories
+
+/islamic-stories/read
+
+/islamic-stories/videos
+
+Adapt only if the existing router requires a different safe convention.
+
+All routes must be new and isolated.
+
+## Two separate experiences
+
+### Experience 1: Islamic Stories
+
+This section is for children to read stories.
+
+It includes:
+- Quranic Stories.
+- Seerah & Sahaba Stories.
+- Urdu and English selection.
+- Story cards.
+- Story details.
+- Notebook-style story page display.
+- Page 1 followed by Page 2 where applicable.
+- Moral section.
+
+The notebook images must be displayed in their correct sequence.
+
+### Experience 2: Islamic Stories Videos
+
+This section is for children to watch and listen to narrated stories.
+
+It includes:
+- Quranic Stories.
+- Seerah & Sahaba Stories.
+- Urdu and English selection.
+- Story cards.
+- A dedicated playback experience.
+
+The video experience must use the same page images from the reading experience and the matching voiceover.
+
+Do not create duplicate media assets for reading and video playback.
+
+## Visual design direction
+
+Create a beautiful, premium, child-friendly Islamic editorial experience.
+
+Requirements:
+- Warm and welcoming visual language.
+- Elegant Islamic geometric details used subtly.
+- Carefully balanced colors and contrast.
+- High-quality illustrations and story thumbnails.
+- Readable typography.
+- Correct Urdu right-to-left layout.
+- Correct English left-to-right layout.
+- Responsive mobile-first layouts.
+- Appropriate tablet and desktop layouts.
+- Accessible controls and text sizes.
+- Attractive empty, loading and error states.
+- Clear separation between the two story categories.
+
+Do not create a generic admin dashboard.
+
+Do not make the design look like a basic database listing.
+
+This should feel like a polished children's reading and storytelling destination.
+
+Keep all styles scoped to the new feature. Do not introduce app-wide styling changes.
+
+---
+
+# PART 6 — STORY PLAYBACK EXPERIENCE
+
+The app's Islamic Stories Videos section does not require hosted MP4 files.
+
+It will combine:
+- Page 1 image.
+- Page 2 image, when applicable.
+- Matching Urdu or English voiceover MP3.
+
+Build a feature-specific player that supports:
+
+1. Play.
+2. Pause.
+3. Replay.
+4. Correct page sequence.
+5. Page transitions.
+6. Gentle pan and zoom.
+7. Loading and playback error handling.
+8. Mobile browser playback.
+9. Accessible playback controls.
+
+The page images and narration must stay synchronized.
+
+The narration must not run ahead of the relevant page or visual.
+
+Do not autoplay audio unexpectedly.
+
+Load media only when needed.
+
+Do not preload every story's images and audio.
+
+Use efficient caching and responsive image presentation.
+
+The reading experience and video experience must retrieve the same language-specific media records.
+
+---
+
+# PART 7 — ISLAMIC STORY CONTENT REQUIREMENTS
+
+All story content must be accurate and respectful.
+
+Before preparing a story:
+- Verify Quranic references.
+- Verify reliable Hadith and Seerah references.
+- Distinguish Quranic details from authentic Hadith and Tafsir explanations.
+- Do not invent events, dialogue or religious claims.
+- Clearly distinguish disputed or weak narrations.
+- Use correct Islamic honorifics.
+- Maintain respectful wording.
+
+For Urdu:
+- Use natural Pakistani Urdu.
+- Carefully proofread spelling and grammar.
+- Use correct feminine and masculine agreement.
+- Use correct چھوٹی ی and بڑی ے.
+- Use respectful plural wording for Prophets.
+- Avoid awkward machine translations.
+- Verify Arabic duas and their translations.
+
+Never depict Prophet Muhammad ﷺ in any form.
+
+For other Prophets and Sahaba, use respectful visual representations according to the owner's approved visual direction.
+
+---
+
+# PART 8 — LOCAL YOUTUBE VIDEO WORKFLOW
+
+The final Urdu and English YouTube videos are separate from the app's hosted media.
+
+Create the local output folder with this exact name:
+
+Islamic YouTube videos/
+
+For each story, prepare:
+- Complete Urdu video.
+- Complete English video.
+
+The video must use the appropriate language's story images and voiceover.
+
+## Existing end-screen videos
+
+During Phase Zero, locate the existing Urdu and English Growva Junior end-screen video files.
+
+Append:
+- Existing Urdu end-screen video to the completed Urdu story video.
+- Existing English end-screen video to the completed English story video.
+
+Important:
+- Reuse the exact existing files.
+- Do not generate new end screens.
+- Do not edit or replace the original end-screen files.
+- Do not assume filenames.
+- If the files cannot be located, stop and ask the owner.
+
+## Local output requirements
+
+Save the completed MP4 videos inside:
+
+Islamic YouTube videos/
+
+Do not upload these final MP4s to Supabase Storage.
+
+Do not upload them to another cloud provider.
+
+Add this specific folder to .gitignore.
+
+Do not replace the existing .gitignore. Add only the narrowest necessary entry.
+
+Keep all source assets intact.
+
+The user will upload the final MP4s to YouTube manually.
+
+---
+
+# PART 9 — PERFORMANCE AND COST CONTROL
+
+The application is already live, so the new feature must be efficient.
+
+Requirements:
+- Optimize WebP images.
+- Compress MP3 voiceovers appropriately.
+- Avoid unnecessarily large media files.
+- Lazy-load images.
+- Load audio only when the user opens a story.
+- Avoid downloading media for every story at once.
+- Use appropriate cache headers and browser caching.
+- Avoid duplicate storage of identical page images.
+- Avoid duplicate story records.
+- Monitor Supabase Storage usage and bandwidth.
+- Handle missing media gracefully.
+
+Do not assume unlimited free storage or bandwidth.
+
+Prepare a simple explanation of the expected media usage and the Supabase limits applicable to the owner's current plan.
+
+---
+
+# PART 10 — TESTING AND QUALITY ASSURANCE
+
+Before marking the task complete:
+
+## Existing application protection
+- Verify existing routes work.
+- Verify existing login and authentication work.
+- Verify existing subscriptions and activities remain unchanged.
+- Verify existing app functionality remains unchanged.
+- Verify existing Supabase buckets remain untouched.
+- Verify existing database tables remain untouched.
+- Verify Netlify configuration remains unchanged.
+- Verify domain DNS and nameservers remain unchanged.
+
+## New feature checks
+- Verify all new routes work.
+- Verify Urdu and English selection.
+- Verify correct RTL and LTR layouts.
+- Verify Quranic and Seerah & Sahaba categories.
+- Verify one-page stories.
+- Verify two-page stories.
+- Verify correct image order.
+- Verify voiceover playback.
+- Verify narration and page synchronization.
+- Verify mobile browser playback.
+- Verify published-story access.
+- Verify unauthorized upload and modification are blocked.
+- Verify media loading and error states.
+
+## Code checks
+- Run the existing build.
+- Run relevant tests.
+- Inspect the Git diff.
+- Confirm no unintended existing files were modified.
+- Confirm no secrets are exposed.
+- Confirm the YouTube output folder is ignored by Git.
+
+If an existing file must be changed for a specific integration reason, explain exactly why and request owner approval before doing so.
+
+---
+
+# PART 11 — FINAL IMPLEMENTATION REPORT
+
+At completion, provide a clear report containing:
+
+1. Existing architecture inspected.
+2. New routes created.
+3. New files and components created.
+4. New Supabase Storage bucket status.
+5. Storage access configuration.
+6. New database tables.
+7. RLS policies.
+8. Media upload and retrieval workflow.
+9. Urdu and English playback status.
+10. Existing end-screen video paths.
+11. Local YouTube output folder setup.
+12. Build and test results.
+13. Supabase storage and bandwidth considerations.
+14. Any remaining manual owner actions.
+
+Include a list of every modified existing file, if any, and explain why it was necessary.
+
+Confirm explicitly that existing application functionality, data, storage and deployment were preserved.
+
+---
+
+# FINAL NON-NEGOTIABLE INSTRUCTION
+
+The existing Growva Junior application is live.
+
+Protect it.
+
+Use the existing Supabase project.
+
+Create one new separate Supabase Storage bucket:
+
+islamic-stories-media
+
+Create new routes and isolated files.
+
+Create additive database resources only.
+
+Do not change DNS, nameservers, Netlify hosting or existing app functionality.
+
+Do not introduce another cloud provider.
+
+Do not rebuild or refactor the existing application.
+
+This task is exclusively for Islamic Stories and Islamic Stories Videos.
+
+When in doubt, stop and ask the owner before touching anything existing.
 
 
-Work on the SAME branch as R1. Do not change existing pages except where stated.
 
-ROLE
-You are a senior front-end game developer on a live kids learning app (Next.js 15, TypeScript, Tailwind, Supabase). Fast loading and zero lag are the number one rule. Never break existing pages, especially /pecs and /calm.
 
-STEP 0 (do this first, before writing code)
-Read the existing coin shop (/games/coin-shop), the stars/coins logic, children.unlocked_toys, and logProgress. Then write 5 short lines: where coins or stars are stored, how they are earned today, and what you will reuse. Then continue. Reuse the existing balance. Only create a new "coins" field if none exists, using an additive migration.
 
-PART A: FREE PLACEMENT AND SAVING (R2)
-- Age mode comes from the active child's age group. Under 5 ('1-3'): keep the 8 fixed spots from R1. Age 5 and up ('3-6' and above): free placement.
-- Free placement: drag an item anywhere inside its allowed area (wall items on the wall, floor and rug items on the floor), snapped to a grid of about 24 px so it looks tidy. Use pointer events with CSS transform only.
-- Items lower on the screen draw in front of items higher up (sort by Y position).
-- Dragging an item to the tray, or tapping a small "remove" button on a selected item, returns it to the tray.
-- Layout saved as { version: 2, mode, placed: [{ itemId, x, y }] } per child. Save to localforage always, and to Supabase if logged in. Save only when the drag ends (never during the drag).
-- Old R1 layouts (version 1) must still load.
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T5FWPV27"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 
-PART B: CONNECT THE SHOP (R3)
-- Add a "Home Shop" panel to /home (open with a Shop button). It can also be reached from the existing coin shop page with a link. Do not remove or change the existing coin shop game.
-- Daily shop: show only 8 items per day, chosen by a date-seeded shuffle (new Date().toISOString().slice(0,10)), skipping items the child already owns. Always include at least 3 low-price items.
-- Prices by size: small 1-3 coins, medium 4-7, large 8-10. Put prices in utils/rooms/items.ts.
-- Buying: tap an item, confirm with one big green button, coins decrease, the item goes to the tray with a small celebration. Each item can be bought once. Owned items show "In your home".
-- Daily coin cap: a child can earn at most 30 coins a day from play. When the cap is reached, show a friendly message: "You earned lots today! Come back tomorrow." Store earned_today with the date and reset it on a new day. The cap only limits earning, it never takes coins away.
-- Save-up goal: the child can heart one item as a goal. Show a progress bar toward its price in the shop and in /home.
-- Show the coin balance at the top of /home and in the shop.
-- Owned items are saved with children.unlocked_toys (reuse the existing field) so the existing coin shop game stays consistent.
+G-890HFP9VEH
 
-PERFORMANCE RULES (must follow)
-- /home stays code-split. The shop panel loads only when opened.
-- Only CSS transform and opacity animations. No layout-changing animation.
-- React.memo on items; dragging one item must not re-render the others.
-- No network calls while dragging. Loading the room uses cached local data first, then syncs.
-- No new heavy libraries. Reuse existing ones.
 
-OTHER RULES
-- Do not touch /pecs or /calm. No coin or shop UI there.
-- Money is never real. Coins are earned play coins only. No random mystery boxes.
-- Additive database changes only: never edit or delete existing tables or columns.
-- Feature flag: NEXT_PUBLIC_HOME.
-- Do not build Leo or real images yet. Stop after R3.
 
-EXAMPLE
-A 6-year-old earns 30 coins, sees "Come back tomorrow," buys the 3-coin rug in the shop, drags it to the middle of the floor, refreshes the page, and the rug is still there.
+1. Minor Action / Issue from the Task Just Completed (034_worksheet_downloads_and_private_bucket.sql)
+SQL Not Yet Applied in Live Supabase: The agent created supabase/migrations/034_worksheet_downloads_and_private_bucket.sql locally, so you must copy-paste and run it in your Supabase SQL Editor (alongside 033_security_rls_and_billing_audit.sql if you haven't run 033 yet) so the live worksheets bucket locks and worksheet_downloads table exists before you deploy.
 
-CHECKLIST (verify before finishing and write the result in 6 lines)
-1. Old pages work: Home, /games/coin-shop, /phonics, /pecs, /calm.
-2. A child under 5 sees fixed spots and a child 5+ can drag freely.
-3. An item cannot be dragged into the wrong area.
-4. Buying twice is impossible, and coins never go below 0.
-5. After refreshing, coins, owned items, and layout are still correct.
-6. The daily cap stops earning at 30 and resets the next day.
-7. No console errors, and dragging stays smooth on a cheap phone.
+Worktree Path Check: Notice your agent has been editing inside the Git worktree (phonics_reward_sticker_settings-fork-20261206-2313-cd8b81ae) where ~11 older unrelated files still had pre-existing tsc errors (even though npm run build passed). Make sure your worktree changes are merged/synced into your main branch (C:\kids-learning-app) before you eventually run your manual git push.
 
-Work on the SAME branch as R1-R3. Do not change existing pages except where stated.
+2. What Still Remains from Your Previous List (Not Yet Executed)
+A. Performance & Core Web Vitals Audit (Phases 1–4 — Plan Approved, Execution Pending)
+Phase 1 (Quick Bundle Cuts — ~100–140 kB savings):
 
-ROLE
-You are a senior front-end game developer on a live kids learning app (Next.js 15, TypeScript, Tailwind). Fast loading and zero lag are the number one rule. Never break existing pages, especially /pecs and /calm.
+Lazy-load LottiePlayer (components/Illustration.tsx) and DotLottieReact (components/RewardTrophyModal.tsx) via next/dynamic(..., { ssr: false }).
 
-GOAL
-Add Grovy, a friendly lion cub mascot, who lives in the /home room. He reacts to what the child does, with varied lines so he never feels repetitive. Use a simple placeholder shape for Grovy now (a round face with eyes). Real images come in R5, so make the images easy to swap.
+Lazy-load global celebration overlays (RewardTrophyModal, DailyStickerRewardOverlay, MilestoneCertificateModal) inside components/AppShell.tsx.
 
-DESIGN
-- Grovy stands on a fixed spot on the room floor (right side). He is tappable.
-- 8 to 10 moods:e.x. stand, wave, cheer, sleep, eat, think, cearing. utils/grovy.ts maps each mood to an image path (empty for now; the placeholder is used when empty).
-- A speech bubble shows the line for 3 seconds. Also speak it with the existing useTTS hook at a gentle rate, unless sound is off.
-- pickLine(context) returns a line from a pool and NEVER repeats the last line used. Contexts: enter_morning (5-12h), enter_afternoon (12-18h), enter_evening (18-21h), tap, placed_item, bought_item, streak_3, streak_7, streak_30, wish_set, wish_done.
-- Entering /home: Grovy waves and says a line for the time of day.
-- Tap Grovy: a random mood from (wave, cheer, think) with a tap line. About 1 time in 10, play a surprise (a small hop and a giggle line).
-- Placing an item: cheer + placed_item line. Buying an item: cheer + bought_item line.
-- Streak milestones (use the existing streak hook): on the first visit after reaching 3, 7 or 30 days, he cheers with the matching line, once per milestone.
-- Night (21:00-05:00 local time): Grovy sleeps and the room gets a soft dark overlay (CSS opacity only). Tapping him shows "Shh... Grovy is sleeping." and does not wake him.
-- Grovy's wish: once a day, he wishes for one item from today's shop (date-seeded). Show a small wish card: "Grovy would love a [item]". If the child buys AND places that item the same day, give +3 coins (this counts toward the daily 30-coin cap) and play wish_done.
-- Quiet Grovy: a toggle in /settings (save in the existing settings storage). When on: no random surprises, no speech (text only), only the time-of-day greeting.
+Code-split the 10 non-default tabs in app/admin/page.tsx via next/dynamic.
 
-LINE POOL (use as data in utils/grovyLines.ts)
-enter_morning: "Good morning! Ready to play?" / "Rise and shine, let's decorate!"
-enter_afternoon: "Hello, friend! I missed you." / "What shall we do today?"
-enter_evening: "Almost bedtime. Let's make it cozy." / "One last game before sleep?"
-tap: "Hee hee, that tickles!" / "Hello!" / "You're my best friend!"
-placed_item: "Wow, so pretty!" / "I love it there!" / "What a cozy spot!" / "Nice choice!"
-bought_item: "A new treasure!" / "Yay, you got it!"
-streak_3: "3 days in a row! You're amazing!"
-streak_7: "A whole week! I'm so proud of you!"
-streak_30: "30 days! You're a superstar!"
-wish_set: "Grovy would love a {item} today!"
-wish_done: "You found my wish! Thank you!"
-sleep_tap: "Shh... Grovy is sleeping."
+Swap HomeDashboard.tsx hover/tap framer-motion scaling to lightweight CSS transitions (hover:scale-[1.03] active:scale-95).
 
-PERFORMANCE RULES (must follow)
-- Grovy's code stays inside the code-split /home bundle.
-- Animate only with CSS transform and opacity. No heavy libraries.
-- Grovy is a separate memoized component; his animation must not re-render the room items.
-- No network calls for lines or moods. Everything is local data.
+Phase 2 (LCP & CLS Stability + Ad-Free Rule):
 
-OTHER RULES
-- Do not show Grovy on /pecs or /calm.
-- Do not build images yet. Stop after R4.
-- Feature flag: NEXT_PUBLIC_HOME.
+Reserve fixed min-h container for BannerAd on Free and Basic Pro accounts to prevent layout shift (CLS), while collapsing to 0px only for Full Membership (family_pack = true) and admins.
 
-EXAMPLE
-At 8am the child opens My Home. Grovy waves and says "Rise and shine, let's decorate!" The child places a rug. Grovy cheers and says "I love it there!" (a different line from the last one).
+Audit LoadingSplash so static <h1> and home grid paint immediately on SSR without breaking onboarding redirects.
 
-CHECKLIST (verify before finishing and report in 6 lines)
-1. Old pages work, including /pecs and /calm.
-2. No line repeats twice in a row.
-3. At night Grovy sleeps and cannot be woken.
-4. Quiet Grovy turns off surprises and speech.
-5. The wish gives +3 coins only once per day and respects the 30-coin cap.
-6. No console errors, no lag, and the room items do not re-render when Grovy animates.
+Add rgacgfnsxkiolebdnqfj.supabase.co to next.config.js images.remotePatterns and add explicit width/height or aspect-[4/3] wrappers on raw <img> tags.
 
-Work on the SAME branch as R1-R4. Do not change existing pages except where stated.
+Phase 3 (INP & 3D Route Optimization):
 
-ROLE
-You are a senior front-end performance-minded developer. Fast loading and zero lag are the number one rule.
+Split large static catalogs (data/readingTopics.json, levelsConfig.ts, utils/logicPuzzles.ts, utils/practiceSheetsData.ts) by level while preserving infinite carousel rotation.
 
-GOAL
-Replace the placeholders in /home with the approved WebP images: the living room background, Grovy's 6 poses, and the 12 furniture items. Keep the page fast.
+Isolate Three.js 3D world modules (/games/coin-shop, /games/trolley, /home) behind next/dynamic with dpr={[1, 1.5]} throttling.
 
-FILES (I will add them; create the folders and wire them)
-- public/home/rooms/living-room.webp (1600x900)
-- public/home/grovy/{stand,wave,cheer,sleep,eat,think}.webp
-- public/home/items/{item-id}.webp (512x512, transparent), using the ids in utils/rooms/items.ts
+Trim AuthProvider select("*") to explicit columns and defer PresenceHeartbeat / RouteTracker with requestIdleCallback.
 
-DESIGN
-- Room background fills the scene, fixed 16:9 box but like a 3D room (no layout shift).
-- Items stand on their spot with their bottom center ("feet") anchored to the spot. Item size scales by item size (small, medium, large) relative to room width. Keep the Y-sorting from R2.
-- Add a soft shadow under every floor item, using a cheap CSS radial-gradient ellipse (no image).
-- Grovy uses the pose not only image a real charecter image for each mood, with the same CSS animations.
-- If an image is missing or fails, fall back to the old placeholder. Never show a broken image.
+Phase 4 (Backend Queries & Git PDF Hygiene):
 
-PERFORMANCE RULES (must follow)
-- Use next/image with fixed width/height and the sizes attribute. If image optimization is not available in this deployment, use a plain <img> with width, height, loading="lazy" and decoding="async".
-- The room background loads first (priority). Grovy "stand" loads next. Other poses load after the page is idle, or on demand.
-- Tray and shop items use loading="lazy" and show a small solid-color placeholder until loaded.
-- Add long cache headers for /home/* (immutable) in the existing Netlify headers config.
-- Budgets: background 200 KB max, each item 40 KB max, each pose 50 KB max, first /home load under 1 MB total transfer.
-- Write scripts/check-images.mjs that fails the build if an item id has no image, or if a file exceeds its budget, and prints which ones.
+Add .limit(...) / date-range bounds to /api/admin/analytics, route-analytics, and page-engagement.
 
-OTHER RULES
-- Do not touch /pecs or /calm.
-- Do not rename image files. Do not convert images to another format.
-- Feature flag: NEXT_PUBLIC_HOME.
-- Stop after R5.
+Untrack multi-MB PDFs in public/worksheets/ and public/colour-board-new-sheets/ via git rm --cached + .gitignore without deleting local files.
 
-EXAMPLE
-The child places the round teal rug on the rug area. The image appears at the correct size with a soft shadow, sits behind the sofa and in front of the floor, and nothing jumps or flickers.
+B. Remaining Small UI / Alignment Fixes from Original Audit
+Wire /parents-zone Controls: Connect kids_app_bgm_volume, kids_app_sfx_volume, and kids_app_parent_lang in localStorage to your active audio and language providers.
 
-CHECKLIST (verify before finishing and report in 6 lines)
-1. Old pages work, including /pecs and /calm.
-2. First /home load is under 1 MB (check the Network tab with throttling on Slow 4G).
-3. No layout shift when images appear.
-4. Every item id has an image, and check-images passes.
-5. A missing image shows the placeholder, not a broken icon.
-6. Scrolling the tray and dragging items stays smooth on a cheap Android phone.
+Fix Avatar ID Mismatch: Align "cat" vs. "cat-indigo" in RegisteredUsersDirectory.tsx so registered user avatars render properly instead of falling back.
+
+Update /upgrade & lib/membership.ts Ad Copy: Confirm hasAdFreeAccess in lib/membership.ts returns true only for family_pack = true (not Basic Pro), and ensure /upgrade cards list "Ad-Free Experience" only under Full Membership.
+
+
+
+
+
+
+
+
+
+
+

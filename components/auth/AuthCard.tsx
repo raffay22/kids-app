@@ -7,12 +7,19 @@ type AuthCardProps = {
   subtitle: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  maxWidthClass?: string;
 };
 
-export default function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
+export default function AuthCard({
+  title,
+  subtitle,
+  children,
+  footer,
+  maxWidthClass = "max-w-md",
+}: AuthCardProps) {
   return (
     <div className="flex min-h-screen items-center justify-center canvas-bg p-4">
-      <div className="glass-card w-full max-w-md p-6 sm:p-8">
+      <div className={`glass-card w-full ${maxWidthClass} p-6 sm:p-8`}>
         <div className="mb-6 flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

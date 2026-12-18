@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,10 +12,9 @@ import {
 import BloomBoard from "@/components/games/bloom-blast/BloomBoard";
 import {
   BLOOM_AGE_GROUPS,
-  beginPlaySession,
-  boomVoiceLabel,
-  getBloomLevel,
-  getLevelsForGroup,
+  getCachedLevelsForGroup,
+  loadBeginPlaySession,
+  loadLevelsForGroup,
   readUnlockedLevel,
   writeUnlockedLevel,
   type BloomAgeGroup,
@@ -24,7 +23,7 @@ import {
 } from "@/components/games/bloom-blast/levelsConfig";
 import { playBloomWin } from "@/components/games/bloom-blast/audio";
 import { burstConfetti, starShower } from "@/utils/celebrate";
-import { stopBloomSpeech } from "@/components/games/bloom-blast/speech";
+import { speakBloomLine, stopBloomSpeech } from "@/components/games/bloom-blast/speech";
 import { speakEnglish, stopKidsSpeech } from "@/utils/speech";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
@@ -37,12 +36,96 @@ const STARS_PER_BLOOM_WIN = 5;
 type Screen = "group" | "levels" | "play";
 type Phase = "playing" | "won";
 
+function buildIntroRuleSpeech(cfg: BloomLevelConfig): string {
+  const c = cfg.challenge;
+  if (c.type === "color") return `Tap only ${c.colorKey} color!`;
+  if (c.type === "size") {
+    const word = (c.sizeLabel ?? (c.size === "big" ? "big" : "small")).toLowerCase();
+    return `Find only ${word} shapes!`;
+  }
+  if (c.type === "category") {
+    if (c.categoryKey === "fruit") return "Tap only fruits!";
+    if (c.categoryKey === "vegetable") return "Tap only vegetables!";
+    return "Tap only vehicles!";
+  }
+  if (c.type === "colorCategory") {
+    return `Tap only ${c.colorKey} ${c.categoryKey}s!`;
+  }
+  if (c.type === "plantPart") {
+    return `Find only ${c.partKey}s!`;
+  }
+  if (c.type === "living") {
+    return c.living ? "Tap only living things!" : "Tap only non-living things!";
+  }
+  if (c.type === "matter") {
+    return `Tap only ${c.state}s!`;
+  }
+  if (c.type === "speechPart") {
+    return `Tap only ${c.part}s!`;
+  }
+  if (c.type === "mathTarget") {
+    return `Find equations equal to ${c.target}!`;
+  }
+  if (cfg.scenarioLabel) {
+    return cfg.group >= 2
+      ? `${cfg.scenarioLabel}! Swipe to match three!`
+      : `${cfg.scenarioLabel}! Move boxes to match three!`;
+  }
+  return cfg.group >= 2
+    ? "Swipe to match three!"
+    : "Move boxes to match three!";
+}
+
+function compactMobileRuleLabel(cfg: BloomLevelConfig): string {
+  if (cfg.challenge.type === "none" && cfg.scenarioLabel) {
+    return cfg.scenarioLabel;
+  }
+  const c = cfg.challenge;
+  if (c.type === "color") {
+    const word = c.colorKey.charAt(0).toUpperCase() + c.colorKey.slice(1);
+    return `Target: ${word}`;
+  }
+  if (c.type === "size") {
+    const word = c.sizeLabel ?? (c.size === "big" ? "BIG" : "SMALL");
+    return `Target: ${word}`;
+  }
+  if (c.type === "category") {
+    if (c.categoryKey === "fruit") return "Only Fruits";
+    if (c.categoryKey === "vegetable") return "Only Veggies";
+    return "Only Vehicles";
+  }
+  if (c.type === "colorCategory") {
+    const color = c.colorKey.charAt(0).toUpperCase() + c.colorKey.slice(1);
+    return `Only ${color} ${c.categoryKey === "fruit" ? "Fruits" : c.categoryKey === "vegetable" ? "Veggies" : "Vehicles"}`;
+  }
+  if (c.type === "plantPart") {
+    const word = c.partKey.charAt(0).toUpperCase() + c.partKey.slice(1);
+    return `Only ${word}s`;
+  }
+  if (c.type === "living") {
+    return c.living ? "Only Living Things" : "Only Non-Living";
+  }
+  if (c.type === "matter") {
+    const word = c.state.charAt(0).toUpperCase() + c.state.slice(1);
+    return `Only ${word}s`;
+  }
+  if (c.type === "speechPart") {
+    const word = c.part.charAt(0).toUpperCase() + c.part.slice(1);
+    return `Only ${word}s`;
+  }
+  if (c.type === "mathTarget") {
+    return `Target: ${c.target}`;
+  }
+  return cfg.title;
+}
+
 export default function BloomBlastGame() {
   const { user, refreshProfile } = useAuth();
   const { activeChild, refreshChildren } = useActiveChild();
   const [screen, setScreen] = useState<Screen>("group");
   const [group, setGroup] = useState<BloomAgeGroup | null>(null);
   const [levelId, setLevelId] = useState(1);
+  const [groupLevels, setGroupLevels] = useState<BloomLevelConfig[]>([]);
   const [sessionLevel, setSessionLevel] = useState<BloomLevelConfig | null>(
     null,
   );
@@ -53,8 +136,7 @@ export default function BloomBlastGame() {
   const [lastBoom, setLastBoom] = useState<string | null>(null);
   const phaseRef = useRef<Phase>("playing");
 
-  const level: BloomLevelConfig =
-    sessionLevel ?? getBloomLevel(levelId) ?? getBloomLevel(1)!;
+  const level = sessionLevel;
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -85,15 +167,29 @@ export default function BloomBlastGame() {
     };
   }, []);
 
-  const groupLevels = useMemo(
-    () => (group ? getLevelsForGroup(group.id) : []),
-    [group],
-  );
+  useEffect(() => {
+    if (!group) {
+      setGroupLevels([]);
+      return;
+    }
+    const cached = getCachedLevelsForGroup(group.id);
+    if (cached.length > 0) {
+      setGroupLevels(cached);
+      return;
+    }
+    let cancelled = false;
+    void loadLevelsForGroup(group.id).then((levels) => {
+      if (!cancelled) setGroupLevels(levels);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [group]);
 
-  const startLevel = useCallback((id: number) => {
-    stopKidsSpeech();
+  const startLevel = useCallback(async (id: number) => {
+    stopBloomSpeech();
     // Rotate color / size learning focus each play (all groups)
-    const cfg = beginPlaySession(id);
+    const cfg = await loadBeginPlaySession(id);
     setLevelId(id);
     setSessionLevel(cfg);
     setMatches(0);
@@ -102,37 +198,18 @@ export default function BloomBlastGame() {
     setPhase("playing");
     setRunKey((k) => k + 1);
     setScreen("play");
-    const focus =
-      cfg.challenge.type === "color"
-        ? `Blast only ${cfg.challenge.colorKey}!`
-        : cfg.challenge.type === "size"
-          ? `Blast only ${cfg.challenge.sizeLabel ?? cfg.challenge.size}!`
-          : cfg.challenge.type === "category" ||
-              cfg.challenge.type === "colorCategory" ||
-              cfg.challenge.type === "plantPart" ||
-              cfg.challenge.type === "living" ||
-              cfg.challenge.type === "matter" ||
-              cfg.challenge.type === "speechPart" ||
-              cfg.challenge.type === "mathTarget"
-            ? cfg.challenge.banner
-            : cfg.group >= 2
-              ? "Swipe the boxes to make three!"
-              : "Move the boxes to make three!";
-    speakEnglish(`${cfg.title}! ${focus}`, {
-      rate: 0.95,
-      pitch: 1.15,
-    });
+    // Speak the level target rule cleanly once on level open
+    speakBloomLine(buildIntroRuleSpeech(cfg));
   }, []);
 
   const restart = useCallback(() => {
-    startLevel(levelId);
+    void startLevel(levelId);
   }, [levelId, startLevel]);
 
   const onMatch = useCallback(
     (tile: BloomTileKind) => {
-      if (phaseRef.current !== "playing") return;
-      const voice = boomVoiceLabel(level, tile);
-      setLastBoom(`${voice}… BOOM!`);
+      if (phaseRef.current !== "playing" || !level) return;
+      setLastBoom(tile.speakLabel);
       setMatches((m) => {
         const next = m + 1;
         if (next >= level.targetMatches) {
@@ -178,10 +255,7 @@ export default function BloomBlastGame() {
             })();
           }
           window.setTimeout(() => {
-            speakEnglish("You win! Amazing bloom blast!", {
-              rate: 0.95,
-              pitch: 1.2,
-            });
+            speakBloomLine("You win! Well done!");
           }, 700);
         }
         return next;
@@ -190,11 +264,13 @@ export default function BloomBlastGame() {
     [activeChild, level, refreshChildren, refreshProfile, user],
   );
 
-  const nextLevel = getBloomLevel(level.id + 1);
+  const nextLevel = level
+    ? groupLevels.find((l) => l.id === level.id + 1)
+    : undefined;
   const canGoNext =
-    Boolean(nextLevel?.enabled) &&
-    nextLevel?.group === level.group &&
-    unlocked >= level.id + 1;
+    Boolean(level && nextLevel?.enabled) &&
+    Boolean(level && nextLevel?.group === level.group) &&
+    Boolean(level && unlocked >= level.id + 1);
 
   /* ——— Age group select ——— */
   if (screen === "group") {
@@ -350,13 +426,64 @@ export default function BloomBlastGame() {
   }
 
   /* ——— Play ——— */
+  if (!level) return null;
   const progress = Math.min(1, matches / level.targetMatches);
   const challengeBanner =
     level.challenge.type === "none" ? null : level.challenge.banner;
+  const mobileRuleLabel = compactMobileRuleLabel(level);
 
   return (
-    <div className="relative mx-auto max-w-xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="relative mx-auto flex min-h-[calc(100dvh-0.5rem)] max-w-xl flex-col justify-start gap-1.5 md:block md:min-h-0 md:space-y-3">
+      {/* Compact single-strip header on mobile (< md) so canvas takes nearly 100% of phone screen */}
+      <div className="flex items-center justify-between gap-1.5 md:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            stopKidsSpeech();
+            setScreen("levels");
+            setPhase("playing");
+            setMatches(0);
+          }}
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-emerald-800/15 bg-white/90 px-2.5 py-1.5 text-xs font-extrabold text-emerald-900 shadow-sm"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+          Levels
+        </button>
+
+        <div className="min-w-0 flex-1 truncate rounded-xl bg-sky-500 px-2.5 py-1.5 text-center text-xs font-extrabold text-white shadow-sm">
+          {mobileRuleLabel}
+        </div>
+
+        <div className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-amber-300/70 bg-amber-50 px-2.5 py-1.5 text-xs font-extrabold text-amber-800 shadow-sm">
+          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" aria-hidden />
+          {matches}/{level.targetMatches}
+        </div>
+      </div>
+
+      {/* Thin progress + optional feedback pill on mobile (< md) */}
+      <div className="space-y-1 md:hidden">
+        <div
+          className="h-2 overflow-hidden rounded-full bg-white/80 shadow-inner"
+          role="progressbar"
+          aria-valuenow={matches}
+          aria-valuemin={0}
+          aria-valuemax={level.targetMatches}
+          aria-label="Match progress"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-lime-400 transition-[width] duration-300"
+            style={{ width: `${progress * 100}%` }}
+          />
+        </div>
+        {lastBoom && (
+          <p className="truncate text-center text-xs font-extrabold text-emerald-700">
+            {lastBoom}
+          </p>
+        )}
+      </div>
+
+      {/* Desktop layout (md+: preserved unchanged) */}
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => {
@@ -372,17 +499,17 @@ export default function BloomBlastGame() {
         </button>
         <div className="rounded-2xl border border-emerald-800/15 bg-white/80 px-3 py-2 text-xs font-bold uppercase tracking-wide text-emerald-800 shadow-sm">
           Group {level.group} · Level {level.groupLevel}/
-          {getLevelsForGroup(level.group).length}
+          {group?.levelIds.length ?? groupLevels.length}
         </div>
       </div>
 
-      <section className="rounded-[1.75rem] border border-white/70 bg-white/75 p-3 shadow-xl backdrop-blur-xl sm:p-4">
+      <section className="hidden rounded-[1.75rem] border border-white/70 bg-white/75 p-4 shadow-xl backdrop-blur-xl md:block">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">
               Bloom Blast
             </p>
-            <h1 className="text-xl font-black text-slate-900 sm:text-2xl">
+            <h1 className="text-2xl font-black text-slate-900">
               {level.title}
             </h1>
             <p className="mt-0.5 text-sm font-medium text-slate-600">
@@ -416,7 +543,7 @@ export default function BloomBlastGame() {
             />
           </div>
           {lastBoom && (
-            <p className="mt-2 text-center text-sm font-extrabold text-rose-500">
+            <p className="mt-2 text-center text-sm font-extrabold text-emerald-600">
               {lastBoom}
             </p>
           )}
@@ -472,8 +599,8 @@ export default function BloomBlastGame() {
         )}
       </div>
 
-      <p className="text-center text-xs font-semibold text-emerald-900/70">
-        Drag a box onto its neighbor to swap · make 3 matching shapes · BOOM!
+      <p className="hidden text-center text-xs font-semibold text-emerald-900/70 md:block">
+        Drag a box onto its neighbor to swap · make 3 matching shapes!
       </p>
     </div>
   );

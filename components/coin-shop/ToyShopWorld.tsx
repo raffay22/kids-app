@@ -950,7 +950,7 @@ export default function ToyShopWorld(props: ToyShopWorldProps) {
   return (
     <Canvas
       shadows
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 1.88, 5.7], fov: 56, near: 0.1, far: 160 }}
       gl={{
         antialias: true,

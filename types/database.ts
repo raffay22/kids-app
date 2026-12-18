@@ -28,6 +28,7 @@ export type Profile = {
   avatar_id: string | null;
   subscription_status: SubscriptionStatus;
   subscription_expires_at: string | null;
+  is_pro?: boolean;
   is_admin: boolean;
   family_pack: boolean;
   tos_accepted_at: string | null;
@@ -72,12 +73,37 @@ export type PaymentRequest = {
   profiles?: Pick<Profile, "parent_email" | "child_nickname">;
 };
 
+export type AdminUserChildSummary = {
+  id: string;
+  nickname: string;
+  avatarId: string | null;
+  ageGroup: string | null;
+  stars: number;
+};
+
+export type AdminUserRecord = {
+  id: string;
+  email: string;
+  createdAt: string;
+  subscriptionStatus: SubscriptionStatus;
+  isAdmin: boolean;
+  children: AdminUserChildSummary[];
+  totalStars: number;
+  activeStreak: number;
+};
+
 export type AnalyticsSummary = {
   totalUsers: number;
   freeUsers: number;
   proUsers: number;
+  todaySignups: number;
+  yesterdaySignups: number;
+  thisWeekSignups: number;
+  thisMonthSignups: number;
+  filteredSignups: number;
   ageDistribution: { ageGroup: string; count: number }[];
   signUpGrowth: { date: string; count: number }[];
+  users: AdminUserRecord[];
 };
 
 export type BrandAdRow = {

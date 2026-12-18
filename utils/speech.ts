@@ -205,6 +205,102 @@ export function speakEnglish(
   speakNow();
 }
 
+const URDU_SCRIPT_RE = /[\u0600-\u06FF]/;
+
+function pickUrduVoice(
+  voices: SpeechSynthesisVoice[],
+): SpeechSynthesisVoice | null {
+  return (
+    voices.find((v) => v.lang.toLowerCase() === "ur-pk") ??
+    voices.find((v) => v.lang.toLowerCase().startsWith("ur")) ??
+    voices.find((v) => /urdu/i.test(v.name)) ??
+    null
+  );
+}
+
+/** Speak Urdu text only when an Urdu (`ur-PK` / `ur`) browser voice is installed; silently no-op otherwise. */
+export function speakUrduIfAvailable(
+  text: string,
+  options?: { rate?: number; pitch?: number },
+) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+
+  notifyBeforeSpeak();
+  const myToken = ++speakToken;
+
+  const speakNow = () => {
+    if (myToken !== speakToken) return;
+    try {
+      const voices = window.speechSynthesis.getVoices();
+      const voice = pickUrduVoice(voices);
+      if (!voice) return;
+
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.voice = voice;
+      utterance.lang = voice.lang || "ur-PK";
+      utterance.rate = normalizeKidsSpeechRate(options?.rate ?? 0.85);
+      utterance.pitch = normalizeKidsSpeechPitch(options?.pitch ?? 1.0);
+      utterance.onend = () => {
+        if (myToken !== speakToken) return;
+        try {
+          if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+        } catch {
+          // ignore
+        }
+      };
+      utterance.onerror = () => {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // ignore
+        }
+      };
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      // ignore speech failures — never block taps/navigation
+    }
+  };
+
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length === 0) {
+    const runOnce = () => {
+      if (myToken !== speakToken) return;
+      if (pendingVoiceHandler) {
+        window.speechSynthesis.removeEventListener(
+          "voiceschanged",
+          pendingVoiceHandler,
+        );
+        pendingVoiceHandler = null;
+      }
+      if (pendingVoiceTimer != null) {
+        window.clearTimeout(pendingVoiceTimer);
+        pendingVoiceTimer = null;
+      }
+      speakNow();
+    };
+    pendingVoiceHandler = runOnce;
+    window.speechSynthesis.addEventListener("voiceschanged", runOnce);
+    pendingVoiceTimer = window.setTimeout(runOnce, 150);
+    return;
+  }
+
+  speakNow();
+}
+
+/** Speak practice-sheet text: routes Urdu script cleanly to `speakUrduIfAvailable`, else `speakEnglish`. */
+export function speakPracticeText(
+  text: string,
+  isUrdu?: boolean,
+  options?: { rate?: number; pitch?: number },
+) {
+  if (isUrdu || URDU_SCRIPT_RE.test(text)) {
+    speakUrduIfAvailable(text, options);
+    return;
+  }
+  speakEnglish(text, options);
+}
+
 /** Apply toddler-friendly playback to video/audio (moral films + scene narration). */
 export function applyKidsMediaPlaybackRate(
   el: HTMLMediaElement | null | undefined,

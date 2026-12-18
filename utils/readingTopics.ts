@@ -1,4 +1,3 @@
-import rawTopics from "@/data/readingTopics.json";
 import { readingHubPublicUrl } from "@/utils/supabaseMedia";
 
 export type ReadingLevel = 1 | 2 | 3;
@@ -27,6 +26,7 @@ export interface ReadingLevelMeta {
   badgeBg: string;
   buttonBg: string;
   accentText: string;
+  topicCount: number;
 }
 
 export const READING_LEVELS: ReadingLevelMeta[] = [
@@ -42,6 +42,7 @@ export const READING_LEVELS: ReadingLevelMeta[] = [
     badgeBg: "bg-emerald-500 text-white",
     buttonBg: "bg-emerald-500 hover:bg-emerald-600 text-white",
     accentText: "text-emerald-700",
+    topicCount: 50,
   },
   {
     level: 2,
@@ -55,6 +56,7 @@ export const READING_LEVELS: ReadingLevelMeta[] = [
     badgeBg: "bg-amber-500 text-white",
     buttonBg: "bg-amber-500 hover:bg-amber-600 text-white",
     accentText: "text-amber-700",
+    topicCount: 50,
   },
   {
     level: 3,
@@ -68,18 +70,46 @@ export const READING_LEVELS: ReadingLevelMeta[] = [
     badgeBg: "bg-purple-500 text-white",
     buttonBg: "bg-purple-500 hover:bg-purple-600 text-white",
     accentText: "text-purple-700",
+    topicCount: 50,
   },
 ];
 
-export const ALL_READING_TOPICS: ReadingTopic[] = (rawTopics as ReadingTopic[]).map(
-  (topic) => ({
-    ...topic,
-    image_url: readingHubPublicUrl(topic.object_path),
-  })
+export const TOTAL_READING_TOPICS_COUNT = READING_LEVELS.reduce(
+  (sum, lvl) => sum + lvl.topicCount,
+  0,
 );
 
-export function getTopicsByLevel(level: ReadingLevel): ReadingTopic[] {
-  return ALL_READING_TOPICS.filter((t) => t.level === level);
+const levelTopicsCache = new Map<ReadingLevel, ReadingTopic[]>();
+
+function mapLevelTopics(raw: unknown): ReadingTopic[] {
+  return (raw as ReadingTopic[]).map((topic) => ({
+    ...topic,
+    image_url: readingHubPublicUrl(topic.object_path),
+  }));
+}
+
+export async function loadTopicsByLevel(
+  level: ReadingLevel,
+): Promise<ReadingTopic[]> {
+  const cached = levelTopicsCache.get(level);
+  if (cached) return cached;
+
+  let mod: { default: unknown };
+  if (level === 1) {
+    mod = await import("@/data/readingTopics.l1.json");
+  } else if (level === 2) {
+    mod = await import("@/data/readingTopics.l2.json");
+  } else {
+    mod = await import("@/data/readingTopics.l3.json");
+  }
+
+  const mapped = mapLevelTopics(mod.default);
+  levelTopicsCache.set(level, mapped);
+  return mapped;
+}
+
+export function getCachedTopicsByLevel(level: ReadingLevel): ReadingTopic[] {
+  return levelTopicsCache.get(level) ?? [];
 }
 
 export function getLevelMeta(level: ReadingLevel): ReadingLevelMeta {

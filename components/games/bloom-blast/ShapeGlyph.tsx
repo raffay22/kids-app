@@ -21,6 +21,7 @@ export default function ShapeGlyph({
   glow,
   size = "big",
   sizeLabel,
+  emoji,
 }: {
   shape: BloomShapeKind;
   fill: string;
@@ -28,6 +29,8 @@ export default function ShapeGlyph({
   size?: BloomTileSize;
   /** Level 4 rotate word — TALL / TINY look different from BIG / SMALL */
   sizeLabel?: string;
+  /** Optional vibrant layered emblem for expanded item pools */
+  emoji?: string;
 }) {
   const uid = useId().replace(/:/g, "");
   /**
@@ -39,32 +42,55 @@ export default function ShapeGlyph({
   const mode = (sizeLabel || "").toUpperCase();
   const isBigTile = size === "big";
   let scaleClass = isBigTile
-    ? "h-[58%] w-[58%] max-h-14 max-w-14"
-    : "h-[28%] w-[28%] max-h-7 max-w-7 opacity-95";
+    ? "h-[78%] w-[78%] md:h-[58%] md:w-[58%] md:max-h-14 md:max-w-14"
+    : "h-[30%] w-[30%] md:h-[28%] md:w-[28%] md:max-h-7 md:max-w-7 opacity-95";
 
   if (mode === "TALL" || mode === "SHORT") {
     // Pair on board: clearly TALL vs clearly SHORT
     scaleClass = isBigTile
-      ? "h-[88%] w-[42%] max-h-[4.25rem] max-w-11"
-      : "h-[32%] w-[55%] max-h-8 max-w-14 opacity-95";
+      ? "h-[90%] w-[46%] md:h-[88%] md:w-[42%] md:max-h-[4.25rem] md:max-w-11"
+      : "h-[34%] w-[58%] md:h-[32%] md:w-[55%] md:max-h-8 md:max-w-14 opacity-95";
   } else if (mode === "FAT" || mode === "THIN") {
     scaleClass = isBigTile
-      ? "h-[48%] w-[78%] max-h-12 max-w-[4.5rem]"
-      : "h-[55%] w-[28%] max-h-14 max-w-7 opacity-95";
+      ? "h-[52%] w-[82%] md:h-[48%] md:w-[78%] md:max-h-12 md:max-w-[4.5rem]"
+      : "h-[58%] w-[30%] md:h-[55%] md:w-[28%] md:max-h-14 md:max-w-7 opacity-95";
   } else if (mode === "TINY") {
     scaleClass = isBigTile
-      ? "h-[62%] w-[62%] max-h-14 max-w-14"
-      : "h-[16%] w-[16%] max-h-4 max-w-4 opacity-95";
+      ? "h-[68%] w-[68%] md:h-[62%] md:w-[62%] md:max-h-14 md:max-w-14"
+      : "h-[18%] w-[18%] md:h-[16%] md:w-[16%] md:max-h-4 md:max-w-4 opacity-95";
   } else if (mode === "BIG" || mode === "SMALL") {
     scaleClass = isBigTile
-      ? "h-[70%] w-[70%] max-h-16 max-w-16"
-      : "h-[24%] w-[24%] max-h-6 max-w-6 opacity-95";
+      ? "h-[76%] w-[76%] md:h-[70%] md:w-[70%] md:max-h-16 md:max-w-16"
+      : "h-[26%] w-[26%] md:h-[24%] md:w-[24%] md:max-h-6 md:max-w-6 opacity-95";
   }
   // Levels 1–3: sizeLabel undefined → default big/small above
 
   const common = {
     filter: `drop-shadow(0 4px 6px rgba(15,23,42,0.35)) drop-shadow(0 0 10px ${glow}88)`,
   };
+
+  if (emoji) {
+    return (
+      <span
+        aria-hidden
+        className={`${scaleClass} flex items-center justify-center rounded-2xl border border-white/80 shadow-inner`}
+        style={{
+          background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.92), ${fill}26 65%, ${glow}45 100%)`,
+          boxShadow: `0 4px 10px ${glow}55, inset 0 1px 0 rgba(255,255,255,0.9)`,
+        }}
+      >
+        <span
+          className={
+            isBigTile
+              ? "select-none text-[clamp(1.75rem,8vw,2.6rem)] leading-none md:text-[2.15rem]"
+              : "select-none text-[clamp(0.85rem,3.5vw,1.1rem)] leading-none md:text-base"
+          }
+        >
+          {emoji}
+        </span>
+      </span>
+    );
+  }
 
   const svgProps = {
     className: scaleClass,

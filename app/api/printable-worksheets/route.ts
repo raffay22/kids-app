@@ -3,11 +3,13 @@ import { createClient } from "@supabase/supabase-js";
 import {
   mapDbWorksheet,
   STATIC_PRINTABLE_WORKSHEETS,
+  toPublicWorksheetPreview,
 } from "@/utils/printableWorksheets";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const fallbackPreviews = STATIC_PRINTABLE_WORKSHEETS.map(toPublicWorksheetPreview);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -15,7 +17,7 @@ export async function GET() {
   if (!url || !key) {
     return NextResponse.json({
       source: "static",
-      worksheets: STATIC_PRINTABLE_WORKSHEETS,
+      worksheets: fallbackPreviews,
     });
   }
 
@@ -25,14 +27,16 @@ export async function GET() {
     });
     const { data, error } = await supabase
       .from("printable_worksheets")
-      .select("*")
+      .select(
+        "id, title, age_group, category, description, file_name, storage_path, total_pages, file_size, price_pkr",
+      )
       .eq("is_active", true)
       .order("age_group", { ascending: true });
 
     if (error || !data?.length) {
       return NextResponse.json({
         source: "static",
-        worksheets: STATIC_PRINTABLE_WORKSHEETS,
+        worksheets: fallbackPreviews,
       });
     }
 
@@ -43,7 +47,7 @@ export async function GET() {
   } catch (err) {
     return NextResponse.json({
       source: "static",
-      worksheets: STATIC_PRINTABLE_WORKSHEETS,
+      worksheets: fallbackPreviews,
       error: err instanceof Error ? err.message : "unknown",
     });
   }

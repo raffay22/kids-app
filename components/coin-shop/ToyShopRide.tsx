@@ -21,7 +21,6 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import ToyShopWorld from "@/components/coin-shop/ToyShopWorld";
 import CheckoutScannerModal from "@/components/coin-shop/CheckoutScannerModal";
 import {
   addOwnedMartItems,
@@ -32,6 +31,18 @@ import {
   CANTEEN_MENU_ITEMS,
   type SponsorProductConfig,
 } from "@/utils/martSponsors";
+
+const ToyShopWorld = dynamic(
+  () => import("@/components/coin-shop/ToyShopWorld"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full items-center justify-center bg-amber-50 text-lg font-extrabold text-amber-900">
+        Building the 3D Mega Mart… 🛒
+      </div>
+    ),
+  },
+);
 
 const MartCanteen3D = dynamic(
   () => import("@/components/coin-shop/MartCanteen3D"),

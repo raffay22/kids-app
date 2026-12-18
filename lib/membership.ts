@@ -25,10 +25,12 @@ export type MembershipProfile = {
   is_pro?: boolean;
   is_membership_active?: boolean;
   subscription_status?: string | null;
+  subscription_expires_at?: string | null;
   family_pack?: boolean | null;
-  /** Optional school partner free Basic Pro grant. */
+  /** Optional school partner fields (only FREE_100 schools grant Pro via subscription_status='pro'). */
   school_code?: string | null;
   school_id?: string | null;
+  school_monthly_price_pkr?: number | null;
 } | null | undefined;
 
 /** Pricing labels (PKR / USD) for shop & admin UI. */
@@ -55,7 +57,7 @@ export const BASIC_PRO_LIMITS = {
   toddlerStoriesUnlocked: Number.POSITIVE_INFINITY,
   miniGameRoundsPerSession: Number.POSITIVE_INFINITY,
   monthlyPdfCredits: 1,
-  maxChildren: 3,
+  maxChildren: 1,
 } as const;
 
 export const FULL_MEMBER_LIMITS = {
@@ -85,6 +87,14 @@ export function getMembershipTier(profile: MembershipProfile): MembershipTier {
   if (!profile) return "free";
   if (profile.is_admin === true) return "full_member";
 
+  // Enforce subscription expiry when a timestamp is set
+  if (profile.subscription_expires_at) {
+    const expiresMs = new Date(profile.subscription_expires_at).getTime();
+    if (!Number.isNaN(expiresMs) && expiresMs <= Date.now()) {
+      return "free";
+    }
+  }
+
   const status = (profile.subscription_status ?? "free").toLowerCase();
   if (profile.family_pack === true || status === "full_member" || status === "full") {
     return "full_member";
@@ -97,8 +107,7 @@ export function getMembershipTier(profile: MembershipProfile): MembershipTier {
     status === "active" ||
     status === "basic_pro" ||
     status === "basic" ||
-    Boolean(profile.school_code) ||
-    Boolean(profile.school_id)
+    (Boolean(profile.school_id) && profile.school_monthly_price_pkr === 0)
   ) {
     return "basic_pro";
   }
@@ -112,14 +121,20 @@ export function getTierLimits(tier: MembershipTier) {
   return FREE_LIMITS;
 }
 
-/**
- * True for Basic Pro or Full Membership (ad-free + unlocked core learning).
- * When OPEN_ACCESS_TEST_MODE is true, always returns true.
- */
+/** True for Basic Pro or Full Membership (unlocked core learning). */
 export function isProUser(profile: MembershipProfile): boolean {
   if (OPEN_ACCESS_TEST_MODE) return true;
   const tier = getMembershipTier(profile);
   return tier === "basic_pro" || tier === "full_member";
+}
+
+/**
+ * Ad-free experience is included ONLY for admins or active Full Membership (`family_pack = true`),
+ * NOT Basic Pro. When OPEN_ACCESS_TEST_MODE is true, always returns true.
+ */
+export function hasAdFreeAccess(profile: MembershipProfile): boolean {
+  if (OPEN_ACCESS_TEST_MODE) return true;
+  return getMembershipTier(profile) === "full_member";
 }
 
 /** Full Membership Pass (multi-child + 6 PDF credits / month). */
@@ -189,10 +204,9 @@ export function hideProPaywalls(): boolean {
   return OPEN_ACCESS_TEST_MODE;
 }
 
-/** Ads only for Free tier (hidden in test mode). */
+/** Ads shown for Free and Basic Pro tiers; collapsed for Full Membership / admin / test mode. */
 export function shouldShowAds(profile: MembershipProfile): boolean {
-  if (OPEN_ACCESS_TEST_MODE) return false;
-  return getMembershipTier(profile) === "free";
+  return !hasAdFreeAccess(profile);
 }
 
 /* ——— Session counters (client) ——— */

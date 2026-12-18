@@ -479,7 +479,7 @@ export default function AisleWorld(props: AisleWorldProps) {
   return (
     <Canvas
       shadows
-      dpr={[1, 1.6]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 1.5, 3.8], fov: 52, near: 0.1, far: 80 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
     >

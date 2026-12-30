@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Home, Moon } from "lucide-react";
 import OnePageStoryPlayer from "@/components/stories/OnePageStoryPlayer";
@@ -11,11 +12,37 @@ import {
 } from "@/utils/onePageBedtimeStories";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { recordStoryCompleted } from "@/utils/trophies";
 
 export default function UrduStoryPlayer({ storyId }: { storyId: string }) {
   const { user } = useAuth();
   const { activeChild } = useActiveChild();
+  const [adventureQuery, setAdventureQuery] = useState("");
+  const adventureCompletedRef = useRef(false);
+
+  useEffect(() => {
+    adventureCompletedRef.current = false;
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("adventure") === "1") {
+      const step = params.get("step");
+      setAdventureQuery(
+        `?adventure=1${step ? `&step=${encodeURIComponent(step)}` : ""}`,
+      );
+    }
+  }, [storyId]);
+
+  const finishAdventureIfActive = useCallback(() => {
+    if (adventureCompletedRef.current || !isInAdventureModeUrl()) return;
+    adventureCompletedRef.current = true;
+    window.setTimeout(() => {
+      triggerAdventureStepComplete();
+    }, 700);
+  }, []);
 
   const onePage = getOnePageUrduStory(storyId);
   if (onePage) {
@@ -28,9 +55,13 @@ export default function UrduStoryPlayer({ storyId }: { storyId: string }) {
     return (
       <OnePageStoryPlayer
         story={onePage}
-        backHref="/urdu-stories"
+        backHref={`/urdu-stories${adventureQuery}`}
         backLabel="All Urdu Stories"
-        nextHref={nextOnePage ? `/urdu-stories/${nextOnePage.story_id}` : null}
+        nextHref={
+          nextOnePage
+            ? `/urdu-stories/${nextOnePage.story_id}${adventureQuery}`
+            : null
+        }
         nextLabel={nextOnePage ? `Next: ${nextOnePage.title}` : null}
         onComplete={() => {
           void recordStoryCompleted(`urdu:${onePage.story_id}`, {
@@ -38,6 +69,7 @@ export default function UrduStoryPlayer({ storyId }: { storyId: string }) {
             childId: activeChild?.id,
             existingTrophies: activeChild?.unlocked_trophies,
           });
+          finishAdventureIfActive();
         }}
       />
     );
@@ -95,6 +127,7 @@ export default function UrduStoryPlayer({ storyId }: { storyId: string }) {
               childId: activeChild?.id,
               existingTrophies: activeChild?.unlocked_trophies,
             });
+            finishAdventureIfActive();
           }}
         />
       </div>
@@ -104,7 +137,7 @@ export default function UrduStoryPlayer({ storyId }: { storyId: string }) {
         className={`grid gap-2 sm:gap-3 ${nextAnim ? "grid-cols-1 sm:grid-cols-3" : "grid-cols-2"}`}
       >
         <Link
-          href="/urdu-stories"
+          href={`/urdu-stories${adventureQuery}`}
           className="flex items-center justify-center gap-1.5 rounded-2xl border-b-4 border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 shadow-md"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -112,7 +145,7 @@ export default function UrduStoryPlayer({ storyId }: { storyId: string }) {
         </Link>
         {nextAnim ? (
           <Link
-            href={`/urdu-stories/${nextAnim.story_id}`}
+            href={`/urdu-stories/${nextAnim.story_id}${adventureQuery}`}
             className="flex items-center justify-center gap-1.5 rounded-2xl border-b-4 border-rose-700 bg-rose-600 px-4 py-3 text-sm font-extrabold text-white shadow-md"
           >
             Next Story

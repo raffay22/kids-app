@@ -5,18 +5,16 @@ import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { Sparkles, X } from "lucide-react";
 
-const DotLottieReact = dynamic(
-  () => import("@lottiefiles/dotlottie-react").then((m) => m.DotLottieReact),
-  { ssr: false },
-);
+const LottiePlayer = dynamic(() => import("@/components/LottiePlayer"), {
+  ssr: false,
+});
 import MotionPressable from "@/components/MotionPressable";
 import Particles from "@/components/scenes/Particles";
 import { TrophyScene } from "@/components/scenes/CoreScenes";
 import { starShower } from "@/utils/celebrate";
 
-/** Public vector confetti DotLottie (no local raster assets) */
-const CONFETTI_LOTTIE =
-  "https://lottie.host/4aeaab49-7329-4e92-a9f3-8c0c0b87f7a9/9mLs42Ez2H.lottie";
+/** Verified local celebration Lottie in /public/lottie/ (zero external 403 fetches). */
+const CONFETTI_LOTTIE = "/lottie/success.json";
 
 type RewardTrophyModalProps = {
   open: boolean;
@@ -54,8 +52,8 @@ export default function RewardTrophyModal({
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             className="fixed inset-x-4 top-1/2 z-[81] mx-auto max-w-md -translate-y-1/2"
           >
-            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-              <DotLottieReact src={CONFETTI_LOTTIE} autoplay loop className="h-full w-full" />
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl opacity-35">
+              <LottiePlayer src={CONFETTI_LOTTIE} autoplay loop className="h-full w-full" />
             </div>
 
             <div className="kid-card relative border-amber-300 bg-gradient-to-b from-amber-50 via-white to-white p-7 text-center">

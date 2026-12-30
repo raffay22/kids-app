@@ -461,3 +461,42 @@ export function ElephantScene({ size }: SceneProps) {
     </svg>
   );
 }
+
+/** Friendly golden thumbs-up hand for the "Th" (Thumb) phonics card. */
+export function ThumbScene({ size }: SceneProps) {
+  return (
+    <motion.svg
+      viewBox="0 0 200 200"
+      width={size}
+      height={size}
+      role="img"
+      aria-label="Thumb"
+      animate={{ rotate: [-3, 4, -3] }}
+      transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+      style={{ transformOrigin: "100px 140px" }}
+    >
+      <circle cx="100" cy="100" r="78" fill="#fef3c7" />
+      {/* Wrist cuff */}
+      <rect x="40" y="106" width="32" height="58" rx="12" fill="#4f46e5" />
+      <circle cx="56" cy="148" r="5" fill="#c7d2fe" />
+      {/* Palm */}
+      <rect x="68" y="96" width="74" height="66" rx="22" fill="#fbbf24" stroke="#d97706" strokeWidth="4" />
+      {/* Big raised thumb */}
+      <path
+        d="M78 102 C78 68, 92 40, 108 40 C122 40, 126 56, 120 74 L114 96 Z"
+        fill="#fcd34d"
+        stroke="#d97706"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      {/* Curled fingers */}
+      <rect x="122" y="98" width="30" height="16" rx="8" fill="#fcd34d" stroke="#d97706" strokeWidth="3.5" />
+      <rect x="124" y="114" width="28" height="16" rx="8" fill="#fcd34d" stroke="#d97706" strokeWidth="3.5" />
+      <rect x="122" y="130" width="26" height="15" rx="7.5" fill="#fcd34d" stroke="#d97706" strokeWidth="3.5" />
+      <rect x="118" y="145" width="24" height="14" rx="7" fill="#fcd34d" stroke="#d97706" strokeWidth="3.5" />
+      {/* Sparkles around thumb */}
+      <path d="M142 54 L145 62 L153 65 L145 68 L142 76 L139 68 L131 65 L139 62 Z" fill="#f59e0b" />
+      <path d="M64 56 L66 61 L71 63 L66 65 L64 70 L62 65 L57 63 L62 61 Z" fill="#f59e0b" />
+    </motion.svg>
+  );
+}

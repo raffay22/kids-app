@@ -1,4 +1,5 @@
 import { getPhonicSound } from "@/utils/phonicsSounds";
+import { getMediaByLetter } from "@/utils/phonicsCatalog";
 import { resolveLottieUrl } from "@/utils/lottieUrl";
 import { createClient } from "@/utils/supabase/client";
 import { puzzleStillsPublicUrl } from "@/utils/supabaseMedia";
@@ -73,13 +74,21 @@ const VOWEL_SET = new Set(["A", "E", "I", "O", "U"]);
 
 function buildAbcCards(): FlashcardItem[] {
   return ABC_LETTERS.map((letter) => {
-    const phonic = getPhonicSound(letter)!;
+    const upper = letter.toUpperCase();
+    const media = getMediaByLetter(upper);
+    const phonic = getPhonicSound(letter);
+    const exampleWord = media?.variation.word ?? phonic?.example ?? upper;
+    const speakText =
+      media?.variation.elevenlabs_script ??
+      phonic?.speakText ??
+      `${upper} is for ${exampleWord}`;
     return {
       id: `a-${letter}`,
-      word: letter.toUpperCase(),
+      word: upper,
       category: "abc" as const,
-      exampleWord: phonic.example,
-      prompt: `${phonic.display} — ${phonic.speakText}`,
+      exampleWord,
+      prompt: `${upper} — ${exampleWord}`,
+      speakText,
     };
   });
 }
@@ -119,15 +128,14 @@ function buildVowelsConsonantsCards(): FlashcardItem[] {
     const upper = letter.toUpperCase();
     const isVowel = VOWEL_SET.has(upper);
     const kindLabel = isVowel ? "Vowel" : "Consonant";
-    const answerLabel = `${kindLabel} ${upper}`;
     const entry = LETTER_3D_STILL[upper] ?? { word: "Apple", stillFile: "a1_apple.jpg" };
     return {
       id: `vc-${letter}`,
-      word: answerLabel,
+      word: kindLabel,
       category: "vowels_consonants" as const,
       exampleWord: entry.word,
       prompt: `Letter ${upper} (${entry.word}) — Is ${upper} a Vowel or a Consonant?`,
-      speakText: `${upper} is a ${kindLabel}! ${upper} is for ${entry.word}.`,
+      speakText: `Letter ${upper}! ${upper} is for ${entry.word}. Is ${upper} a Vowel or a Consonant?`,
       imageSrc: puzzleStillsPublicUrl(entry.stillFile),
     };
   });
@@ -520,8 +528,9 @@ export const FLASHCARD_DECK: FlashcardItem[] = [
   ...buildAbcCards(),
 ];
 
-/** Local 3D decks always win over remote rows (old SVG / wrong icons). */
+/** Local 3D decks always win over remote rows (old SVG / wrong icons / mismatched ABC words). */
 export function mergeFlashcardDeck(remote: FlashcardItem[] | null): FlashcardItem[] {
+  void remote;
   const localNouns = mapStillDeck(NOUN_CARDS, "nouns");
   const localObjects = mapStillDeck(OBJECT_CARDS, "objects");
   const localVerbs = VERB_ACTION_CARDS.map((verb) => ({
@@ -537,20 +546,6 @@ export function mergeFlashcardDeck(remote: FlashcardItem[] | null): FlashcardIte
   const localAdjectives = buildAdjectiveCards();
   const localVowelsConsonants = buildVowelsConsonantsCards();
   const localAbc = FLASHCARD_DECK.filter((card) => card.category === "abc");
-  if (!remote?.length) {
-    return [
-      ...localNouns,
-      ...localObjects,
-      ...localVerbs,
-      ...localPronouns,
-      ...localAdjectives,
-      ...localVowelsConsonants,
-      ...localAbc,
-    ];
-  }
-
-  const remoteAbc = remote.filter((card) => card.category === "abc");
-  const abc = remoteAbc.length > 0 ? remoteAbc : localAbc;
   return [
     ...localNouns,
     ...localObjects,
@@ -558,7 +553,7 @@ export function mergeFlashcardDeck(remote: FlashcardItem[] | null): FlashcardIte
     ...localPronouns,
     ...localAdjectives,
     ...localVowelsConsonants,
-    ...abc,
+    ...localAbc,
   ];
 }
 
@@ -575,8 +570,11 @@ export function getCardsByCategory(
   return byCat;
 }
 
-/** Build 4-option quiz choices including the correct answer */
+/** Build quiz choices including the correct answer */
 export function buildChoices(correct: FlashcardItem, pool: FlashcardItem[]): string[] {
+  if (correct.category === "vowels_consonants") {
+    return ["Vowel", "Consonant"];
+  }
   const distractors = pool
     .filter((c) => c.id !== correct.id && c.category === correct.category && c.word !== correct.word)
     .map((c) => c.word)

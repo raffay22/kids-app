@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -12,6 +13,10 @@ import {
   CATEGORY_LABELS,
   type IslamicStoryDetail,
 } from "@/lib/islamic-stories/types";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import IslamicStoriesShell from "./IslamicStoriesShell";
 import styles from "./islamicStories.module.css";
 
@@ -20,7 +25,30 @@ type IslamicStoryReaderProps = {
 };
 
 export default function IslamicStoryReader({ story }: IslamicStoryReaderProps) {
+  const moralRef = useRef<HTMLElement | null>(null);
+  const completedAdventureRef = useRef(false);
   const isUrdu = story.language === "ur";
+
+  useEffect(() => {
+    if (!isInAdventureModeUrl() || !moralRef.current) return;
+    let timer: number | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !completedAdventureRef.current) {
+          completedAdventureRef.current = true;
+          timer = window.setTimeout(() => {
+            triggerAdventureStepComplete();
+          }, 1500);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(moralRef.current);
+    return () => {
+      observer.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [story.slug]);
   const catLabel = isUrdu
     ? CATEGORY_LABELS[story.category].ur
     : CATEGORY_LABELS[story.category].en;
@@ -153,6 +181,7 @@ export default function IslamicStoryReader({ story }: IslamicStoryReaderProps) {
 
         {/* Dedicated Moral Section */}
         <section
+          ref={moralRef}
           aria-label={isUrdu ? "اخلاقی سبق" : "Moral of the Story"}
           className="rounded-3xl border-2 border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 shadow-sm"
         >

@@ -13,6 +13,7 @@ import {
   type StoryRecord,
 } from "@/utils/iqStories";
 import { triggerHaptic } from "@/utils/haptics";
+import { appendAdventureQuery } from "@/utils/dailyAdventure";
 
 type ToddlerStoriesLibraryProps = {
   routeLabel: string;
@@ -70,7 +71,7 @@ export default function ToddlerStoriesLibrary({ routeLabel }: ToddlerStoriesLibr
       setLockedTitle(story.title);
       return;
     }
-    router.push(`/games/stories/toddlers/${story.story_id}`);
+    router.push(appendAdventureQuery(`/games/stories/toddlers/${story.story_id}`));
   };
 
   if (loading) {

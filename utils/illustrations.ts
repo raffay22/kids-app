@@ -25,7 +25,8 @@ export type CoreSceneKey =
   | "fish"
   | "lion"
   | "pizza"
-  | "elephant";
+  | "elephant"
+  | "thumb";
 
 export type SceneResolution =
   | { kind: "kid"; pose: KidPose }
@@ -90,7 +91,6 @@ const VOCAB_ALIASES: Record<string, string> = {
   street: "tree",
   spring: "tree",
   splash: "water",
-  thumb: "ball",
   hat: "ball",
   igloo: "moon",
   "yo-yo": "ball",
@@ -128,6 +128,7 @@ const WORD_MAP: Record<string, IllustrationEntry> = {
   lion: { scene: { kind: "core", key: "lion" }, accent: "#f59e0b" },
   pizza: { scene: { kind: "core", key: "pizza" }, accent: "#fbbf24" },
   elephant: { scene: { kind: "core", key: "elephant" }, accent: "#a78bfa" },
+  thumb: { scene: { kind: "core", key: "thumb" }, accent: "#f59e0b" },
   orange: { scene: { kind: "core", key: "apple" }, lottieSrc: LOTTIE.apple, accent: "#fb923c" },
   bird: { scene: { kind: "core", key: "rabbit" }, accent: "#38bdf8" },
 };

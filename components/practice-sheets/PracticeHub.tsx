@@ -28,6 +28,10 @@ import {
   type PracticeSheet,
   type PracticeSubject,
 } from "@/utils/practiceSheetsData";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import CanvasPenTool, {
   PenToolbar,
   usePenState,
@@ -165,6 +169,11 @@ export default function PracticeHub() {
       ({ recordPracticeSheetCompletedForSticker }) =>
         recordPracticeSheetCompletedForSticker(),
     );
+    if (isInAdventureModeUrl()) {
+      window.setTimeout(() => {
+        triggerAdventureStepComplete();
+      }, 1200);
+    }
     if (user && activeChild && activeChild.parent_user_id !== "guest") {
       void logProgress({
         user_id: user.id,

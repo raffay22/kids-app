@@ -21,6 +21,11 @@ import {
   type ShortSortMode,
 } from "@/utils/shorts";
 import { triggerHaptic } from "@/utils/haptics";
+import {
+  ADVENTURE_MAX_SHORTS_PER_STEP,
+  getAdventureStepShortsWatched,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 
 export default function ShortsGrid() {
   const { profile } = useAuth();
@@ -38,6 +43,7 @@ export default function ShortsGrid() {
   const [watchedSet, setWatchedSet] = useState<Set<string>>(new Set());
   const [dailyWatchedCount, setDailyWatchedCount] = useState(0);
   const [initialized, setInitialized] = useState(false);
+  const [adventureQuery, setAdventureQuery] = useState("");
   const seedRef = useRef<string>("default");
 
   // Read persisted filter state + fresh visit seed on every mount
@@ -49,6 +55,22 @@ export default function ShortsGrid() {
     seedRef.current = getShortsVisitSeed(activeChild?.id);
     setWatchedSet(new Set(readWatchedShortIds(activeChild?.id)));
     setDailyWatchedCount(readDailyWatchedShortIds(activeChild?.id).length);
+
+    // Silent Today's Adventure tracking: preserve ?adventure=1&step=N and auto-advance if 2 shorts already watched
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("adventure") === "1") {
+        const stepNum = Number(params.get("step") ?? "0") || 2;
+        setAdventureQuery(`?adventure=1&step=${stepNum}`);
+        const watchedInStep = getAdventureStepShortsWatched(stepNum, activeChild?.id);
+        if (watchedInStep.length >= ADVENTURE_MAX_SHORTS_PER_STEP) {
+          triggerAdventureStepComplete();
+        }
+      } else {
+        setAdventureQuery("");
+      }
+    }
+
     setInitialized(true);
   }, [activeChild?.id]);
 
@@ -219,6 +241,7 @@ export default function ShortsGrid() {
                 key={short.id}
                 short={short}
                 watched={watchedSet.has(short.id)}
+                hrefQuery={adventureQuery}
               />
             ))}
           </div>

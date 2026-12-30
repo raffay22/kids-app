@@ -35,9 +35,11 @@ import {
 import {
   getBgmVolume,
   getParentLanguage,
+  getRequireSpeakingBeforeNext,
   getSfxVolume,
   setBgmVolumePref,
   setParentLanguagePref,
+  setRequireSpeakingBeforeNextPref,
   setSfxVolumePref,
 } from "@/utils/parentAudioPrefs";
 import { readCachedStreak } from "@/utils/streaks";
@@ -75,6 +77,7 @@ export default function ParentsZonePage() {
   const [bgmVolume, setBgmVolume] = useState<number>(65);
   const [sfxVolume, setSfxVolume] = useState<number>(80);
   const [language, setLanguage] = useState<"en" | "ur">("en");
+  const [requireSpeakingBeforeNext, setRequireSpeakingBeforeNext] = useState<boolean>(false);
   const [reminderPerm, setReminderPerm] = useState<ReminderPermission>("default");
   const [streakCount, setStreakCount] = useState<number>(0);
   const [savedToast, setSavedToast] = useState<string | null>(null);
@@ -88,6 +91,7 @@ export default function ParentsZonePage() {
       setBgmVolume(getBgmVolume());
       setSfxVolume(getSfxVolume());
       setLanguage(getParentLanguage());
+      setRequireSpeakingBeforeNext(getRequireSpeakingBeforeNext());
       setReminderPerm(getReminderPermission());
 
       const guest = readGuestProgress();
@@ -136,6 +140,16 @@ export default function ParentsZonePage() {
     const next = !prefs.reducedMotion;
     updatePrefs({ reducedMotion: next });
     showToast(next ? "Calm / Gentle mode enabled" : "Standard animations restored");
+  };
+
+  const handleToggleRequireSpeaking = () => {
+    const next = setRequireSpeakingBeforeNextPref(!requireSpeakingBeforeNext);
+    setRequireSpeakingBeforeNext(next);
+    showToast(
+      next
+        ? "Require Speaking Before Next enabled"
+        : "Require Speaking Before Next disabled",
+    );
   };
 
   const handleBgmChange = (value: number) => {
@@ -525,6 +539,34 @@ export default function ParentsZonePage() {
                     <span
                       className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
                         prefs.reducedMotion ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Require Speaking Before Next Toggle */}
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3.5 py-2.5">
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">
+                      Require Speaking Before Next
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Child says the word aloud in Phonics, Flashcards &amp; Quizzes before advancing
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={requireSpeakingBeforeNext}
+                    aria-label="Require Speaking Before Next"
+                    onClick={handleToggleRequireSpeaking}
+                    className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition ${
+                      requireSpeakingBeforeNext ? "bg-indigo-600" : "bg-slate-300"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${
+                        requireSpeakingBeforeNext ? "translate-x-6" : "translate-x-1"
                       }`}
                     />
                   </button>

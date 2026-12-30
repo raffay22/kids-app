@@ -23,6 +23,10 @@ import {
 } from "@/hooks/useProAccess";
 import { burstConfetti, playDing, starShower } from "@/utils/celebrate";
 import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
+import {
   COLORING_COMPLETE_RATIO,
   COLORING_PALETTE,
   COLORING_STARS_AWARD,
@@ -936,6 +940,11 @@ export default function ColouringBoard() {
           recordColoringCompletedForSticker(activeChild?.id),
       );
       setMsg(`Beautiful art! +${COLORING_STARS_AWARD} stars`);
+      if (isInAdventureModeUrl()) {
+        window.setTimeout(() => {
+          triggerAdventureStepComplete();
+        }, 1100);
+      }
 
       if (!isPro) {
         const updated = recordDailyColoringCompletion(id);
@@ -1266,6 +1275,11 @@ export default function ColouringBoard() {
     a.href = canvas.toDataURL("image/png");
     a.download = `${sheet.id}-my-art.png`;
     a.click();
+    if (isInAdventureModeUrl()) {
+      window.setTimeout(() => {
+        triggerAdventureStepComplete();
+      }, 900);
+    }
   };
 
   const switchSheet = (next: ColoringSheet) => {

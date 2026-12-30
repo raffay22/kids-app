@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Film, Home, Moon, Sparkles, Volume2 } from "lucide-react";
 import {
@@ -12,6 +12,18 @@ type UrduFilter = "all" | "one-page" | "animated";
 
 export default function UrduBedtimeLibrary() {
   const [filter, setFilter] = useState<UrduFilter>("all");
+  const [adventureQuery, setAdventureQuery] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("adventure") === "1") {
+      const step = params.get("step");
+      setAdventureQuery(
+        `?adventure=1${step ? `&step=${encodeURIComponent(step)}` : ""}`,
+      );
+    }
+  }, []);
 
   const showOnePage = filter === "all" || filter === "one-page";
   const showAnimated = filter === "all" || filter === "animated";
@@ -91,7 +103,7 @@ export default function UrduBedtimeLibrary() {
             {ONE_PAGE_URDU_STORIES.map((story) => (
               <Link
                 key={story.story_id}
-                href={`/urdu-stories/${story.story_id}`}
+                href={`/urdu-stories/${story.story_id}${adventureQuery}`}
                 className="kid-card group overflow-hidden border-indigo-200 bg-white p-0 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-amber-50">
@@ -150,7 +162,7 @@ export default function UrduBedtimeLibrary() {
             {URDU_ANIMATED_STORIES.map((story) => (
               <Link
                 key={story.story_id}
-                href={`/urdu-stories/${story.story_id}`}
+                href={`/urdu-stories/${story.story_id}${adventureQuery}`}
                 className="kid-card group overflow-hidden border-rose-200 bg-white p-0 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <div

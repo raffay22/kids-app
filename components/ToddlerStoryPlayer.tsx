@@ -15,6 +15,10 @@ import { logProgress } from "@/utils/logProgress";
 import { stopKidsSpeech } from "@/utils/speech";
 import { recordStoryCompleted } from "@/utils/trophies";
 import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
+import {
   getAdjacentStoryIds,
   type StoryRecord,
 } from "@/utils/iqStories";
@@ -217,6 +221,10 @@ export default function ToddlerStoryPlayer({
                     setCurrentSceneIdx((prev) => prev + 1);
                     advanceTimerRef.current = null;
                   }, 1500);
+                } else if (isInAdventureModeUrl()) {
+                  window.setTimeout(() => {
+                    triggerAdventureStepComplete();
+                  }, 1100);
                 }
               }}
             />

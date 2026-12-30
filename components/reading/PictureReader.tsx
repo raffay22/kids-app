@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -22,6 +22,11 @@ import {
 } from "@/utils/readingTopics";
 import { speakEnglish, stopKidsSpeech } from "@/utils/speech";
 import { burstConfetti, playDing, starShower } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { triggerHaptic } from "@/utils/haptics";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
@@ -132,6 +137,8 @@ export default function PictureReader({
     onChangeIndex(currentIndex - 1);
   };
 
+  const adventureReadCountRef = useRef(0);
+
   const handleNext = () => {
     triggerHaptic(30);
     stopKidsSpeech();
@@ -141,6 +148,20 @@ export default function PictureReader({
       ({ recordReadingCardCompletedForSticker }) =>
         recordReadingCardCompletedForSticker(activeChild?.id),
     );
+
+    if (isInAdventureModeUrl()) {
+      const nextRead = adventureReadCountRef.current + 1;
+      adventureReadCountRef.current = nextRead;
+      reportAdventureStepProgress(nextRead, 5, "cards");
+      if (nextRead >= 5) {
+        playDing();
+        burstConfetti();
+        window.setTimeout(() => {
+          triggerAdventureStepComplete();
+        }, 700);
+        return;
+      }
+    }
 
     if (currentIndex < topics.length - 1) {
       onChangeIndex(currentIndex + 1);

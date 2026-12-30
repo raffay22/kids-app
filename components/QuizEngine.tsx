@@ -15,7 +15,9 @@ import PhonicsVideoCard, {
   type PhonicsVideoCardHandle,
 } from "@/components/PhonicsVideoCard";
 import RewardTrophyModal from "@/components/RewardTrophyModal";
+import SpeakBeforeNextPrompt from "@/components/SpeakBeforeNextPrompt";
 import { getMediaByLetter, getMediaByWord } from "@/utils/phonicsCatalog";
+import { useParentAudioPrefs } from "@/utils/parentAudioPrefs";
 import StarFly from "@/components/StarFly";
 import MotionPressable from "@/components/MotionPressable";
 import {
@@ -41,6 +43,11 @@ import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
 import { createClient } from "@/utils/supabase/client";
 import { triggerHaptic } from "@/utils/haptics";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { stopKidsSpeech } from "@/utils/speech";
 
 const GOLDEN_SPEECH_TROPHY = "golden-speech";
@@ -84,6 +91,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
   const { activeChild, refreshChildren } = useActiveChild();
   const { recordPractice } = useStreak();
   const { speakPlainWord, speakPraise, speakWord } = useTTS();
+  const { requireSpeakingBeforeNext } = useParentAudioPrefs();
 
   // ABC Alphabet tab only: block ALL Web Speech (TTS) so only the recorded
   // phonics/video voice (mp3) is heard. Restored when leaving the ABC tab.
@@ -129,6 +137,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
   const [celebrating, setCelebrating] = useState(false);
   const [starFly, setStarFly] = useState(0);
   const [flashcardDeck, setFlashcardDeck] = useState<FlashcardItem[]>(FLASHCARD_DECK);
+  const [pendingNextUsed, setPendingNextUsed] = useState<string[] | null>(null);
 
   const isLeveledCategory = category === "pronouns" || category === "adjectives";
   const activeLevel = isLeveledCategory ? level : undefined;
@@ -173,9 +182,9 @@ export default function QuizEngine({ category }: QuizEngineProps) {
       setSelected(null);
       setFeedback(null);
       setCelebrating(false);
-      if (category === "abc") {
-        stopPhonicsVoice();
-      }
+      setPendingNextUsed(null);
+      stopPhonicsVoice();
+      stopKidsSpeech();
       void cacheFlashcardWord(pool.card);
     },
     [activeLevel, category, flashcardDeck],
@@ -189,13 +198,17 @@ export default function QuizEngine({ category }: QuizEngineProps) {
   );
 
   useEffect(() => {
-    if (category === "abc") {
-      stopPhonicsVoice();
-    }
+    stopPhonicsVoice();
+    stopKidsSpeech();
+    setPendingNextUsed(null);
     setUsedIds([]);
     setSessionCorrect(0);
     setSessionTotal(0);
     void loadNextCard(true);
+    return () => {
+      stopPhonicsVoice();
+      stopKidsSpeech();
+    };
   }, [category, activeLevel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const awardStars = async () => {
@@ -303,7 +316,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
       void awardStars();
       void recordPractice();
       setSessionCorrect(nextCorrect);
-      setFeedback("Correct! +5 Stars");
+      setFeedback(`Correct! +${STARS_PER_CORRECT} Stars`);
 
       const nextUsed = [...usedIds, card.id];
       setUsedIds(nextUsed);
@@ -311,10 +324,23 @@ export default function QuizEngine({ category }: QuizEngineProps) {
       // Trophies are reserved exclusively for Streaks & Major Learning Milestones
       // (no trophy inflation on simple quiz completions).
 
-      // Advance using the updated exclude list (not a stale closure)
-      setTimeout(() => {
-        void applyCard(nextUsed);
-      }, 1200);
+      if (isInAdventureModeUrl()) {
+        reportAdventureStepProgress(nextCorrect, 5, "cards");
+      }
+
+      if (requireSpeakingBeforeNext) {
+        setPendingNextUsed(nextUsed);
+      } else if (isInAdventureModeUrl() && nextCorrect >= 5) {
+        setFeedback("Awesome! Moving to the next Adventure step…");
+        setTimeout(() => {
+          triggerAdventureStepComplete();
+        }, 900);
+      } else {
+        // Advance using the updated exclude list (not a stale closure)
+        setTimeout(() => {
+          void applyCard(nextUsed);
+        }, 1200);
+      }
     } else {
       playBoop();
       setFeedback("Try again — tap another card!");
@@ -589,11 +615,7 @@ export default function QuizEngine({ category }: QuizEngineProps) {
                     : `${style.card} hover:bg-white/90`
                 }`}
               >
-                {isAbc
-                  ? formatPhonicsDisplay(choice)
-                  : isVowelsConsonants
-                    ? choice.replace(/^(Vowel|Consonant)\s+/i, "")
-                    : choice}
+                {isAbc ? formatPhonicsDisplay(choice) : choice}
               </motion.button>
             );
           })}
@@ -640,6 +662,47 @@ export default function QuizEngine({ category }: QuizEngineProps) {
           )}
         </AnimatePresence>
       </div>
+
+      <SpeakBeforeNextPrompt
+        open={Boolean(pendingNextUsed && card)}
+        targetWord={
+          isAbc
+            ? (abcExample ?? card.word)
+            : isVowelsConsonants
+              ? (card.exampleWord ?? card.word)
+              : card.word
+        }
+        displayLabel={
+          isAbc && abcExample
+            ? `${card.word} — ${abcExample}`
+            : isVowelsConsonants && card.exampleWord
+              ? card.exampleWord
+              : card.word
+        }
+        onHearWord={() => {
+          if (isAbc) {
+            stopKidsSpeech();
+            phonicsCardRef.current?.play();
+            return;
+          }
+          if (isVerb || isPronoun || isAdjective || isVowelsConsonants) {
+            speakPlainWord(card.speakText ?? card.prompt ?? card.word);
+            return;
+          }
+          speakPlainWord(card.word);
+        }}
+        onSuccess={() => {
+          const next = pendingNextUsed;
+          setPendingNextUsed(null);
+          if (isInAdventureModeUrl() && sessionCorrect >= 5) {
+            triggerAdventureStepComplete();
+            return;
+          }
+          if (next) {
+            void applyCard(next);
+          }
+        }}
+      />
 
       <RewardTrophyModal
         open={showTrophy}

@@ -17,6 +17,7 @@ import {
 } from "@/utils/bedtimeStories";
 import { ONE_PAGE_ENGLISH_STORIES } from "@/utils/onePageBedtimeStories";
 import { triggerHaptic } from "@/utils/haptics";
+import { appendAdventureQuery } from "@/utils/dailyAdventure";
 import {
   KIDS_SPEECH_PITCH,
   KIDS_SPEECH_RATE,
@@ -107,7 +108,7 @@ export default function BedtimeStoriesLibrary({ routeLabel }: BedtimeStoriesLibr
       return;
     }
     stopKidsSpeech();
-    router.push(`/games/stories/bedtime/${story.story_id}`);
+    router.push(appendAdventureQuery(`/games/stories/bedtime/${story.story_id}`));
   };
 
   const goToPage = (nextPage: number) => {
@@ -212,6 +213,15 @@ export default function BedtimeStoriesLibrary({ routeLabel }: BedtimeStoriesLibr
               <Link
                 key={story.story_id}
                 href={`/games/stories/bedtime/${story.story_id}`}
+                onClick={(e) => {
+                  const withAdv = appendAdventureQuery(
+                    `/games/stories/bedtime/${story.story_id}`,
+                  );
+                  if (withAdv !== `/games/stories/bedtime/${story.story_id}`) {
+                    e.preventDefault();
+                    router.push(withAdv);
+                  }
+                }}
                 className="kid-card group overflow-hidden border-amber-200 bg-white p-0 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-amber-50">

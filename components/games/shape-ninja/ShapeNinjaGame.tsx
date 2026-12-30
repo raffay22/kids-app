@@ -15,6 +15,10 @@ import {
 } from "@/components/games/shape-ninja/levelsConfig";
 import { playBloomWin } from "@/components/games/shape-ninja/audio";
 import { speakBloomLine } from "@/components/games/shape-ninja/speech";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { burstConfetti, starShower } from "@/utils/celebrate";
 import { speakEnglish, stopKidsSpeech } from "@/utils/speech";
 import { triggerHaptic } from "@/utils/haptics";
@@ -84,6 +88,11 @@ export default function ShapeNinjaGame({
         void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
           recordGameWinForSticker(activeChild?.id),
         );
+        if (isInAdventureModeUrl()) {
+          window.setTimeout(() => {
+            triggerAdventureStepComplete();
+          }, 1200);
+        }
         if (
           !handleGuestAward({
             userId: user?.id,

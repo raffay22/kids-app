@@ -61,6 +61,8 @@ next-env.d.ts
 *.mov
 *.wav
 *.m4a
+!/public/audio/phonics/
+!/public/audio/phonics/*.m4a
 
 # Corrupted / unreadable local script (recreate if needed)
 /scripts/restore-phonics-scripts.mjs
@@ -93,5 +95,6 @@ one-page-bedtime-stories-youtube/
 
 # Local task / scratch notes
 task-new.md
+new-task.md
 story.md
 

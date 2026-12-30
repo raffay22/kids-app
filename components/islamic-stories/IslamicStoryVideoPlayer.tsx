@@ -18,6 +18,10 @@ import {
   CATEGORY_LABELS,
   type IslamicStoryDetail,
 } from "@/lib/islamic-stories/types";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import IslamicStoriesShell from "./IslamicStoriesShell";
 import styles from "./islamicStories.module.css";
 
@@ -328,6 +332,11 @@ export default function IslamicStoryVideoPlayer({
                   }}
                   onEnded={() => {
                     setIsPlaying(false);
+                    if (isInAdventureModeUrl()) {
+                      window.setTimeout(() => {
+                        triggerAdventureStepComplete();
+                      }, 1100);
+                    }
                   }}
                   onError={() => {
                     setIsPlaying(false);

@@ -21,6 +21,12 @@ import { burstConfetti, playDing } from "@/utils/celebrate";
 import { triggerHaptic } from "@/utils/haptics";
 import { stopKidsSpeech } from "@/utils/speech";
 import {
+  ADVENTURE_MAX_SHORTS_PER_STEP,
+  getAdventureStepShortsWatched,
+  recordAdventureStepShortWatched,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
+import {
   FREE_SHORTS_DAILY_LIMIT,
   formatCategoryLabel,
   isShortBlockedByFreeDailyLimit,
@@ -82,16 +88,34 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
   const [starEarned, setStarEarned] = useState(false);
   const [dailyLimitReached, setDailyLimitReached] = useState(false);
   const [origin, setOrigin] = useState("");
+  const [adventureStepNum, setAdventureStepNum] = useState<number | null>(null);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
   const viewCountedRef = useRef(false);
   const rewardAwardedRef = useRef(false);
+  const adventureAutoShiftedRef = useRef(false);
+  const adventureStepRef = useRef<number | null>(null);
+  const activeChildIdRef = useRef<string | undefined>(activeChild?.id);
+
+  useEffect(() => {
+    activeChildIdRef.current = activeChild?.id;
+  }, [activeChild?.id]);
 
   // Lock page scroll on the player page (NO swipe / NO scroll feed — buttons only)
   useEffect(() => {
     setOrigin(window.location.origin);
     stopKidsSpeech();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("adventure") === "1") {
+      const parsed = Number(params.get("step") ?? "0");
+      const resolved = Number.isInteger(parsed) && parsed >= 1 && parsed <= 6 ? parsed : 2;
+      adventureStepRef.current = resolved;
+      setAdventureStepNum(resolved);
+    } else {
+      adventureStepRef.current = null;
+      setAdventureStepNum(null);
+    }
     const prevOverflow = document.body.style.overflow;
     const prevOverscroll = document.body.style.overscrollBehavior;
     document.body.style.overflow = "hidden";
@@ -172,6 +196,9 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
       viewCountedRef.current = true;
       markShortWatched(id, activeChild?.id);
       recordDailyShortWatch(id, activeChild?.id);
+      if (adventureStepNum !== null) {
+        recordAdventureStepShortWatched(id, adventureStepNum, activeChild?.id);
+      }
       try {
         const supabase = createClient();
         await supabase.rpc("increment_short_view", { short_id: id });
@@ -179,7 +206,7 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
         // ignore offline
       }
     },
-    [activeChild?.id],
+    [activeChild?.id, adventureStepNum],
   );
 
   const awardWatchStarOnce = useCallback(async () => {
@@ -243,6 +270,22 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
                 setIsPlaying(false);
                 setEnded(true);
                 void awardWatchStarOnce();
+
+                // Silent Today's Adventure rule: max 2 shorts per adventure step, then auto-shift to next step (no text shown)
+                const stepNum = adventureStepRef.current;
+                if (stepNum !== null && !adventureAutoShiftedRef.current) {
+                  const count = recordAdventureStepShortWatched(
+                    short.id,
+                    stepNum,
+                    activeChildIdRef.current,
+                  );
+                  if (count >= ADVENTURE_MAX_SHORTS_PER_STEP) {
+                    adventureAutoShiftedRef.current = true;
+                    window.setTimeout(() => {
+                      triggerAdventureStepComplete();
+                    }, 900);
+                  }
+                }
               }
             },
           },
@@ -292,16 +335,36 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
     }
   };
 
+  const adventureQuery =
+    adventureStepNum !== null ? `?adventure=1&step=${adventureStepNum}` : "";
+
   const goPrev = () => {
     if (!prevId) return;
     triggerHaptic(20);
-    router.push(`/shorts/${prevId}`);
+    router.push(`/shorts/${prevId}${adventureQuery}`);
   };
 
   const goNext = () => {
-    if (!nextId) return;
     triggerHaptic(20);
-    router.push(`/shorts/${nextId}`);
+    // Hidden Adventure rule: if 2 shorts have already been watched in this step, silently shift to next Adventure step
+    if (adventureStepNum !== null && short) {
+      const existingCount = getAdventureStepShortsWatched(
+        adventureStepNum,
+        activeChild?.id,
+      ).length;
+      const count = viewCountedRef.current
+        ? recordAdventureStepShortWatched(short.id, adventureStepNum, activeChild?.id)
+        : existingCount;
+      if (count >= ADVENTURE_MAX_SHORTS_PER_STEP) {
+        if (!adventureAutoShiftedRef.current) {
+          adventureAutoShiftedRef.current = true;
+          triggerAdventureStepComplete();
+        }
+        return;
+      }
+    }
+    if (!nextId) return;
+    router.push(`/shorts/${nextId}${adventureQuery}`);
   };
 
   if (loading) {
@@ -320,7 +383,7 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
         <p className="text-lg font-extrabold text-slate-800">Video not found</p>
         <button
           type="button"
-          onClick={() => router.push("/shorts")}
+          onClick={() => router.push(`/shorts${adventureQuery}`)}
           className="btn-3d-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -384,7 +447,7 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
           type="button"
           onClick={() => {
             triggerHaptic(15);
-            router.push("/shorts");
+            router.push(`/shorts${adventureQuery}`);
           }}
           aria-label="Back to Learning Shorts list"
           className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-white bg-white/95 px-4 py-2 text-sm font-extrabold text-slate-700 shadow-md transition hover:bg-slate-50 active:scale-95"
@@ -466,7 +529,7 @@ export default function ShortPlayer({ shortId }: ShortPlayerProps) {
           type="button"
           onClick={() => {
             triggerHaptic(15);
-            router.push("/shorts");
+            router.push(`/shorts${adventureQuery}`);
           }}
           aria-label="Back to Learning Shorts"
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-slate-800 text-white shadow transition active:scale-95 md:hidden"

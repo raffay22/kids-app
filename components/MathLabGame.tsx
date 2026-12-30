@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Calculator, Home, Sparkles, Star, Trophy } from "lucide-react";
@@ -15,6 +15,11 @@ import { useActiveChild } from "@/hooks/useActiveChild";
 import { useTTS } from "@/hooks/useTTS";
 import { stopKidsSpeech } from "@/utils/speech";
 import { burstConfetti, playBoop, playDing, starShower } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { createClient } from "@/utils/supabase/client";
 import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
@@ -112,8 +117,20 @@ export default function MathLabGame() {
     loadPuzzle(nextMode);
   };
 
+  const adventureSolvedRef = useRef(0);
+
   const awardSolve = useCallback(async () => {
     setSessionStars((n) => n + STARS_PER_MATH_SOLVE);
+    if (isInAdventureModeUrl()) {
+      const nextCount = adventureSolvedRef.current + 1;
+      adventureSolvedRef.current = nextCount;
+      reportAdventureStepProgress(nextCount, 5, "questions");
+      if (nextCount >= 5) {
+        window.setTimeout(() => {
+          triggerAdventureStepComplete();
+        }, 950);
+      }
+    }
     void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
       recordGameWinForSticker(activeChild?.id),
     );

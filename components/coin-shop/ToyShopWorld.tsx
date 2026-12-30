@@ -319,33 +319,53 @@ function CrossroadsJunction({
 
 function PriceTag({ toy, onPick }: { toy: ShopToy; onPick: (toy: ShopToy) => void }) {
   const texture = useSignTexture(
-    `price-tag-${toy.id}-${toy.price}`,
-    512,
-    220,
+    `price-tag-v2-${toy.id}-${toy.price}`,
+    640,
+    260,
     (ctx, w, h) => {
       ctx.fillStyle = "#fffbeb";
       ctx.fillRect(0, 0, w, h);
       ctx.strokeStyle = "#d97706";
-      ctx.lineWidth = 16;
-      ctx.strokeRect(8, 8, w - 16, h - 16);
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, w - 14, h - 14);
       ctx.fillStyle = "#0f172a";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.font = "900 54px sans-serif";
-      ctx.fillText(toy.name, 256, 66, 470);
-      const gap = 64;
-      let coinX = 256 - ((toy.price - 1) * gap) / 2;
-      for (let i = 0; i < toy.price; i++) {
+
+      // Wrap longer names cleanly onto 2 lines so the full exact name is ALWAYS visible
+      const words = toy.name.trim().split(/\s+/);
+      let line1 = toy.name;
+      let line2 = "";
+      if (toy.name.length > 14 && words.length >= 2) {
+        const mid = Math.ceil(words.length / 2);
+        line1 = words.slice(0, mid).join(" ");
+        line2 = words.slice(mid).join(" ");
+      }
+
+      if (line2) {
+        ctx.font = "900 44px sans-serif";
+        ctx.fillText(line1, w / 2, 54, w - 48);
+        ctx.fillText(line2, w / 2, 106, w - 48);
+      } else {
+        ctx.font = "900 52px sans-serif";
+        ctx.fillText(line1, w / 2, 76, w - 48);
+      }
+
+      const coinCount = Math.max(1, toy.price);
+      const gap = Math.min(62, (w - 96) / Math.max(1, coinCount));
+      let coinX = w / 2 - ((coinCount - 1) * gap) / 2;
+      const coinY = 188;
+      for (let i = 0; i < coinCount; i++) {
         ctx.beginPath();
         ctx.fillStyle = "#facc15";
-        ctx.arc(coinX, 152, 26, 0, Math.PI * 2);
+        ctx.arc(coinX, coinY, 24, 0, Math.PI * 2);
         ctx.fill();
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 5;
         ctx.strokeStyle = "#b45309";
         ctx.stroke();
         ctx.beginPath();
         ctx.fillStyle = "#fef3c7";
-        ctx.arc(coinX - 6, 144, 7, 0, Math.PI * 2);
+        ctx.arc(coinX - 5, coinY - 7, 6, 0, Math.PI * 2);
         ctx.fill();
         coinX += gap;
       }
@@ -354,15 +374,15 @@ function PriceTag({ toy, onPick }: { toy: ShopToy; onPick: (toy: ShopToy) => voi
 
   if (!texture) return null;
   const isLeft = toy.slot % 2 === 0;
-  // Angle the price tag slightly toward the central aisle so it is easy to read and tap
-  const tagRotY = isLeft ? 0.32 : -0.32;
-  const tagOffsetX = isLeft ? 0.22 : -0.22;
+  // Position clearly in front of the shelf edge, angled gently toward the aisle so zero text clips into wood
+  const tagRotY = isLeft ? 0.22 : -0.22;
+  const tagOffsetX = isLeft ? 0.28 : -0.28;
 
   return (
     <mesh
-      position={[tagOffsetX, -0.22, 0.36]}
-      rotation={[-0.12, tagRotY, 0]}
-      renderOrder={3}
+      position={[tagOffsetX, -0.13, 0.46]}
+      rotation={[-0.08, tagRotY, 0]}
+      renderOrder={4}
       onClick={(event) => {
         event.stopPropagation();
         onPick(toy);
@@ -375,8 +395,8 @@ function PriceTag({ toy, onPick }: { toy: ShopToy; onPick: (toy: ShopToy) => voi
         document.body.style.cursor = "auto";
       }}
     >
-      <planeGeometry args={[0.92, 0.38]} />
-      <meshBasicMaterial map={texture} polygonOffset polygonOffsetFactor={-2} />
+      <planeGeometry args={[1.04, 0.42]} />
+      <meshBasicMaterial map={texture} polygonOffset polygonOffsetFactor={-4} />
     </mesh>
   );
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 export const BGM_VOLUME_KEY = "kids_app_bgm_volume";
 export const SFX_VOLUME_KEY = "kids_app_sfx_volume";
 export const APP_LANG_KEY = "kids_app_parent_lang";
+export const REQUIRE_SPEAKING_KEY = "kids_app_require_speaking_before_next";
 export const PARENT_PREFS_CHANGE_EVENT = "kids-app-parent-prefs-change";
 
 export type ParentLanguage = "en" | "ur";
@@ -13,16 +14,19 @@ export type ParentAudioPrefs = {
   bgmVolume: number;
   sfxVolume: number;
   language: ParentLanguage;
+  requireSpeakingBeforeNext: boolean;
 };
 
 export const DEFAULT_BGM_VOLUME = 65;
 export const DEFAULT_SFX_VOLUME = 80;
 export const DEFAULT_PARENT_LANGUAGE: ParentLanguage = "en";
+export const DEFAULT_REQUIRE_SPEAKING = false;
 
 export const DEFAULT_PARENT_AUDIO_PREFS: ParentAudioPrefs = {
   bgmVolume: DEFAULT_BGM_VOLUME,
   sfxVolume: DEFAULT_SFX_VOLUME,
   language: DEFAULT_PARENT_LANGUAGE,
+  requireSpeakingBeforeNext: DEFAULT_REQUIRE_SPEAKING,
 };
 
 function clampVolume(value: number, fallback: number): number {
@@ -67,11 +71,21 @@ export function getParentLanguage(): ParentLanguage {
   }
 }
 
+export function getRequireSpeakingBeforeNext(): boolean {
+  if (typeof window === "undefined") return DEFAULT_REQUIRE_SPEAKING;
+  try {
+    return window.localStorage.getItem(REQUIRE_SPEAKING_KEY) === "1";
+  } catch {
+    return DEFAULT_REQUIRE_SPEAKING;
+  }
+}
+
 export function getParentAudioPrefs(): ParentAudioPrefs {
   return {
     bgmVolume: getBgmVolume(),
     sfxVolume: getSfxVolume(),
     language: getParentLanguage(),
+    requireSpeakingBeforeNext: getRequireSpeakingBeforeNext(),
   };
 }
 
@@ -130,7 +144,20 @@ export function setParentLanguagePref(lang: ParentLanguage): ParentLanguage {
   return next;
 }
 
-/** Reactive hook exposing parent BGM/SFX volume sliders & language preference. */
+export function setRequireSpeakingBeforeNextPref(enabled: boolean): boolean {
+  const next = Boolean(enabled);
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(REQUIRE_SPEAKING_KEY, next ? "1" : "0");
+    } catch {
+      // ignore storage quota errors
+    }
+    emitParentPrefsChange();
+  }
+  return next;
+}
+
+/** Reactive hook exposing parent BGM/SFX volume sliders, language & speaking-gate prefs. */
 export function useParentAudioPrefs(): ParentAudioPrefs {
   const [prefs, setPrefs] = useState<ParentAudioPrefs>(DEFAULT_PARENT_AUDIO_PREFS);
 
@@ -156,7 +183,8 @@ export function useParentAudioPrefs(): ParentAudioPrefs {
         !event.key ||
         event.key === BGM_VOLUME_KEY ||
         event.key === SFX_VOLUME_KEY ||
-        event.key === APP_LANG_KEY
+        event.key === APP_LANG_KEY ||
+        event.key === REQUIRE_SPEAKING_KEY
       ) {
         sync();
       }

@@ -960,6 +960,64 @@ export const PURCHASABLE_ROOM_ITEMS: RoomItemDef[] = ROOM_ITEMS.filter(
   (item) => !item.starterOwned && item.price > 0,
 );
 
+/** All food, drink, snack, bakery, and kitchen tabletop items that belong on a Table or Kitchen Counter (never the floor). */
+export const FOOD_TABLETOP_ITEM_IDS = new Set<string>([
+  "toy-milk-pack",
+  "toy-strawberry-milk",
+  "toy-egg-carton",
+  "toy-honey-jar",
+  "toy-mango-juice",
+  "toy-cereal-box",
+  "toy-bread-loaf",
+  "toy-biscuit-pack",
+  "toy-choco-biscuits",
+  "toy-donut-box",
+  "toy-choco-bar",
+  "toy-caramel-choco",
+  "toy-candy-pouch",
+  "toy-jelly-jar",
+  "toy-pizza-box",
+  "toy-burger-meal",
+  "toy-cupcake-stand",
+  "toy-shoppingbasket",
+  "toy-juice-blender",
+  "toy-teapot",
+  "toy-mixer",
+  "toy-popcorn-maker",
+]);
+
+const FOOD_KEYWORD_RE =
+  /(bread|egg|pizza|cookie|biscuit|donut|choco|milk|juice|honey|cereal|burger|fries|candy|jelly|cupcake|fruit|tea|cake|popcorn|blender|mixer|food|snack)/i;
+
+/** True when an item is food, drink, or kitchen tabletop ware that should sit on a table/countertop. */
+export function isFoodTabletopItem(itemId: string): boolean {
+  if (FOOD_TABLETOP_ITEM_IDS.has(itemId)) return true;
+  const def = ROOM_ITEM_MAP[itemId];
+  if (def && !def.starterOwned && FOOD_KEYWORD_RE.test(`${def.id} ${def.name}`)) {
+    return true;
+  }
+  return itemId.startsWith("toy-") && FOOD_KEYWORD_RE.test(itemId);
+}
+
+/** Preferred table/counter surface furniture IDs per room for auto-placing food. */
+export const ROOM_PREFERRED_TABLE_IDS: Record<HouseRoomType, string[]> = {
+  kitchen: ["demo-kitchen-table", "demo-kitchen-counter", "demo-kitchen-stove"],
+  living: ["demo-coffee-table"],
+  playroom: ["demo-play-table", "demo-toy-box"],
+  bedroom: ["demo-nightstand", "demo-dressing-vanity"],
+};
+
+/** Default free table/counter auto-placed if a child adds food before placing a table in that room. */
+export const ROOM_DEFAULT_TABLE_PLACEMENT: Record<
+  HouseRoomType,
+  { itemId: string; x: number; y: number }
+> = {
+  kitchen: { itemId: "demo-kitchen-table", x: 0.5, y: 0.72 },
+  living: { itemId: "demo-coffee-table", x: 0.5, y: 0.72 },
+  playroom: { itemId: "demo-play-table", x: 0.5, y: 0.72 },
+  bedroom: { itemId: "demo-nightstand", x: 0.68, y: 0.66 },
+};
+
 /**
  * Resolves any RoomItemDef by ID, including a dynamic fallback for any
  * extra 3D toy bought in /games/coin-shop so 100% of Coin Mart purchases appear in My Home!

@@ -17,6 +17,11 @@ import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
 import { hideProPaywalls, isProUser } from "@/lib/membership";
 import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
+import {
   FREE_WORD_SEARCH_ROUNDS,
   STARS_PER_WORD_SEARCH_PUZZLE,
   WORD_SEARCH_LEVELS,
@@ -103,6 +108,7 @@ export default function WordSearchGame() {
     setFoundWords([]);
     setFoundPaths([]);
     setLocked(false);
+    reportAdventureStepProgress(0, next.words.length, "words");
     setMessage(`Find ${next.words.length} words!`);
     setResetToken((n) => n + 1);
     setPhase("playing");
@@ -118,6 +124,7 @@ export default function WordSearchGame() {
       const nextPaths = [...foundPaths, path];
       setFoundWords(nextFound);
       setFoundPaths(nextPaths);
+      reportAdventureStepProgress(nextFound.length, puzzle.words.length, "words");
       burstConfetti();
       playDing();
       speak(`${word}!`, 0.95);
@@ -135,6 +142,11 @@ export default function WordSearchGame() {
           setRoundsPlayed(nextRounds);
           setPhase("won");
           setMessage(`Puzzle complete! +${STARS_PER_WORD_SEARCH_PUZZLE} stars`);
+          if (isInAdventureModeUrl()) {
+            window.setTimeout(() => {
+              triggerAdventureStepComplete();
+            }, 1200);
+          }
         }, 700);
       }
     },

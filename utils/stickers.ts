@@ -612,6 +612,38 @@ export async function awardStickerForActivity(
   return ok ? nextForActivity : null;
 }
 
+/**
+ * Immediate random Sticker reward awarded upon completing all 6 steps of
+ * "Today's Adventure". Picks a random unowned sticker from Book 1 and saves it
+ * via `awardSticker` (or returns a random favorite sticker if all 36 are owned).
+ */
+export async function awardRandomStickerForDailyAdventure(
+  explicitChildId?: string | null,
+): Promise<StickerDef | null> {
+  if (typeof window === "undefined") return null;
+  const childId = resolveChildId(explicitChildId);
+  const owned = await loadOwnedStickers(childId);
+  const unowned = BOOK_1_STICKERS.filter((s) => !owned.includes(s.id));
+
+  if (unowned.length > 0) {
+    const pick = unowned[Math.floor(Math.random() * unowned.length)];
+    await awardSticker(pick.id, childId);
+    return pick;
+  }
+
+  // Child already collected all 36 Book 1 stickers — celebrate with a random bonus sticker!
+  const bonus =
+    BOOK_1_STICKERS[Math.floor(Math.random() * BOOK_1_STICKERS.length)] ?? null;
+  if (bonus) {
+    window.dispatchEvent(
+      new CustomEvent<StickersUpdatedDetail>(STICKERS_UPDATED_EVENT, {
+        detail: { childId, stickerId: bonus.id, ownedIds: owned },
+      }),
+    );
+  }
+  return bonus;
+}
+
 // ============================================================================
 // ACTIVITY PROGRESS COUNTERS FOR STICKER UNLOCK THRESHOLDS
 // - Flashcards: 50 total cards played across ALL tabs/categories combined

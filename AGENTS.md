@@ -100,4 +100,9 @@ Whenever the user uploads new Islamic story `.zip` archive(s) or says **"work on
    - Render `C:\kids-learning-app\Islamic YouTube videos\{slug}-urdu.mp4` (`1280×720`, `30fps`, `libx264`, `yuv420p`, `aac 44100 Hz stereo 160k`): uncropped framed pages on a warm Islamic parchment backdrop, unaltered top-right `public/brand/growvajuniorstudio-logo-transparent.png` watermark, each page held for its exact WAV duration (`+ 0.55s` pause), appending the standalone **Urdu-only end screen `public/brand/final-end-video-growvajunior-urdu.mp4`**.
 6. **Verify & Deliver Metadata:** Visually inspect rendered preview PNGs, verify `ffprobe` streams + `git check-ignore -v` on outputs, and ALWAYS provide **Title**, **Caption / Description (including `growvajunior.com`)**, and **Hashtags** for every story. Strictly NEVER run `git push`.
 
+## Today's Adventure (6-Step Daily Pattern) — Hidden Loop & Shorts Rules
+1. **Silent 2-Short Limit Inside Today's Adventure:** Whenever Learning Shorts (`/shorts`) appears in an entertainment slot of the 6-step Today's Adventure pattern (`?adventure=1`), allow the child to pick and watch **at most 2 shorts** in that step, and once 2 shorts are watched, **automatically and silently shift to the next Adventure step** (`triggerAdventureStepComplete()`). Learning Shorts may appear at most once per 6-step pattern.
+2. **Hidden Internal Rules (Zero Explanatory Text to Kids):** Strictly **NEVER** display UI text explaining internal loop/limit mechanics behind the 6-step adventure (e.g., never show `"Only 2 shorts allowed"`, `"Watch 2 shorts"`, `"1/2 shorts"`, or similar system/loop rules). Kids should simply play naturally while transitions happen silently behind the scenes.
+3. **Explore All Isolation:** When `/shorts` or any other route is opened directly from Explore All Activities (`/dashboard`) without `?adventure=1`, never show any Adventure step bar or apply the 2-short auto-shift.
+
 

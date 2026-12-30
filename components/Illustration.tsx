@@ -51,6 +51,8 @@ import {
 
   ElephantScene,
 
+  ThumbScene,
+
 } from "@/components/scenes/CoreScenes";
 
 import { ThemeBadgeScene } from "@/components/scenes/BadgeScenes";
@@ -98,6 +100,8 @@ const CORE_SCENES: Record<CoreSceneKey, (props: { size: number }) => React.JSX.E
   pizza: PizzaScene,
 
   elephant: ElephantScene,
+
+  thumb: ThumbScene,
 
 };
 

@@ -1,9 +1,11 @@
 "use client";
 
+import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import AppFooter from "@/components/AppFooter";
 import BannerAd from "@/components/BannerAd";
+import DailyAdventureBar from "@/components/DailyAdventureBar";
 import Header from "@/components/Header";
 
 const TrophyCelebrationListener = dynamic(
@@ -99,6 +101,9 @@ export default function AppShell({ children }: AppShellProps) {
         }
       >
         {topPlacement ? <BannerAd placement={topPlacement} /> : null}
+        <Suspense fallback={null}>
+          <DailyAdventureBar />
+        </Suspense>
         {children}
         {bottomPlacement ? <BannerAd placement={bottomPlacement} /> : null}
         {footerPlacement ? <BannerAd placement={footerPlacement} className="mt-6" /> : null}

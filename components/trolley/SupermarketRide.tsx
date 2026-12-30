@@ -17,6 +17,11 @@ import {
   type TrolleyShelfItem,
 } from "@/utils/trolleyCatalog";
 import { burstConfetti, playBoop, playDing } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { triggerHaptic } from "@/utils/haptics";
 import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
@@ -196,6 +201,10 @@ export default function SupermarketRide({
         });
       }
 
+      if (isInAdventureModeUrl()) {
+        reportAdventureStepProgress(nextList.length, TARGETS_PER_ROW, "groceries");
+      }
+
       if (nextList.length >= TARGETS_PER_ROW) {
         const isLast = rowIndexRef.current >= letters.length - 1;
         onLetterCompleted?.(letter);
@@ -207,6 +216,11 @@ export default function SupermarketRide({
           0.93,
         );
         void awardRowStars(letter, isLast);
+        if (isInAdventureModeUrl()) {
+          window.setTimeout(() => {
+            triggerAdventureStepComplete();
+          }, 1200);
+        }
       } else {
         setStatusBanner(`Awesome! ${item.letter} is for ${item.word}!`);
         speak(`${item.letter} is for ${item.word}!`, 0.94);

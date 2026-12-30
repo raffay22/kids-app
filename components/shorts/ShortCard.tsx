@@ -13,14 +13,19 @@ import { triggerHaptic } from "@/utils/haptics";
 type ShortCardProps = {
   short: ShortRecord;
   watched?: boolean;
+  hrefQuery?: string;
 };
 
-export default function ShortCard({ short, watched = false }: ShortCardProps) {
+export default function ShortCard({
+  short,
+  watched = false,
+  hrefQuery = "",
+}: ShortCardProps) {
   const thumb = getShortThumbnailUrl(short);
 
   return (
     <Link
-      href={`/shorts/${short.id}`}
+      href={`/shorts/${short.id}${hrefQuery}`}
       onClick={() => triggerHaptic(20)}
       className="glass-card group flex flex-col overflow-hidden border-2 border-white/90 bg-white/95 transition hover:-translate-y-0.5 hover:shadow-2xl active:scale-[0.98]"
     >

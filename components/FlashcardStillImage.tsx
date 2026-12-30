@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 type FlashcardStillImageProps = {
@@ -20,6 +20,10 @@ export default function FlashcardStillImage({
   className = "",
 }: FlashcardStillImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   return (
     <motion.div

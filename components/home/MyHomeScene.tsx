@@ -24,17 +24,29 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
-import type { CameraAnglePreset } from "@/components/home/HouseWorld3D";
+import {
+  findFreeTabletopNormSpot,
+  isPointOverTableSurface,
+  normToWorld3D,
+  type CameraAnglePreset,
+} from "@/components/home/HouseWorld3D";
 import { readCoinWallet, writeCoinWallet } from "@/utils/coinShop";
 import { GUEST_PROGRESS_UPDATED_EVENT } from "@/utils/guestProgress";
 import { MART_OWNED_UPDATED_EVENT } from "@/utils/martOwnedStorage";
 import { playBoop, playDing, starShower } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { readCachedStreak } from "@/utils/streaks";
 import type { RoomSlotType, RoomSpot } from "@/utils/rooms/livingRoom";
 import {
+  ROOM_DEFAULT_TABLE_PLACEMENT,
   ROOM_ITEMS,
   ROOM_ITEM_MAP,
   getRoomItemById,
+  isFoodTabletopItem,
   type RoomItemDef,
 } from "@/utils/rooms/items";
 import {
@@ -156,6 +168,19 @@ export default function MyHomeScene() {
   const [wishDoneToday, setWishDoneToday] = useState(false);
   const speechTimerRef = useRef<number | null>(null);
   const moodTimerRef = useRef<number | null>(null);
+  const adventurePlacedCountRef = useRef(0);
+
+  const recordAdventureHomePlacement = useCallback(() => {
+    if (!isInAdventureModeUrl()) return;
+    const next = adventurePlacedCountRef.current + 1;
+    adventurePlacedCountRef.current = next;
+    reportAdventureStepProgress(next, 5, "placed");
+    if (next >= 5) {
+      window.setTimeout(() => {
+        triggerAdventureStepComplete();
+      }, 950);
+    }
+  }, []);
 
   const grovyWishItem = useMemo(
     () => getGrovyDailyWishItem(todayUTCDateString()),
@@ -409,10 +434,94 @@ export default function MyHomeScene() {
     [childId, grovyWishItem.id, triggerGrovyReaction, wishDoneToday],
   );
 
+  /**
+   * Smart one-tap food placement: puts bread, eggs, pizza, cookies, and kitchen treats
+   * cleanly ON TOP of a Table or Kitchen Counter (never on the floor!).
+   * If no table/counter is in the room yet, automatically sets down the room's free
+   * table/counter and places the food neatly on top.
+   */
+  const placeFoodOnTableOrCounter = useCallback(
+    (foodItem: RoomItemDef, preferredNorm?: { x: number; y: number }) => {
+      let workingList = currentPlaced.filter((p) => p.itemId !== foodItem.id);
+      let targetX: number;
+      let targetY: number;
+      let surfaceLabel = "Table";
+
+      // If caller already clicked directly on top of a placed table/counter, honor that exact tabletop spot!
+      if (preferredNorm) {
+        const [wx, , wz] = normToWorld3D(preferredNorm.x, preferredNorm.y, "floor");
+        if (isPointOverTableSurface(wx, wz, workingList)) {
+          targetX = preferredNorm.x;
+          targetY = preferredNorm.y;
+          const next: PlacedItemEntry[] = [
+            ...workingList,
+            { itemId: foodItem.id, x: targetX, y: targetY, rotation: 0 },
+          ];
+          setSelectedTrayItemId(null);
+          setSelectedPlacedId(foodItem.id);
+          setHintBanner(null);
+          playDing();
+          persistRoomList(roomId, next);
+          recordAdventureHomePlacement();
+          if (!isNight && !checkGrovyWishAfterPlacing(foodItem.id)) {
+            triggerGrovyReaction("cheer", pickLine("placed_item"));
+          }
+          return;
+        }
+      }
+
+      // Otherwise find an open tabletop slot on any placed table/counter in this room
+      let spot = findFreeTabletopNormSpot(roomId, workingList, undefined, foodItem.id);
+
+      // If NO table/counter is placed yet in this room, auto-add the room's free Table/Counter first!
+      if (!spot) {
+        const defTable = ROOM_DEFAULT_TABLE_PLACEMENT[roomId];
+        workingList = [
+          ...workingList,
+          { itemId: defTable.itemId, x: defTable.x, y: defTable.y, rotation: 0 },
+        ];
+        spot = findFreeTabletopNormSpot(roomId, workingList, defTable.itemId, foodItem.id);
+      }
+
+      targetX = spot ? spot.x : 0.5;
+      targetY = spot ? spot.y : 0.72;
+      surfaceLabel = spot?.tableName ?? "Table";
+
+      const next: PlacedItemEntry[] = [
+        ...workingList,
+        { itemId: foodItem.id, x: targetX, y: targetY, rotation: 0 },
+      ];
+      setSelectedTrayItemId(null);
+      setSelectedPlacedId(foodItem.id);
+      setHintBanner(`Placed ${foodItem.emoji} ${foodItem.name} neatly on top of ${surfaceLabel}!`);
+      playDing();
+      persistRoomList(roomId, next);
+      recordAdventureHomePlacement();
+
+      if (!isNight && !checkGrovyWishAfterPlacing(foodItem.id)) {
+        triggerGrovyReaction("cheer", pickLine("placed_item"));
+      }
+    },
+    [
+      checkGrovyWishAfterPlacing,
+      currentPlaced,
+      isNight,
+      persistRoomList,
+      recordAdventureHomePlacement,
+      roomId,
+      triggerGrovyReaction,
+    ],
+  );
+
   // Under-5 Fixed-Spot 3D Pad Placement
   const handleSelectSpot = useCallback(
     (spot: RoomSpot) => {
       if (!selectedTrayItem) return;
+      // Food items always go neatly onto a Table / Kitchen Counter — never on the bare floor!
+      if (isFoodTabletopItem(selectedTrayItem.id)) {
+        placeFoodOnTableOrCounter(selectedTrayItem);
+        return;
+      }
       if (
         selectedTrayItem.starterOwned &&
         !isLocalOrAdmin &&
@@ -453,6 +562,7 @@ export default function MyHomeScene() {
       setHintBanner(null);
       playDing();
       persistRoomList(roomId, next);
+      recordAdventureHomePlacement();
 
       if (!isNight && !checkGrovyWishAfterPlacing(placedId)) {
         triggerGrovyReaction("cheer", pickLine("placed_item"));
@@ -467,6 +577,8 @@ export default function MyHomeScene() {
       isNight,
       occupiedSpotIds,
       persistRoomList,
+      placeFoodOnTableOrCounter,
+      recordAdventureHomePlacement,
       roomId,
       selectedTrayItem,
       triggerGrovyReaction,
@@ -477,6 +589,11 @@ export default function MyHomeScene() {
   const handlePlaceFreeAt3D = useCallback(
     (normX: number, normY: number, slot: RoomSlotType) => {
       if (!selectedTrayItem || selectedTrayItem.slot !== slot) return;
+      // Food items always land cleanly ON TOP of a Table / Kitchen Counter — never on the bare floor!
+      if (isFoodTabletopItem(selectedTrayItem.id)) {
+        placeFoodOnTableOrCounter(selectedTrayItem, { x: normX, y: normY });
+        return;
+      }
       if (
         selectedTrayItem.starterOwned &&
         !isLocalOrAdmin &&
@@ -506,6 +623,7 @@ export default function MyHomeScene() {
       setHintBanner(null);
       playDing();
       persistRoomList(roomId, next);
+      recordAdventureHomePlacement();
 
       if (!isNight && !checkGrovyWishAfterPlacing(placedId)) {
         triggerGrovyReaction("cheer", pickLine("placed_item"));
@@ -519,6 +637,8 @@ export default function MyHomeScene() {
       isLocalOrAdmin,
       isNight,
       persistRoomList,
+      placeFoodOnTableOrCounter,
+      recordAdventureHomePlacement,
       roomId,
       selectedTrayItem,
       triggerGrovyReaction,
@@ -997,12 +1117,28 @@ export default function MyHomeScene() {
         {/* Placement Helper Pill when holding a tray item */}
         {selectedTrayItem && (
           <div className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex justify-center">
-            <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-600/95 px-4 py-2 text-center text-xs font-black text-white shadow-xl">
-              Tap the glowing green{" "}
-              {selectedTrayItem.slot === "wall" ? "3D Back Wall" : "3D Floor"}{" "}
-              inside the house to place {selectedTrayItem.emoji}{" "}
-              {selectedTrayItem.name}!
-            </div>
+            {isFoodTabletopItem(selectedTrayItem.id) ? (
+              <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-amber-300 bg-amber-600/95 px-4 py-2 text-center text-xs font-black text-white shadow-xl">
+                <span>
+                  Tap a glowing Table or Kitchen Counter to place{" "}
+                  {selectedTrayItem.emoji} {selectedTrayItem.name}!
+                </span>
+                <button
+                  type="button"
+                  onClick={() => placeFoodOnTableOrCounter(selectedTrayItem)}
+                  className="rounded-xl border-b-2 border-emerald-800 bg-emerald-400 px-3 py-1 text-xs font-black text-emerald-950 shadow transition hover:bg-emerald-300 active:translate-y-0.5"
+                >
+                  🍽️ Put on Table / Counter
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-2xl border-2 border-emerald-300 bg-emerald-600/95 px-4 py-2 text-center text-xs font-black text-white shadow-xl">
+                Tap the glowing green{" "}
+                {selectedTrayItem.slot === "wall" ? "3D Back Wall" : "3D Floor"}{" "}
+                inside the house to place {selectedTrayItem.emoji}{" "}
+                {selectedTrayItem.name}!
+              </div>
+            )}
           </div>
         )}
 
@@ -1089,19 +1225,23 @@ export default function MyHomeScene() {
                   <span className="text-2xl leading-none" aria-hidden>
                     {item.emoji}
                   </span>
-                  <span className="mt-1 line-clamp-1 text-xs font-extrabold text-slate-800">
+                  <span className="mt-1 text-xs font-extrabold leading-tight text-slate-800">
                     {item.name}
                   </span>
                   <span
                     className={`mt-0.5 rounded-full px-2 py-0.5 text-[10px] font-black uppercase ${
                       item.starterOwned
                         ? "bg-orange-600 text-white"
-                        : "bg-indigo-600 text-white"
+                        : isFoodTabletopItem(item.id)
+                          ? "bg-amber-600 text-white"
+                          : "bg-indigo-600 text-white"
                     }`}
                   >
                     {item.starterOwned
                       ? `3D Furniture · ${item.slot}`
-                      : `Bought · ${item.slot}`}
+                      : isFoodTabletopItem(item.id)
+                        ? "Food · Table/Counter"
+                        : `Bought · ${item.slot}`}
                   </span>
                 </button>
               );

@@ -11,6 +11,10 @@ import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { useTTS } from "@/hooks/useTTS";
 import { burstConfetti, playBoop, playDing } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { createClient } from "@/utils/supabase/client";
 import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
@@ -138,6 +142,11 @@ export default function MemoryGame() {
     void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
       recordGameWinForSticker(activeChild?.id),
     );
+    if (isInAdventureModeUrl()) {
+      window.setTimeout(() => {
+        triggerAdventureStepComplete();
+      }, 1200);
+    }
     speak("You found every pair! Super star!", 0.95);
     setMessage(`Round complete! +${earned} stars`);
 

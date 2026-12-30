@@ -1,7 +1,12 @@
 import schema from "@/alphabet_phonics_3d_schema.json";
 import { PHONICS_CARD_DURATION_S } from "@/utils/phonicsDuration";
-import type { PhonicsBlend } from "@/utils/phonics";
-import { mapPhonicsPaths } from "@/utils/supabaseMedia";
+import {
+  BLENDS_AND_DIGRAPHS_FALLBACK,
+  getPhonicsAudioSrc,
+  normalizePhonicsAudioKey,
+  type PhonicsBlend,
+} from "@/utils/phonics";
+import { mapPhonicsPaths, puzzleStillsPublicUrl } from "@/utils/supabaseMedia";
 
 export { PHONICS_CARD_DURATION_S };
 
@@ -28,6 +33,8 @@ export type PhonicsCardMedia = {
   /** Produced media URL (Supabase `phonics` public CDN). */
   localVideoSrc: string | null;
   localAudioSrc: string | null;
+  /** Instant 3D still poster from `puzzle-stills` so video cards never flash blank. */
+  posterSrc: string | null;
 };
 
 const LETTER_KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -338,6 +345,9 @@ export function getVariation(
     phonicsSound: data.phonics_sound,
     localVideoSrc: PRODUCED_VIDEO[variation.id] ?? null,
     localAudioSrc: PRODUCED_AUDIO[variation.id] ?? null,
+    posterSrc: PRODUCED_VIDEO[variation.id]
+      ? puzzleStillsPublicUrl(`${variation.id}.jpg`)
+      : null,
   };
 }
 
@@ -419,41 +429,104 @@ export function getSchemaMedia(
 /** A1 — first produced card. Schema: a1_apple. */
 export const A1_CARD = getVariation("A", 0)!;
 
-/** One card per produced variation. Unproduced letters stay as the base deck. */
+/**
+ * Excluded from Basic A–Z single-sound beginner phonics:
+ * - Consonant blends (cl-, dr-, fr-, fl-, gr-, st-, sn-, tr-, str-)
+ * - Digraphs (sh-, wh-)
+ * - Soft-G (giraffe /dʒ/) so Basic G strictly teaches hard /g/ (Guitar, Gift, Gorilla).
+ * Blends & digraphs are served in the dedicated Blends & Digraphs level instead.
+ */
+export const BASIC_PHONICS_EXCLUDED_IDS = new Set<string>([
+  "c5_clock",
+  "d3_drum",
+  "f2_frog",
+  "f3_flower",
+  "g1_giraffe",
+  "g3_grapes",
+  "s2_star",
+  "s3_ship",
+  "s4_snake",
+  "s5_strawberry",
+  "t2_train",
+  "t4_tree",
+  "w1_whale",
+]);
+
+/**
+ * Pure Montessori beginner A–Z deck, arranged in A–Z rounds for variety:
+ * Round 1: A1, B1, C1, ... Z1 (every letter pure single-sound, zero blends/digraphs)
+ * Round 2: A2, B2, C2, ... Z2
+ * ...
+ * Blends and digraphs live in `buildBlendsDigraphsDeck()`.
+ */
 export function buildPhonicsDeck(base: PhonicsBlend[]): PhonicsBlend[] {
-  const producedLetters = new Set(
-    Object.keys(PRODUCED_VIDEO).map((id) => id.charAt(0).toUpperCase()),
-  );
+  const cleanByLetter = new Map<string, PhonicsVariation[]>();
+  const producedLetters = new Set<string>();
+
+  for (const letter of LETTER_KEYS) {
+    const data = getLetterPhonics(letter);
+    if (!data?.variations?.length) continue;
+    const valid = data.variations.filter(
+      (v) => Boolean(PRODUCED_VIDEO[v.id]) && !BASIC_PHONICS_EXCLUDED_IDS.has(v.id),
+    );
+    if (valid.length > 0) {
+      cleanByLetter.set(letter, valid);
+      producedLetters.add(letter);
+    }
+  }
+
+  const maxVariations = LETTER_KEYS.reduce((max, letter) => {
+    return Math.max(max, cleanByLetter.get(letter)?.length ?? 0);
+  }, 0);
 
   const produced: PhonicsBlend[] = [];
   let sort = 1;
-  for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
-    if (!producedLetters.has(letter)) continue;
-    const data = getLetterPhonics(letter);
-    if (!data) continue;
-    data.variations.forEach((variation, index) => {
-      if (!PRODUCED_VIDEO[variation.id]) return;
+  for (let roundIndex = 0; roundIndex < maxVariations; roundIndex += 1) {
+    for (const letter of LETTER_KEYS) {
+      const variation = cleanByLetter.get(letter)?.[roundIndex];
+      if (!variation) continue;
       produced.push({
         id: variation.id,
         blend: `${letter}${letter.toLowerCase()}`,
         letter,
         example_word: variation.word,
-        speak_text: variation.elevenlabs_script,
+        speak_text: variation.word,
         icon_name: "Sparkles",
         sort_order: sort,
         is_active: true,
         created_at: "",
-        variant_id: variantCode(letter, index),
+        variant_id: variantCode(letter, roundIndex),
         video_url: PRODUCED_VIDEO[variation.id],
-        audio_url: PRODUCED_AUDIO[variation.id] ?? null,
+        audio_url: getPhonicsAudioSrc(letter) ?? PRODUCED_AUDIO[variation.id] ?? null,
       });
       sort += 1;
-    });
+    }
   }
 
   const rest = base
-    .filter((row) => !producedLetters.has(row.letter.toUpperCase()))
-    .map((row, index) => ({ ...row, sort_order: sort + index }));
+    .filter((row) => {
+      const key = normalizePhonicsAudioKey(row.blend);
+      return Boolean(key && key.length === 1 && !producedLetters.has(key.toUpperCase()));
+    })
+    .map((row, index) => ({
+      ...row,
+      audio_url: getPhonicsAudioSrc(row.blend) ?? row.audio_url ?? null,
+      sort_order: sort + index,
+    }));
 
   return [...produced, ...rest];
+}
+
+/**
+ * Dedicated Blends & Digraphs level — returns only the curated 15-card deck
+ * (3 rounds x 5 cards) where every single card has a verified matching picture
+ * and real Buzzphonics human phoneme/blend audio (never mismatched placeholder rows).
+ */
+export function buildBlendsDigraphsDeck(base?: PhonicsBlend[]): PhonicsBlend[] {
+  void base;
+  return BLENDS_AND_DIGRAPHS_FALLBACK.map((item, idx) => ({
+    ...item,
+    audio_url: getPhonicsAudioSrc(item.blend) ?? item.audio_url ?? null,
+    sort_order: idx + 1,
+  }));
 }

@@ -21,6 +21,10 @@ import { useAuth } from "@/components/AuthProvider";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { stopKidsSpeech } from "@/utils/speech";
 import { recordStoryCompleted } from "@/utils/trophies";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 
 type BedtimeStoryPlayerProps = {
   storyId: string;
@@ -134,6 +138,11 @@ export default function BedtimeStoryPlayer({ storyId }: BedtimeStoryPlayerProps)
             childId: activeChild?.id,
             existingTrophies: activeChild?.unlocked_trophies,
           });
+          if (isInAdventureModeUrl()) {
+            window.setTimeout(() => {
+              triggerAdventureStepComplete();
+            }, 1100);
+          }
         }}
       />
     );
@@ -224,6 +233,11 @@ export default function BedtimeStoryPlayer({ storyId }: BedtimeStoryPlayerProps)
               childId: activeChild?.id,
               existingTrophies: activeChild?.unlocked_trophies,
             });
+            if (isInAdventureModeUrl()) {
+              window.setTimeout(() => {
+                triggerAdventureStepComplete();
+              }, 1100);
+            }
           }}
         />
       ) : (
@@ -244,6 +258,11 @@ export default function BedtimeStoryPlayer({ storyId }: BedtimeStoryPlayerProps)
                 childId: activeChild?.id,
                 existingTrophies: activeChild?.unlocked_trophies,
               });
+              if (isInAdventureModeUrl()) {
+                window.setTimeout(() => {
+                  triggerAdventureStepComplete();
+                }, 1100);
+              }
             }}
           />
           {!ready && (

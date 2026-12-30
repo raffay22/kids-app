@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import HomeDashboard from "@/components/HomeDashboard";
+import HomeLanding from "@/components/HomeLanding";
 
 export const metadata: Metadata = {
   title: "Home",
 };
 
 export default function Home() {
-  return <HomeDashboard />;
+  return <HomeLanding />;
 }

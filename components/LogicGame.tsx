@@ -20,6 +20,10 @@ import LogicMultiplyBoard from "@/components/logic/LogicMultiplyBoard";
 import { useActiveChild } from "@/hooks/useActiveChild";
 import { useTTS } from "@/hooks/useTTS";
 import { burstConfetti, playBoop, playDing, starShower } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { createClient } from "@/utils/supabase/client";
 import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
@@ -152,6 +156,11 @@ export default function LogicGame() {
     void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
       recordGameWinForSticker(activeChild?.id),
     );
+    if (isInAdventureModeUrl()) {
+      window.setTimeout(() => {
+        triggerAdventureStepComplete();
+      }, 1100);
+    }
     if (
       handleGuestAward({
         userId: user?.id,

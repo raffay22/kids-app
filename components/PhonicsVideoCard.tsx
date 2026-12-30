@@ -11,7 +11,11 @@ import { motion } from "framer-motion";
 import Illustration from "@/components/Illustration";
 import { useAnimationLoopController } from "@/hooks/useAnimationLoopController";
 import { triggerHaptic } from "@/utils/haptics";
-import { playPhonicsVoice, stopPhonicsVoice } from "@/utils/playPhonicsVoice";
+import {
+  playMontessoriPhonics,
+  playPhonicsVoice,
+  stopPhonicsVoice,
+} from "@/utils/playPhonicsVoice";
 import { PHONICS_VIDEO_LOOPS_UNTIL_VOICE_ENDS } from "@/utils/phonicsDuration";
 import { stopKidsSpeech } from "@/utils/speech";
 import type { PhonicsCardMedia } from "@/utils/phonicsCatalog";
@@ -25,6 +29,14 @@ type PhonicsVideoCardProps = {
   onTap?: () => void;
   className?: string;
   allowTts?: boolean;
+  /**
+   * When set (on `/phonics`), uses the strict 1-time Montessori hybrid audio flow:
+   * pure Buzzphonics phoneme clip once -> example word once via Web Speech TTS.
+   */
+  montessoriPhonics?: {
+    phonicsKey: string;
+    exampleWord: string;
+  };
 };
 
 export type PhonicsVideoCardHandle = {
@@ -44,22 +56,26 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
       onTap,
       className = "",
       allowTts = true,
+      montessoriPhonics,
     },
     ref,
   ) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [videoFailed, setVideoFailed] = useState(false);
+    const [posterFailed, setPosterFailed] = useState(false);
     const videoSrc = media?.localVideoSrc ?? null;
+    const posterSrc = media?.posterSrc ?? null;
     const { reducedMotion, frozen, bindVideo, onLoopOrEnded, loopCap } =
       useAnimationLoopController(videoSrc ?? undefined);
     const showVideo = Boolean(videoSrc) && !videoFailed && !reducedMotion;
 
     useEffect(() => {
       setVideoFailed(false);
+      setPosterFailed(false);
       return () => {
         stopPhonicsVoice();
       };
-    }, [videoSrc]);
+    }, [videoSrc, posterSrc]);
 
     // Release media decoder buffer on unmount (single-player zero-memory-leak cleanup)
     useEffect(() => {
@@ -77,7 +93,9 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
     useEffect(() => {
       if (!showVideo) return;
       if (videoRef.current) {
+        videoRef.current.defaultMuted = true;
         videoRef.current.muted = true;
+        videoRef.current.volume = 0;
       }
       return bindVideo(videoRef.current);
     }, [bindVideo, showVideo, videoSrc]);
@@ -88,7 +106,9 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
 
       if (video) {
         // Keep video strictly muted so embedded video soundtrack never overlaps phonics audio/TTS
+        video.defaultMuted = true;
         video.muted = true;
+        video.volume = 0;
       }
 
       if (!reducedMotion && PHONICS_VIDEO_LOOPS_UNTIL_VOICE_ENDS && video && loopCap > 0) {
@@ -100,18 +120,26 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
       stopKidsSpeech();
       stopPhonicsVoice();
 
-      const hasNativeAudio = Boolean(media?.localAudioSrc);
-      playPhonicsVoice(
-        media,
-        {
-          onEnded: () => {
-            if (!video || reducedMotion) return;
-            video.loop = false;
-            video.pause();
-          },
-        },
-        hasNativeAudio ? false : allowTts,
-      );
+      const stopVideoLoop = () => {
+        if (!video || reducedMotion) return;
+        video.loop = false;
+        video.pause();
+      };
+
+      if (montessoriPhonics) {
+        playMontessoriPhonics(
+          montessoriPhonics.phonicsKey,
+          montessoriPhonics.exampleWord,
+          { onEnded: stopVideoLoop },
+        );
+      } else {
+        const hasNativeAudio = Boolean(media?.localAudioSrc);
+        playPhonicsVoice(
+          media,
+          { onEnded: stopVideoLoop },
+          hasNativeAudio ? false : allowTts,
+        );
+      }
       onTap?.();
     };
 
@@ -123,18 +151,24 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
         whileTap={{ scale: 0.9 }}
         transition={springTransition}
         onClick={playCard}
-        aria-label={`Play ${media?.variation.elevenlabs_script ?? subtitle ?? title}`}
+        aria-label={
+          montessoriPhonics
+            ? `Play ${title} — ${montessoriPhonics.exampleWord}`
+            : `Play ${media?.variation.elevenlabs_script ?? subtitle ?? title}`
+        }
         className={`relative w-full overflow-hidden rounded-3xl border-4 border-white/90 bg-white/80 p-4 text-center shadow-2xl backdrop-blur-xl ${className}`}
       >
         <div className="relative mx-auto aspect-video w-full max-w-lg overflow-hidden rounded-2xl bg-violet-100">
           {showVideo ? (
             <video
+              key={videoSrc!}
               ref={videoRef}
               src={videoSrc!}
+              poster={posterSrc ?? undefined}
               muted
               playsInline
               autoPlay={!frozen}
-              preload="metadata"
+              preload="auto"
               className="h-full w-full object-cover"
               onEnded={() => onLoopOrEnded(videoRef.current)}
               onError={() => {
@@ -142,6 +176,17 @@ const PhonicsVideoCard = forwardRef<PhonicsVideoCardHandle, PhonicsVideoCardProp
                 if (code === MediaError.MEDIA_ERR_ABORTED) return;
                 setVideoFailed(true);
               }}
+            />
+          ) : posterSrc && !posterFailed ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={posterSrc}
+              alt={subtitle ?? fallbackWord}
+              className={`h-full w-full object-cover ${
+                reducedMotion ? "contrast-125" : ""
+              }`}
+              draggable={false}
+              onError={() => setPosterFailed(true)}
             />
           ) : (
             <div

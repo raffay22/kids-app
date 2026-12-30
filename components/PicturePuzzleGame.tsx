@@ -22,6 +22,11 @@ import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
 import { hideProPaywalls, isProUser } from "@/lib/membership";
 import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
+import {
   FREE_PICTURE_PUZZLE_ROUNDS,
   GRID_META,
   PICTURE_SNAP_RADIUS_PX,
@@ -83,6 +88,7 @@ export default function PicturePuzzleGame() {
       setComplete(false);
       setLocked(false);
       completingRef.current = false;
+      reportAdventureStepProgress(0, next.rows * next.cols, "pieces");
       setMessage(`Look at the picture, then build ${next.item.word}!`);
       speak(`Look at the picture, then build ${next.item.word}!`, 0.95);
     },
@@ -153,6 +159,14 @@ export default function PicturePuzzleGame() {
     const nextRounds = roundsPlayed + 1;
     setRoundsPlayed(nextRounds);
 
+    if (isInAdventureModeUrl()) {
+      reportAdventureStepProgress(coords.length, coords.length, "pieces");
+      window.setTimeout(() => {
+        triggerAdventureStepComplete();
+      }, 1400);
+      return;
+    }
+
     window.setTimeout(() => {
       const stillAllowed =
         openAccess || isPro || nextRounds < FREE_PICTURE_PUZZLE_ROUNDS;
@@ -165,6 +179,7 @@ export default function PicturePuzzleGame() {
     }, 2200);
   }, [
     awardSolve,
+    coords.length,
     gridSize,
     isPro,
     loadRound,
@@ -218,7 +233,9 @@ export default function PicturePuzzleGame() {
       setSelectedId(null);
       setPlaced((prev) => {
         const next = { ...prev, [pieceId]: true };
-        const done = coords.every((c) => next[c.id]);
+        const placedCount = coords.filter((c) => next[c.id]).length;
+        reportAdventureStepProgress(placedCount, coords.length, "pieces");
+        const done = placedCount >= coords.length;
         if (done) window.setTimeout(() => finishPuzzle(), 180);
         return next;
       });

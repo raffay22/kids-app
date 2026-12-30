@@ -11,7 +11,12 @@ import {
   type RoomSlotType,
   type RoomSpot,
 } from "@/utils/rooms/livingRoom";
-import { getRoomItemById, type RoomItemDef } from "@/utils/rooms/items";
+import {
+  ROOM_PREFERRED_TABLE_IDS,
+  getRoomItemById,
+  isFoodTabletopItem,
+  type RoomItemDef,
+} from "@/utils/rooms/items";
 import type { GrovyMood } from "@/utils/grovy";
 import type {
   HouseRoomId,
@@ -380,7 +385,7 @@ const HouseArchitecture = memo(function HouseArchitecture({
 // Tables, Counters, Sofas, Armchairs, or Toy Boxes when placed/dragged over them!
 // ============================================================================
 
-const FURNITURE_SURFACE_TOPS: Record<
+export const FURNITURE_SURFACE_TOPS: Record<
   string,
   { halfW: number; halfD: number; topY: number }
 > = {
@@ -398,6 +403,109 @@ const FURNITURE_SURFACE_TOPS: Record<
   "demo-dressing-vanity": { halfW: 0.58, halfD: 0.3, topY: 0.72 },
   "demo-nightstand": { halfW: 0.32, halfD: 0.28, topY: 0.52 },
 };
+
+/**
+ * Find a neat, non-overlapping normalized (x, y) position ON TOP of a placed
+ * Table or Kitchen Counter in the active room so food items never land on the floor.
+ */
+export function findFreeTabletopNormSpot(
+  roomId: HouseRoomId,
+  placed: PlacedItemEntry[],
+  preferredTableId?: string,
+  ignoreItemId?: string,
+): { x: number; y: number; tableId: string; tableName: string } | null {
+  const preferredOrder = [
+    ...(preferredTableId ? [preferredTableId] : []),
+    ...ROOM_PREFERRED_TABLE_IDS[roomId],
+    "demo-kitchen-table",
+    "demo-kitchen-counter",
+    "demo-coffee-table",
+    "demo-play-table",
+    "demo-kitchen-stove",
+    "demo-nightstand",
+    "demo-dressing-vanity",
+  ];
+
+  const candidateTables: PlacedItemEntry[] = [];
+  for (const tid of preferredOrder) {
+    const found = placed.find((p) => p.itemId === tid);
+    if (found && FURNITURE_SURFACE_TOPS[found.itemId] && !candidateTables.includes(found)) {
+      candidateTables.push(found);
+    }
+  }
+  if (candidateTables.length === 0) return null;
+
+  // 6 evenly spaced tabletop slots so bread, eggs, pizza, cookies sit neatly side-by-side
+  const slotOffsets: [number, number][] = [
+    [0, 0],
+    [-0.56, 0],
+    [0.56, 0],
+    [-0.32, -0.42],
+    [0.32, -0.42],
+    [0, 0.42],
+  ];
+
+  for (const table of candidateTables) {
+    const surf = FURNITURE_SURFACE_TOPS[table.itemId];
+    if (!surf) continue;
+    const [ox, , oz] = normToWorld3D(table.x, table.y, "floor");
+    const rot = ((table.rotation ?? 0) % 180) !== 0;
+    const hw = rot ? surf.halfD : surf.halfW;
+    const hd = rot ? surf.halfW : surf.halfD;
+
+    let bestChoice: { wx: number; wz: number; minDist: number } | null = null;
+    for (const [fx, fz] of slotOffsets) {
+      const wx = ox + fx * Math.max(0.2, hw - 0.14);
+      const wz = oz + fz * Math.max(0.14, hd - 0.12);
+      let minDist = Infinity;
+      for (const other of placed) {
+        if (other.itemId === table.itemId || other.itemId === ignoreItemId) continue;
+        const otherDef = getRoomItemById(other.itemId);
+        if (!otherDef || otherDef.starterOwned || otherDef.slot === "wall") continue;
+        const [ex, , ez] = normToWorld3D(other.x, other.y, "floor");
+        const d = Math.hypot(wx - ex, wz - ez);
+        if (d < minDist) minDist = d;
+      }
+      if (!bestChoice || minDist > bestChoice.minDist) {
+        bestChoice = { wx, wz, minDist };
+      }
+      if (minDist > 0.34) break;
+    }
+
+    if (bestChoice) {
+      const norm = world3DToNorm(bestChoice.wx, surf.topY, bestChoice.wz, "floor");
+      const tableDef = getRoomItemById(table.itemId);
+      return {
+        x: norm.x,
+        y: norm.y,
+        tableId: table.itemId,
+        tableName: tableDef?.name ?? "Table",
+      };
+    }
+  }
+
+  return null;
+}
+
+/** Check whether a world (wx, wz) point falls on top of any placed table/counter surface. */
+export function isPointOverTableSurface(
+  wx: number,
+  wz: number,
+  placed: PlacedItemEntry[],
+): boolean {
+  for (const other of placed) {
+    const surf = FURNITURE_SURFACE_TOPS[other.itemId];
+    if (!surf) continue;
+    const [ox, , oz] = normToWorld3D(other.x, other.y, "floor");
+    const rot = ((other.rotation ?? 0) % 180) !== 0;
+    const hw = (rot ? surf.halfD : surf.halfW) + 0.12;
+    const hd = (rot ? surf.halfW : surf.halfD) + 0.12;
+    if (Math.abs(wx - ox) <= hw && Math.abs(wz - oz) <= hd) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function computeGrovySeatHeightAt(
   wx: number,
@@ -435,6 +543,7 @@ function computeSupportSurfaceY(
   // Starter large furniture always stands directly on the floor
   if (item.starterOwned) return 0;
 
+  const pad = isFoodTabletopItem(item.id) ? 0.14 : 0;
   let bestTopY = 0;
   for (const other of allPlaced) {
     if (other.itemId === item.id) continue;
@@ -442,8 +551,8 @@ function computeSupportSurfaceY(
     if (!surf) continue;
     const [ox, , oz] = normToWorld3D(other.x, other.y, "floor");
     const rot = ((other.rotation ?? 0) % 180) !== 0;
-    const hw = rot ? surf.halfD : surf.halfW;
-    const hd = rot ? surf.halfW : surf.halfD;
+    const hw = (rot ? surf.halfD : surf.halfW) + pad;
+    const hd = (rot ? surf.halfW : surf.halfD) + pad;
     if (Math.abs(wx - ox) <= hw && Math.abs(wz - oz) <= hd) {
       bestTopY = Math.max(bestTopY, surf.topY);
     }
@@ -461,6 +570,8 @@ const PlacedItem3DNode = memo(function PlacedItem3DNode({
   allPlaced,
   mode,
   isSelected,
+  isPlacingTrayItem,
+  onPlaceOnThisSurface,
   onSelectPlaced,
   onRemoveToTray,
   onCommitFreePosition,
@@ -470,6 +581,8 @@ const PlacedItem3DNode = memo(function PlacedItem3DNode({
   allPlaced: PlacedItemEntry[];
   mode: PlacementMode;
   isSelected: boolean;
+  isPlacingTrayItem: boolean;
+  onPlaceOnThisSurface?: (wx: number, wy: number, wz: number) => void;
   onSelectPlaced: (itemId: string | null) => void;
   onRemoveToTray: (itemId: string) => void;
   onCommitFreePosition: (itemId: string, normX: number, normY: number) => void;
@@ -497,6 +610,11 @@ const PlacedItem3DNode = memo(function PlacedItem3DNode({
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
+    // When holding a bought tray item (e.g., food) and tapping a table/counter, place ON TOP of this surface!
+    if (isPlacingTrayItem && onPlaceOnThisSurface) {
+      onPlaceOnThisSurface(e.point.x, e.point.y, e.point.z);
+      return;
+    }
     if (mode === "spots") {
       onRemoveToTray(item.id);
       return;
@@ -780,10 +898,55 @@ export default function HouseWorld3D({
         </mesh>
       )}
 
+      {/* Glowing Golden-Green Tabletop Targets on Tables & Kitchen Counters when placing food/bought items */}
+      {selectedTrayItem &&
+        !selectedTrayItem.starterOwned &&
+        selectedTrayItem.slot !== "wall" &&
+        placed.map((entry) => {
+          const surf = FURNITURE_SURFACE_TOPS[entry.itemId];
+          if (!surf) return null;
+          const [ox, , oz] = normToWorld3D(entry.x, entry.y, "floor");
+          const rot = ((entry.rotation ?? 0) % 180) !== 0;
+          const w = (rot ? surf.halfD : surf.halfW) * 1.9;
+          const d = (rot ? surf.halfW : surf.halfD) * 1.9;
+          return (
+            <mesh
+              key={`table-pad-${entry.itemId}`}
+              position={[ox, surf.topY + 0.02, oz]}
+              rotation={[-Math.PI / 2, 0, 0]}
+              onClick={(e) => {
+                e.stopPropagation();
+                const clampedX = Math.min(
+                  ox + (w / 2 - 0.12),
+                  Math.max(ox - (w / 2 - 0.12), e.point.x),
+                );
+                const clampedZ = Math.min(
+                  oz + (d / 2 - 0.12),
+                  Math.max(oz - (d / 2 - 0.12), e.point.z),
+                );
+                const norm = world3DToNorm(clampedX, surf.topY, clampedZ, "floor");
+                onPlaceFreeAt3D(norm.x, norm.y, selectedTrayItem.slot);
+              }}
+            >
+              <planeGeometry args={[w, d]} />
+              <meshBasicMaterial
+                color="#f59e0b"
+                transparent
+                opacity={isFoodTabletopItem(selectedTrayItem.id) ? 0.45 : 0.28}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+          );
+        })}
+
       {/* Placed 3D Furniture & Coin Mart Toys */}
       {placed.map((entry) => {
         const def = getRoomItemById(entry.itemId);
         if (!def) return null;
+        const canPlaceOnTop =
+          Boolean(selectedTrayItem && !selectedTrayItem.starterOwned && selectedTrayItem.slot !== "wall") &&
+          Boolean(FURNITURE_SURFACE_TOPS[entry.itemId]);
+        const surf = FURNITURE_SURFACE_TOPS[entry.itemId];
         return (
           <group
             key={entry.itemId}
@@ -804,6 +967,21 @@ export default function HouseWorld3D({
               allPlaced={placed}
               mode={mode}
               isSelected={selectedPlacedId === entry.itemId}
+              isPlacingTrayItem={canPlaceOnTop}
+              onPlaceOnThisSurface={
+                canPlaceOnTop && surf && selectedTrayItem
+                  ? (px, _py, pz) => {
+                      const [ox, , oz] = normToWorld3D(entry.x, entry.y, "floor");
+                      const rot = ((entry.rotation ?? 0) % 180) !== 0;
+                      const hw = Math.max(0.16, (rot ? surf.halfD : surf.halfW) - 0.12);
+                      const hd = Math.max(0.14, (rot ? surf.halfW : surf.halfD) - 0.12);
+                      const clampedX = Math.min(ox + hw, Math.max(ox - hw, px));
+                      const clampedZ = Math.min(oz + hd, Math.max(oz - hd, pz));
+                      const norm = world3DToNorm(clampedX, surf.topY, clampedZ, "floor");
+                      onPlaceFreeAt3D(norm.x, norm.y, selectedTrayItem.slot);
+                    }
+                  : undefined
+              }
               onSelectPlaced={onSelectPlaced}
               onRemoveToTray={onRemoveToTray}
               onCommitFreePosition={onCommitFreePosition}

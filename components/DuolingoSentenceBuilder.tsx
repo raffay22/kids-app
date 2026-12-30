@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import {
   BookOpenCheck,
@@ -24,8 +24,15 @@ import { useTTS } from "@/hooks/useTTS";
 import MotionPressable from "@/components/MotionPressable";
 import ProUpgradeModal from "@/components/ProUpgradeModal";
 import SentenceMediaThumb from "@/components/SentenceMediaThumb";
+import SpeakBeforeNextPrompt from "@/components/SpeakBeforeNextPrompt";
 import StarFly from "@/components/StarFly";
+import { useParentAudioPrefs } from "@/utils/parentAudioPrefs";
 import { burstConfetti, playBoop, playDing } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { handleGuestAward } from "@/utils/awardProgress";
 import { logProgress } from "@/utils/logProgress";
 import { hideProPaywalls, isProUser } from "@/lib/membership";
@@ -68,6 +75,7 @@ export default function DuolingoSentenceBuilder() {
   const { user, profile } = useAuth();
   const { activeChild } = useActiveChild();
   const { speak } = useTTS();
+  const { requireSpeakingBeforeNext } = useParentAudioPrefs();
   const isPro = isProUser(profile);
   const openAccess = hideProPaywalls();
 
@@ -100,6 +108,9 @@ export default function DuolingoSentenceBuilder() {
   const [starFly, setStarFly] = useState(0);
   const [mastery, setMastery] = useState<SentenceMasteryMap>({});
   const [proModalOpen, setProModalOpen] = useState(false);
+  const [pendingSpeakSentence, setPendingSpeakSentence] =
+    useState<SentenceRecord | null>(null);
+  const adventureSentenceCountRef = useRef(0);
 
   const levelMeta = SENTENCE_LEVEL_META[level];
   const levelUnlocked = isSentenceLevelUnlocked(level, isPro, openAccess);
@@ -244,6 +255,23 @@ export default function DuolingoSentenceBuilder() {
     setStarFly((n) => n + 1);
     speak("Awesome sentence! You earned two stars!", 0.95);
     setFeedback(`Perfect sentence! +${STARS_PER_SENTENCE} stars!`);
+
+    if (isInAdventureModeUrl()) {
+      const nextCount = adventureSentenceCountRef.current + 1;
+      adventureSentenceCountRef.current = nextCount;
+      reportAdventureStepProgress(nextCount, 5, "sentences");
+      if (nextCount >= 5 && !requireSpeakingBeforeNext) {
+        window.setTimeout(() => {
+          triggerAdventureStepComplete();
+        }, 1100);
+        return;
+      }
+    }
+
+    if (requireSpeakingBeforeNext) {
+      setPendingSpeakSentence(usedSentence);
+      return;
+    }
 
     window.setTimeout(() => {
       setCurrentIndex((prev) => {
@@ -965,6 +993,30 @@ export default function DuolingoSentenceBuilder() {
           )}
         </>
       )}
+      <SpeakBeforeNextPrompt
+        open={Boolean(pendingSpeakSentence)}
+        targetWord={pendingSpeakSentence?.full_sentence ?? ""}
+        displayLabel={pendingSpeakSentence?.full_sentence ?? ""}
+        onHearWord={() => {
+          if (pendingSpeakSentence) {
+            speak(pendingSpeakSentence.full_sentence, 0.85);
+          }
+        }}
+        onSuccess={() => {
+          setPendingSpeakSentence(null);
+          if (isInAdventureModeUrl() && adventureSentenceCountRef.current >= 5) {
+            triggerAdventureStepComplete();
+            return;
+          }
+          setCurrentIndex((prev) => {
+            const len = filteredSentences.length;
+            if (len <= 0) return 0;
+            return (prev + 1) % len;
+          });
+          setPhase("read");
+          setFeedback(null);
+        }}
+      />
     </div>
   );
 }

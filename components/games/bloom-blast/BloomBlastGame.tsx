@@ -22,6 +22,10 @@ import {
   type BloomTileKind,
 } from "@/components/games/bloom-blast/levelsConfig";
 import { playBloomWin } from "@/components/games/bloom-blast/audio";
+import {
+  isInAdventureModeUrl,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { burstConfetti, starShower } from "@/utils/celebrate";
 import { speakBloomLine, stopBloomSpeech } from "@/components/games/bloom-blast/speech";
 import { speakEnglish, stopKidsSpeech } from "@/utils/speech";
@@ -223,6 +227,11 @@ export default function BloomBlastGame() {
           void import("@/utils/stickers").then(({ recordGameWinForSticker }) =>
             recordGameWinForSticker(activeChild?.id),
           );
+          if (isInAdventureModeUrl()) {
+            window.setTimeout(() => {
+              triggerAdventureStepComplete();
+            }, 1200);
+          }
           if (
             !handleGuestAward({
               userId: user?.id,

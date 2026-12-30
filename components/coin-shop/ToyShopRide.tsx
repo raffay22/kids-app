@@ -61,6 +61,11 @@ import {
 } from "@/utils/guestProgress";
 import { logProgress } from "@/utils/logProgress";
 import { burstConfetti, playBoop, playClink, playDing, starShower } from "@/utils/celebrate";
+import {
+  isInAdventureModeUrl,
+  reportAdventureStepProgress,
+  triggerAdventureStepComplete,
+} from "@/utils/dailyAdventure";
 import { FREE_MAX_COIN_PURCHASES, isProMembership } from "@/utils/membership";
 import {
   COIN_PACKS,
@@ -748,6 +753,18 @@ export default function ToyShopRide() {
       const nextBoughtListCount = todaysShoppingList.filter((i) =>
         nextOwned.includes(i.id),
       ).length;
+      if (isInAdventureModeUrl() && todaysShoppingList.length > 0) {
+        reportAdventureStepProgress(
+          nextBoughtListCount,
+          todaysShoppingList.length,
+          "list",
+        );
+        if (nextBoughtListCount >= todaysShoppingList.length) {
+          window.setTimeout(() => {
+            triggerAdventureStepComplete();
+          }, 1200);
+        }
+      }
       const listNote = isListHit
         ? ` · Shopping List ${nextBoughtListCount}/${todaysShoppingList.length} cut off!`
         : "";
@@ -1234,12 +1251,12 @@ export default function ToyShopRide() {
                       key={item.id}
                       type="button"
                       onClick={() => void handleOrderCanteenItem(item)}
-                      className="flex min-w-[7.2rem] shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-50/80 px-3 py-2 text-center shadow-sm transition hover:bg-amber-100 active:scale-95"
+                      className="flex min-w-[8.2rem] shrink-0 flex-col items-center justify-center rounded-2xl border-2 border-amber-300 bg-amber-50/80 px-3 py-2 text-center shadow-sm transition hover:bg-amber-100 active:scale-95"
                     >
                       <span className="text-2xl leading-none" aria-hidden>
                         {item.emoji}
                       </span>
-                      <span className="mt-1 line-clamp-1 text-xs font-extrabold text-slate-800">
+                      <span className="mt-1 text-xs font-extrabold leading-tight text-slate-800">
                         {item.productName}
                       </span>
                       <span className="mt-0.5 rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-amber-950">
@@ -1278,7 +1295,7 @@ export default function ToyShopRide() {
 
         {/* SINGLE SHOPPING LIST CARD WITH ROW DIRECTIONS INSIDE IT! (Shown in Aisles mode) */}
         {martZone === "aisles" && (
-        <div className="pointer-events-none absolute left-2 top-2 z-20 max-w-[250px] sm:left-4 sm:top-3 sm:max-w-[295px]">
+        <div className="pointer-events-none absolute left-2 top-2 z-20 max-w-[290px] sm:left-4 sm:top-3 sm:max-w-[350px]">
           <div className="pointer-events-auto rounded-2xl border-2 border-sky-300 bg-white/95 p-2.5 shadow-2xl backdrop-blur-md">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-black uppercase tracking-wide text-sky-900">
@@ -1324,16 +1341,16 @@ export default function ToyShopRide() {
                           : "border-amber-300 bg-amber-50/80 text-slate-800 hover:bg-amber-100"
                       }`}
                     >
-                      <span className="inline-flex items-center gap-1 truncate">
+                      <span className="inline-flex min-w-0 items-center gap-1 leading-tight">
                         {isBought ? (
                           <Scissors
                             className="h-3.5 w-3.5 shrink-0 text-rose-600"
                             aria-hidden
                           />
                         ) : (
-                          <span>{listItem.emoji}</span>
+                          <span className="shrink-0">{listItem.emoji}</span>
                         )}
-                        <span className="truncate">
+                        <span className="whitespace-normal break-words">
                           {listItem.name} ({listItem.price}🪙)
                         </span>
                       </span>

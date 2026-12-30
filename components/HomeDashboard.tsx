@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState, type ComponentType, type SVGProps } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   BookOpen,
   BookOpenText,
   Brain,
@@ -293,9 +295,21 @@ export default function HomeDashboard() {
 
   return (
     <div className="space-y-6">
+      {!onlyAsd && (
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border-2 border-indigo-200 bg-white px-3.5 py-1.5 text-xs font-extrabold text-indigo-700 shadow-sm transition hover:bg-indigo-50"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+            Today&apos;s Adventure
+          </Link>
+        </div>
+      )}
+
       <section className="text-center sm:text-left">
         <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">
-          {onlyAsd ? "Sensory activities" : "What shall we learn today?"}
+          {onlyAsd ? "Sensory activities" : "Explore All Activities"}
         </h1>
         {isUrduMode && !onlyAsd && (
           <p
@@ -309,7 +323,7 @@ export default function HomeDashboard() {
         <p className="mt-1 text-base text-slate-600">
           {onlyAsd
             ? "Distraction-free therapy — only the 7 ASD PECS sensory tools."
-            : "Tap a big card to jump into a fun activity."}
+            : "Tap any big card to jump straight into a fun activity."}
         </p>
       </section>
 

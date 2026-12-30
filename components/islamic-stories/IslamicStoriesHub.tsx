@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, Film, MoonStar, Sparkles } from "lucide-react";
 import {
   CATEGORY_LABELS,
   type IslamicStoryLanguage,
 } from "@/lib/islamic-stories/types";
+import { appendAdventureQuery } from "@/utils/dailyAdventure";
 import IslamicStoriesShell from "./IslamicStoriesShell";
 import styles from "./islamicStories.module.css";
 
@@ -17,8 +19,20 @@ type IslamicStoriesHubProps = {
 export default function IslamicStoriesHub({
   initialLanguage = "ur",
 }: IslamicStoriesHubProps) {
+  const router = useRouter();
   const [language, setLanguage] = useState<IslamicStoryLanguage>(initialLanguage);
   const isUrdu = language === "ur";
+
+  const handleAdventureLink = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    baseHref: string,
+  ) => {
+    const withAdv = appendAdventureQuery(baseHref);
+    if (withAdv !== baseHref) {
+      e.preventDefault();
+      router.push(withAdv);
+    }
+  };
 
   return (
     <IslamicStoriesShell
@@ -67,6 +81,9 @@ export default function IslamicStoriesHub({
             {/* Experience 1: Read */}
             <Link
               href={`/islamic-stories/read?lang=${language}`}
+              onClick={(e) =>
+                handleAdventureLink(e, `/islamic-stories/read?lang=${language}`)
+              }
               className={`${styles.pageCard} group flex flex-col justify-between rounded-3xl p-6 transition hover:-translate-y-1 hover:shadow-xl`}
             >
               <div className="space-y-4">
@@ -113,6 +130,9 @@ export default function IslamicStoriesHub({
             {/* Experience 2: Videos */}
             <Link
               href={`/islamic-stories/videos?lang=${language}`}
+              onClick={(e) =>
+                handleAdventureLink(e, `/islamic-stories/videos?lang=${language}`)
+              }
               className={`${styles.pageCard} group flex flex-col justify-between rounded-3xl p-6 transition hover:-translate-y-1 hover:shadow-xl`}
             >
               <div className="space-y-4">

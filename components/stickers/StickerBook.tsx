@@ -269,15 +269,15 @@ export default function StickerBook() {
                           {selectedLocked.name} is locked!
                         </p>
                         <p className="text-xs font-bold text-amber-800">
-                          {selectedLocked.unlockRule}
+                          Complete Today&apos;s 6-Step Adventure to unlock a new Sticker automatically!
                         </p>
                       </div>
                     </div>
                     <Link
-                      href={selectedLocked.activityHref}
+                      href="/"
                       className="inline-flex items-center gap-1 rounded-xl bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-white shadow hover:bg-amber-600"
                     >
-                      <span>Earn Now</span>
+                      <span>Start Adventure</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                     </Link>
                   </motion.div>

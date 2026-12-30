@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { BookOpen, Headphones, Play } from "lucide-react";
 import {
   CATEGORY_LABELS,
   type IslamicStorySummary,
 } from "@/lib/islamic-stories/types";
+import { appendAdventureQuery } from "@/utils/dailyAdventure";
 import styles from "./islamicStories.module.css";
 
 type IslamicStoryCardProps = {
@@ -17,6 +19,7 @@ export default function IslamicStoryCard({
   story,
   mode,
 }: IslamicStoryCardProps) {
+  const router = useRouter();
   const isUrdu = story.language === "ur";
   const catInfo = CATEGORY_LABELS[story.category];
   const categoryLabel = isUrdu ? catInfo.ur : catInfo.en;
@@ -36,6 +39,13 @@ export default function IslamicStoryCard({
   return (
     <Link
       href={href}
+      onClick={(e) => {
+        const nextHref = appendAdventureQuery(href);
+        if (nextHref !== href) {
+          e.preventDefault();
+          router.push(nextHref);
+        }
+      }}
       dir={isUrdu ? "rtl" : "ltr"}
       className={`${styles.pageCard} group flex flex-col overflow-hidden rounded-2xl transition duration-200 hover:-translate-y-1 hover:shadow-xl`}
     >
